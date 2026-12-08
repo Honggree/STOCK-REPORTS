@@ -110,6 +110,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .quarter-plot { overflow:auto; margin:7px 0 }
 .quarter-plot canvas { display:block; width:100%; min-width:650px; height:auto }
 .quarter-chart > .note { margin:0 }
+.quarter-scope { display:block; color:var(--muted); font-size:.9rem; margin-top:14px }
 </style>
 <main id="dashboard" class="dashboard view-home">
 <section id="overview" aria-labelledby="overview-title">
@@ -198,20 +199,23 @@ function valuationColumns(headers, rows) {
     }), valuation: true};
 }
 
-function quarterHistory(headers, rows, quarters) {
+function consolidatedQuarterScope(scope) {
+    return /^(?:전사|연결|전체|CONSOLIDATED)(?:$|\(|GAAP|기준)/i.test(scope);
+}
+
+function quarterHistory(headers, rows, quarters, scope = "") {
     const compact = text => (text || "").replaceAll("*", "").replace(/\s/g, "").toUpperCase();
     const metricColumn = headers.findIndex(label => compact(label) === "지표");
     const scopeColumn = headers.findIndex(label => /^(?:범위|구분|사업부)$/.test(compact(label)));
     const unitColumn = headers.findIndex(label => compact(label) === "단위");
     if (metricColumn < 0 || scopeColumn < 0 || unitColumn < 0) return null;
-    const total = rows.filter(row => /^(?:전사|연결|전체|CONSOLIDATED)(?:$|\(|GAAP|기준)/.test(compact(row[scopeColumn])));
+    const total = rows.filter(row => scope ? compact(row[scopeColumn]) === compact(scope) : consolidatedQuarterScope(compact(row[scopeColumn])));
     const metric = pattern => total.find(row => pattern.test(compact(row[metricColumn])));
     const revenue = metric(/^(?:매출액?|총매출액?|REVENUE|NETSALES)$/);
-    const profit = metric(/^(?:영업이익|영업손익|영업이익\(손실\)|OPERATINGINCOME|OPERATINGPROFIT)$/);
-    const margin = metric(/^(?:영업이익률(?:\(OPM\))?|OPM|OPERATINGMARGIN)$/);
-    const unit = row => row?.[unitColumn]?.replaceAll("*", "").split(/[·/]/)[0].trim();
-    const monetaryUnit = unit(revenue) || unit(profit) || "";
-    if (revenue && profit && compact(unit(revenue)) !== compact(unit(profit))) return null;
+    const operatingProfit = metric(/^(?:영업이익|영업손익|영업이익\(손실\)|OPERATINGINCOME|OPERATINGPROFIT)$/);
+    const operatingMargin = metric(/^(?:영업이익률(?:\(OPM\))?|OPM|OPERATINGMARGIN)$/);
+    const grossProfit = metric(/^(?:매출총이익|매출총손익|GROSSPROFIT)$/);
+    const grossMargin = metric(/^(?:매출총이익률(?:\(GPM\))?|GPM|GROSSMARGIN)$/);
     const currentValue = (row, i) => {
         const cell = (row?.[3 + i * 3] || "").replaceAll("*", "").trim();
         const negative = /^\(.*\)$/.test(cell);
@@ -220,16 +224,25 @@ function quarterHistory(headers, rows, quarters) {
         const result = Number(raw.replaceAll(",", ""));
         return Number.isFinite(result) ? (negative ? -Math.abs(result) : result) : null;
     };
+    const has = row => quarters.some((_, i) => currentValue(row, i) !== null);
+    const useGross = Boolean(scope && !has(operatingProfit) && !has(operatingMargin) && (has(grossProfit) || has(grossMargin)));
+    const profit = useGross ? grossProfit : operatingProfit;
+    const margin = useGross ? grossMargin : operatingMargin;
+    const unit = row => row?.[unitColumn]?.replaceAll("*", "").split(/[·/]/)[0].trim();
+    const monetaryUnit = unit(revenue) || unit(profit) || "";
+    if (revenue && profit && compact(unit(revenue)) !== compact(unit(profit))) return null;
     const items = quarters.map((quarter, i) => ({
         quarter, revenue: currentValue(revenue, i), profit: currentValue(profit, i), margin: currentValue(margin, i)
     })).reverse();
     return items.some(item => item.revenue !== null || item.profit !== null || item.margin !== null)
-        ? {items, monetaryUnit}
+        ? {items, monetaryUnit, scope: scope || "전사",
+            profitLabel: useGross ? "매출총이익" : "영업이익",
+            marginLabel: useGross ? "매출총이익률" : "영업이익률"}
         : null;
 }
 
 function renderQuarterHistory(parent, history) {
-    const {items, monetaryUnit} = history;
+    const {items, monetaryUnit, scope, profitLabel, marginLabel} = history;
     const colors = {revenue:"#a78bfa", profit:"#55c5ba", margin:"#ffc78b"};
     const figure = element(parent, "figure");
     figure.className = "quarter-chart";
@@ -237,7 +250,7 @@ function renderQuarterHistory(parent, history) {
     const legend = element(figure, "figcaption");
     legend.className = "quarter-legend";
     const series = [
-        ["revenue", "매출액"], ["profit", "영업이익"], ["margin", "영업이익률"]
+        ["revenue", "매출액"], ["profit", profitLabel], ["margin", marginLabel]
     ].filter(([key]) => items.some(item => item[key] !== null));
     for (const [key, label] of series) {
         const swatch = element(legend, "span", label);
@@ -253,9 +266,9 @@ function renderQuarterHistory(parent, history) {
     canvas.width = 900;
     canvas.height = 350;
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", "전사 분기별 실적. 금액은 막대, 영업이익률은 선. " +
+    canvas.setAttribute("aria-label", scope + " 분기별 실적. 금액은 막대, " + marginLabel + "은 선. " +
         items[0].quarter + "부터 " + items.at(-1).quarter + "까지.");
-    element(figure, "p", "전사 실적 기준 · 값이 없는 분기는 공백 · 세부 수치는 아래 표 참조").className = "note";
+    element(figure, "p", scope + " 실적 기준 · 값이 없는 분기는 공백 · 세부 수치는 아래 표 참조").className = "note";
     const ctx = canvas.getContext?.("2d");
     if (!ctx) return;
 
@@ -284,7 +297,7 @@ function renderQuarterHistory(parent, history) {
     function axis(values, map, isMargin, drawGrid) {
         if (!values.length) return;
         ctx.textAlign = isMargin ? "left" : "right";
-        ctx.fillText(isMargin ? "영업이익률 (%)" : (monetaryUnit || "금액"), isMargin ? right + 9 : left - 9, 21);
+        ctx.fillText(isMargin ? marginLabel + " (%)" : (monetaryUnit || "금액"), isMargin ? right + 9 : left - 9, 21);
         const ticks = Math.round((map.high - map.low) / map.step);
         for (let i = 0; i <= ticks; i++) {
             const val = map.low + i * map.step;
@@ -335,6 +348,35 @@ function renderQuarterHistory(parent, history) {
     });
 }
 
+function renderQuarterScopes(parent, headers, rows, quarters) {
+    const scopeColumn = headers.findIndex(label => /^(?:범위|구분|사업부)$/.test(label.replaceAll("*", "").trim()));
+    if (scopeColumn < 0) return;
+    const availableScopes = new Set(rows.map(row => (row[scopeColumn] || "").replaceAll("*", "").trim()));
+    const histories = [quarterHistory(headers, rows, quarters)];
+    for (const scope of availableScopes) {
+        if (!scope || consolidatedQuarterScope(scope.replace(/\s/g, "")) || /^(?:미확인|미공개|[-—–])$/.test(scope)) continue;
+        histories.push(quarterHistory(headers, rows, quarters, scope));
+    }
+    const choices = histories.filter(Boolean);
+    if (!choices.length) return;
+    if (choices.length === 1) {
+        renderQuarterHistory(parent, choices[0]);
+        return;
+    }
+    const section = element(parent, "div");
+    const label = element(section, "label", "실적 범위");
+    label.className = "quarter-scope";
+    const select = element(label, "select");
+    const chart = element(section, "div");
+    choices.forEach((entry, index) => { element(select, "option", entry.scope).value = String(index); });
+    select.onchange = () => {
+        chart.replaceChildren();
+        renderQuarterHistory(chart, choices[Number(select.value)]);
+    };
+    select.value = "0";
+    select.onchange();
+}
+
 function renderTable(parent, headers, rows) {
     const columnsWithReference = valuationColumns(headers, rows);
     ({headers, rows} = columnsWithReference);
@@ -354,10 +396,7 @@ function renderTable(parent, headers, rows) {
         }
     }
     const grouped = groups.length === 8;
-    if (grouped) {
-        const earnings = quarterHistory(headers, rows, groups);
-        if (earnings) renderQuarterHistory(parent, earnings);
-    }
+    if (grouped) renderQuarterScopes(parent, headers, rows, groups);
     if (metricIndex >= 0) {
         const note = element(parent, "p", grouped
             ? "분기별 실적·YoY·QoQ · 표 안에서 가로 및 세로 스크롤"
