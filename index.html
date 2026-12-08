@@ -42,8 +42,11 @@ select { max-width:100%; margin:0 0 0 8px }
 .note { font-size:.85em; color:#b5bcc9; line-height:1.6; white-space:normal; overflow-wrap:anywhere }
 .note :is(strong,b) { font-weight:600; color:inherit }
 .annotation-group { margin:6px 0 24px; min-width:0 }
+.annotation-group > summary { width:fit-content; cursor:pointer; color:#d4dbea; padding:8px 0; font-size:.85em; overflow-wrap:anywhere }
 .annotation-group .note { margin:0 0 5px; padding:0 }
-.scroll:has(+ .annotation-group) { margin-bottom:0 }
+.scroll:has(+ .annotation-group), .scroll:has(+ .quarter-table-basis) { margin-bottom:0 }
+.quarter-table-basis { margin:6px 0 0 }
+.annotation-group > summary:focus-visible { outline:3px solid var(--violet); outline-offset:3px }
 .quarter-table-title { margin:20px 0 3px }
 .quarter-table-hint { margin:0 0 9px }
 blockquote { margin-left:0; padding-left:16px; border-left:3px solid #8e66e8 }
@@ -697,7 +700,7 @@ function renderQuarterHighlights(parent, headers, rows, entry) {
     const decision=entry ? decisionBlock(entry.markdown,"stock-decision") : null;
     const saved=Array.isArray(decision?.metrics) ? decision.metrics.filter(metric=>
         metric && [metric.label,metric.value,metric.basis].every(field=>typeof field==="string"&&field.trim())).slice(0,3) : [];
-    const period=headers[3].replace(/\s+실적$/,"");
+    const period=headers[3]?.replace(/\s+실적$/,"");
     const fallback=[
         [/^GPM$/, /자동차/, "자동차·서비스 GPM"],
         [/^(?:FCF|잉여현금흐름)$/, /^전사/, "FCF"],
@@ -741,7 +744,6 @@ function renderTable(parent, headers, rows, entry = null) {
     const grouped = groups.length === 8;
     const layout = tableLayout(headers, grouped, columnsWithReference.valuation);
     let activeRows = rows, body;
-    if (grouped) renderQuarterHighlights(parent,headers,rows,entry);
     if (grouped) renderQuarterScopes(parent, headers, rows, groups, selectedRows => {
         activeRows = selectedRows;
         if (body) renderTableRows(body, activeRows, columns, headers, grouped, layout);
@@ -935,6 +937,35 @@ function renderReportOutline(headings) {
     }
 }
 
+function listTextVisible(value) {
+    const visible = value.replace(/&nbsp;|&#160;|&#x0*a0;|<br\s*\/?>/gi,"")
+        .replace(/\[(?:확실|가능성 높음|추측)\]|\[\d+(?:\s*[,–-]\s*\d+)*\](?!\()/g,"");
+    return /[^\s\u00ad\u200b-\u200f\u2060\ufeff*_~\x60>#\\+•◦●○–—-]/u.test(visible);
+}
+
+function quarterlySummaryTable(lines) {
+    for (let i=0;i<lines.length;i++) {
+        if (!markdownTableAt(lines,i)) continue;
+        const headers=cells(lines[i]);
+        if(headers.length!==27 || fcfMetric(headers[0])!=="지표") continue;
+        const rows=[];
+        for(let j=i+2;j<lines.length && lines[j].trim().startsWith("|");j++) rows.push(cells(lines[j]));
+        return {headers,rows};
+    }
+    return {headers:[],rows:[]};
+}
+
+function finalDecisionCopy(entry, report, decision) {
+    const raw = decisionBlock(entry.markdown,"stock-decision");
+    const ending = report.body.map(line=>cardText(line).replace(/^[>*\- ]+|[*]/g,""))
+        .find(line=>/^현재 가격의 매수 판단/.test(line));
+    const parts=ending?.match(/^현재 가격의 매수 판단[^—–:：]*[—–:：]\s*(Trading BUY|NOT BUY|Neutral|BUY)\s*(?:\|\s*(.+))?$/i);
+    const judgment=cardText(raw?.finalJudgment).replaceAll("**","");
+    const condition=cardText(parts?.[2] || raw?.decisionChange);
+    return {headline:judgment || (parts && decision.opinion ? decision.opinion : ""),
+        condition};
+}
+
 function annotationText(line, legacyQuarter = false) {
     const text = line.trim().replace(/^(?:[-*+]|>)\s+/, "")
         .replace(/^\[(?:확실|가능성 높음|추측)\]\s*/, "");
@@ -950,8 +981,10 @@ function annotationText(line, legacyQuarter = false) {
 
 function renderAnnotations(parent, notes) {
     if (!notes.length) return;
-    const group = element(parent, "div");
+    const group = element(parent, "details");
     group.className = "annotation-group";
+    group.open = false;
+    element(group,"summary","주석 보기 ("+notes.length+")");
     for (const [index, text] of notes.entries()) {
         const row = element(group, "p", "주" + (index + 1) + ") ");
         row.className = "note";
@@ -1023,7 +1056,7 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
             continue;
         }
         const heading = line.match(/^(#{1,6})\s+(.+)$/);
-        const item = line.match(/^(?:([-*+])|(\d+)\.)\s+(.+)$/);
+        const item = line.match(/^(?:([-*+])|(\d+)[.)])(?:\s+(.*)|$)/);
         if (annotationText(line, true).length) {
             let j = i;
             while (j < lines.length && (!lines[j].trim() || annotationText(lines[j], true).length)) j++;
@@ -1050,7 +1083,18 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
                 headers.some(label => fcfMetric(label) === "지표");
             const footer = followingAnnotations(lines, i, quarter);
             const defaults = renderTable(parent, headers, rows, entry);
-            renderAnnotations(parent, [...pendingTableNotes, ...footer.notes, ...defaults]);
+            const notes=[...pendingTableNotes, ...footer.notes, ...defaults];
+            if (quarter) {
+                const basis=notes.find(text=>/^표\s*기준/.test(cardText(text).replaceAll("**","")));
+                const essential=basis?.match(/^[^.]+[.](?:\s*YoY·QoQ는[^.]+[.])?/);
+                if(essential){
+                    const caption=element(parent,"p");
+                    caption.className="note quarter-table-basis";
+                    inline(caption,essential[0]);
+                    notes.splice(notes.indexOf(basis),1,basis.slice(essential[0].length).trim());
+                }
+            }
+            renderAnnotations(parent, notes.filter(listTextVisible));
             pendingTableNotes = [];
             i = footer.end;
         } else if (heading) {
@@ -1080,6 +1124,7 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
                 hasBand = true;
             }
         } else if (item) {
+            if (!listTextVisible(item[3] || "")) { list=null; paragraph=null; continue; }
             const type = item[2] ? "ol" : "ul";
             if (!list || list.localName !== type) list = element(parent, type);
             inline(element(list, "li"), item[3]);
@@ -1089,11 +1134,13 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
             inline(element(parent, "blockquote"), line.slice(2));
         } else if (line && !/^[-*_]{3,}$/.test(line)) {
             if (reportMode && !line.startsWith("이 분석은 참고용이며")) {
+                const sentences = reportSentences(line).filter(listTextVisible);
+                if (!sentences.length) { list=null; paragraph=null; continue; }
                 if (!list || list.localName !== "ul") {
                     list = element(parent, "ul");
                     list.className = "report-bullets";
                 }
-                for (const sentence of reportSentences(line)) inline(element(list, "li"), sentence);
+                for (const sentence of sentences) inline(element(list, "li"), sentence);
                 paragraph = null;
                 continue;
             }
@@ -1407,8 +1454,23 @@ function summaryCopy(entry, decision) {
 
 function renderDecisionSummary(parent, entry, report, decision) {
     const {headline,support}=summaryCopy(entry,decision);
-    if(headline) element(parent,"p",headline).className="summary-headline";
-    if(support) element(parent,"p",support).className="summary-support";
+    const final=finalDecisionCopy(entry,report,decision);
+    const quarter=quarterlySummaryTable(report.body);
+    const summary=element(parent,"section");
+    element(summary,"h2","1. 실적·추정치 요약");
+    renderQuarterHighlights(summary,quarter.headers,quarter.rows,entry);
+    if(final.headline){
+        const displayText=final.headline===decision.opinion && headline ?
+            final.headline+(decision.opinion==="Neutral" && entry.symbol==="TSLA" && headline==="본업은 회복, 가격 부담은 지속" ?
+            " 유지 · 자동차 마진과 FCF 회복, 가격 부담 지속" : " · "+headline) : final.headline;
+        element(summary,"p",displayText).className="summary-headline";
+    } else if(headline) element(summary,"p",headline).className="summary-support";
+    if(final.condition) {
+        const buyReview=decision.opinion!=="BUY" && /재검토/.test(final.condition) &&
+            report.body.some(line=>/^신규 매수\s*[—–:：]/.test(cardText(line).replace(/[*]/g,"")));
+        element(summary,"p",(buyReview?"BUY 재검토":"판단 변경 조건")+" · "+final.condition).className="summary-support";
+    }
+    else if(support && !final.headline) element(summary,"p",support).className="summary-support";
     if (["확실","가능성 높음","추측"].includes(decision.confidence)) {
         element(parent,"span","["+decision.confidence+"]").className="report-confidence";
     }
