@@ -39,7 +39,13 @@ select { max-width:100%; margin:0 0 0 8px }
 .opinion { margin-bottom:12px; font-size:clamp(30px,6vw,48px) }
 .snapshot { border-bottom:2px solid #8e66e8; padding:0 0 14px; margin-bottom:14px }
 .snapshot p,.snapshot h2 { margin:4px 0 }
-.note { font-size:14px; color:var(--muted) }
+.note { font-size:.85em; color:#b5bcc9; line-height:1.6; white-space:normal; overflow-wrap:anywhere }
+.note :is(strong,b) { font-weight:600; color:inherit }
+.annotation-group { margin:6px 0 24px; min-width:0 }
+.annotation-group .note { margin:0 0 5px; padding:0 }
+.scroll:has(+ .annotation-group) { margin-bottom:0 }
+.quarter-table-title { margin:20px 0 3px }
+.quarter-table-hint { margin:0 0 9px }
 blockquote { margin-left:0; padding-left:16px; border-left:3px solid #8e66e8 }
 .scroll { max-height:65vh; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:11px; margin:0 0 24px; isolation:isolate }
 table { border-collapse:separate; border-spacing:0; min-width:100%; width:max-content; font-size:14px; font-variant-numeric:tabular-nums }
@@ -494,7 +500,11 @@ function renderFCFDetail(parent, data, entry) {
     const reconcile = p=>complete(p)&&Math.abs(p.ocf-p.capex-p.fcf)<=1e-7;
     const explicit = entry?.markdown.split(/\r?\n/).find(line=>/FCF.*(?:정의|산식)|(?:공시|회사).*FCF.*(?:정의|산식)/.test(line) && /(?:공식|회사|공시|IR)/.test(line));
     const anyMismatch=points.some(p=>complete(p)&&!reconcile(p));
-    if(explicit) inline(element(parent,"p"),cleanDetailText(explicit).replace(/^\s*[-*]\s+/,""));
+    if(explicit) {
+        const note=element(parent,"p");
+        note.className="note";
+        inline(note,cleanDetailText(explicit).replace(/^\s*[-*]\s+/,""));
+    }
     else if(anyMismatch) element(parent,"p","일부 표의 FCF는 OCF − CAPEX와 일치하지 않음 · 공시 산식과 출처 확인 필요").className="note";
     else element(parent,"p","표의 OCF − CAPEX 기준 · CAPEX는 지출액 양수 · 단위 "+(unit||"미확인")).className="note";
     const latest=points.at(-1), prior=points.at(-2);
@@ -716,12 +726,9 @@ function renderTable(parent, headers, rows, entry = null) {
         if (body) renderTableRows(body, activeRows, columns, headers, grouped, layout, fcf);
     });
     if (metricIndex >= 0) {
-        const note = element(parent, "p", grouped
-            ? "분기별 실적·YoY·QoQ · 표 안에서 가로 및 세로 스크롤"
-            : "원본 표의 열을 표시했습니다. 원본에 없는 분기별 수치는 미확인입니다.");
-        note.className = "note";
+        element(parent, "h4", "분기별 실적 테이블").className = "quarter-table-title";
+        if (grouped) element(parent, "p", "표 안에서 가로·세로 스크롤").className = "note quarter-table-hint";
     }
-    if (columnsWithReference.valuation) element(parent, "p", "공개 참고값은 12M 동종사 중앙값·프리미엄·목표가 산정에서 제외").className = "note";
     const scroller = element(parent, "div");
     scroller.className = "scroll";
     scroller.setAttribute("data-layout", layout);
@@ -756,6 +763,7 @@ function renderTable(parent, headers, rows, entry = null) {
     }
     body = element(table, "tbody");
     renderTableRows(body, activeRows, columns, headers, grouped, layout, fcf);
+    return columnsWithReference.valuation ? ["공개 참고값은 12M 동종사 중앙값·프리미엄·목표가 산정에서 제외"] : [];
 }
 
 function dailyRows(lines) {
@@ -905,8 +913,52 @@ function renderReportOutline(headings) {
     }
 }
 
+function annotationText(line, legacyQuarter = false) {
+    const text = line.trim().replace(/^(?:[-*+]|>)\s+/, "")
+        .replace(/^\[(?:확실|가능성 높음|추측)\]\s*/, "");
+    const plain = text.replaceAll("**", "");
+    if (/^주\s*\d+\s*[).．）:：]\s*/.test(plain)) {
+        return [text.replace(/^(?:\*\*)?주\s*\d+\s*[).．）:：](?:\*\*)?\s*/, "")];
+    }
+    if (!legacyQuarter) return [];
+    if (/^표\s*(?:기준|산정 기준)\s*[:：]/.test(plain)) return [text];
+    if (/^표의\s*[‘“'"]?[—–-]/.test(plain)) return text.split(/(?<=\.)\s+(?=분기별 가중평균|자동차·서비스 사업부)/);
+    return [];
+}
+
+function renderAnnotations(parent, notes) {
+    if (!notes.length) return;
+    const group = element(parent, "div");
+    group.className = "annotation-group";
+    for (const [index, text] of notes.entries()) {
+        const row = element(group, "p", "주" + (index + 1) + ") ");
+        row.className = "note";
+        inline(row, text);
+    }
+}
+
+function followingAnnotations(lines, start, legacyQuarter = false) {
+    const notes = [];
+    let end = start;
+    for (let j = start + 1; j < lines.length; j++) {
+        if (!lines[j].trim()) continue;
+        const found = annotationText(lines[j], legacyQuarter);
+        if (!found.length) break;
+        notes.push(...found);
+        end = j;
+    }
+    return {notes, end};
+}
+
+function markdownTableAt(lines, index) {
+    const line = lines[index] || "", separator = lines[index + 1] || "";
+    return line.includes("|") && separator.includes("|") &&
+        cells(separator).every(value => /^:?-{3,}:?$/.test(value));
+}
+
 function renderMarkdown(parent, lines, reportMode = false, entry = null) {
     let hasBand = false;
+    let pendingTableNotes = [];
     const headings = [];
     let list;
     let paragraph;
@@ -920,6 +972,9 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
                 if (/^\s*\x60{3}\s*$/.test(next)) break;
             }
             if (reportMode) renderConsensus(parent, block.join("\n"));
+            const footer = followingAnnotations(lines, i);
+            renderAnnotations(parent, footer.notes);
+            i = footer.end;
             list = null;
             paragraph = null;
             continue;
@@ -937,14 +992,27 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
                 data.push(lines[++i]);
             }
             renderDaily(parent, closed ? dailyRows(data) : []);
+            const footer = followingAnnotations(lines, i);
+            renderAnnotations(parent, footer.notes);
+            i = footer.end;
             list = null;
             paragraph = null;
             continue;
         }
         const heading = line.match(/^(#{1,6})\s+(.+)$/);
         const item = line.match(/^(?:([-*+])|(\d+)\.)\s+(.+)$/);
-        const separator = lines[i + 1] || "";
-        if (line.includes("|") && separator.includes("|") && cells(separator).every(value => /^:?-{3,}:?$/.test(value))) {
+        if (annotationText(line, true).length) {
+            let j = i;
+            while (j < lines.length && (!lines[j].trim() || annotationText(lines[j], true).length)) j++;
+            if (markdownTableAt(lines, j) && cells(lines[j]).some(label => /^(?:지표|단위)$/.test(fcfMetric(label)))) {
+                pendingTableNotes = lines.slice(i, j).flatMap(text => annotationText(text, true));
+                i = j - 1;
+                list = null;
+                paragraph = null;
+                continue;
+            }
+        }
+        if (markdownTableAt(lines, i)) {
             const headers = cells(line);
             const rows = [];
             i += 1;
@@ -955,7 +1023,13 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
                 rows.push(row);
                 i += 1;
             }
-            renderTable(parent, headers, rows, entry);
+            const quarter = headers.some(label => /(?:실적|YoY|QoQ)$/i.test(label)) &&
+                headers.some(label => fcfMetric(label) === "지표");
+            const footer = followingAnnotations(lines, i, quarter);
+            const defaults = renderTable(parent, headers, rows, entry);
+            renderAnnotations(parent, [...pendingTableNotes, ...footer.notes, ...defaults]);
+            pendingTableNotes = [];
+            i = footer.end;
         } else if (heading) {
             const node = element(parent, "h" + Math.min(6, heading[1].length + 1));
             inline(node, heading[2]);
