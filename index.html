@@ -116,6 +116,27 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .quote-change[data-direction=up] { color:#9ff0ce }
 .quote-change[data-direction=down] { color:#ffa1b8 }
 .quote-timing { font-size:.81rem; font-weight:500; color:var(--muted) }
+
+.scroll[data-layout="compare"],.scroll[data-layout="text"] { max-height:none }
+.scroll[data-layout="compare"] table,.scroll[data-layout="text"] table { width:100%; table-layout:fixed }
+.scroll[data-layout="compare"] col { width:50% }
+.scroll[data-layout="compare"] thead,.scroll[data-layout="text"] thead { position:static }
+.scroll[data-layout="compare"] :is(th,td),.scroll[data-layout="text"] :is(th,td) {
+    min-width:0; max-width:none; text-align:left; vertical-align:top; font-weight:400; padding:12px 14px;
+    overflow-wrap:break-word; word-break:keep-all
+}
+.scroll[data-layout="compare"] thead th,.scroll[data-layout="text"] thead th { font-weight:750 }
+.scroll[data-layout="text"] col[data-kind="label"] { width:23% }
+.scroll[data-layout="text"] col[data-kind="metric"] { width:19% }
+.scroll[data-layout="text"] th[scope="row"] { font-weight:650 }
+.scroll[data-layout="text"] td[data-kind="metric"] { text-align:right }
+.scroll[data-layout="wide"] :is(th,td) { min-width:86px; max-width:200px; vertical-align:top }
+.scroll[data-layout="wide"] :is(th,td)[data-kind="text"] { min-width:190px; text-align:left }
+.scroll[data-layout="wide"] :is(th,td)[data-kind="label"] { min-width:95px; text-align:left }
+.scroll[data-layout="wide"] th[data-kind="metric"] { text-align:right }
+@media (max-width:620px) {
+    .scroll[data-layout="compare"] :is(th,td),.scroll[data-layout="text"] :is(th,td) { padding:9px 10px; word-break:normal }
+}
 </style>
 <main id="dashboard" class="dashboard view-home">
 <section id="overview" aria-labelledby="overview-title">
@@ -406,19 +427,34 @@ function formatQuarterCell(value, header, unit) {
         (_, sign, integer) => sign + integer.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
 }
 
-function renderTableRows(body, rows, columns, headers, grouped) {
+function tableColumnKind(header) {
+    const title = header.replaceAll("*", "").trim();
+    if (/^(?:종목(?:명)?|티커|거래소|날짜|일자|현지\s*[·/]?\s*보도일|보도일|지표|관점|구분|범위|단위|항목|기간|판정|가상 판정|판단|방향|투자자|사업부)$/.test(title)) return "label";
+    if (/^(?:(?:12M\s*Forward|NTM)\s*)?(?:P\/E|PER|EV\/EBITDA|PBR|EPS|BPS|YoY|QoQ|실적|주가)(?:\s*\([^)]*\))?$/i.test(title)) return "metric";
+    return "text";
+}
+
+function tableLayout(headers, isQuarter, isValuation) {
+    if (isQuarter) return "quarter";
+    if (isValuation || headers.length > 5) return "wide";
+    if (headers.length === 2 && headers.every(header => tableColumnKind(header) === "text")) return "compare";
+    return "text";
+}
+
+function renderTableRows(body, rows, columns, headers, grouped, layout) {
     body.replaceChildren();
     const unitColumn = grouped ? headers.findIndex(header => header.replaceAll("*", "").trim() === "단위") : -1;
     for (const row of rows) {
         const tr = element(body, "tr");
         for (const [position, index] of columns.entries()) {
-            const cell = element(tr, position === 0 ? "th" : "td");
+            const kind = tableColumnKind(headers[index]);
+            const rowHeader = position === 0 && (grouped || layout !== "compare" && kind === "label");
+            const cell = element(tr, rowHeader ? "th" : "td");
+            cell.setAttribute("data-kind", kind);
             const value = row[index] || "미확인";
             inline(cell, grouped ? formatQuarterCell(value, headers[index], row[unitColumn] || "") : value);
-            if (position === 0) {
-                cell.className = "pin";
-                cell.scope = "row";
-            }
+            if (rowHeader) cell.scope = "row";
+            if (grouped && position === 0) cell.className = "pin";
         }
     }
 }
@@ -442,11 +478,12 @@ function renderTable(parent, headers, rows) {
         }
     }
     const grouped = groups.length === 8;
+    const layout = tableLayout(headers, grouped, columnsWithReference.valuation);
     let activeRows = rows;
     let body;
     if (grouped) renderQuarterScopes(parent, headers, rows, groups, selectedRows => {
         activeRows = selectedRows;
-        if (body) renderTableRows(body, activeRows, columns, headers, grouped);
+        if (body) renderTableRows(body, activeRows, columns, headers, grouped, layout);
     });
     if (metricIndex >= 0) {
         const note = element(parent, "p", grouped
@@ -457,10 +494,15 @@ function renderTable(parent, headers, rows) {
     if (columnsWithReference.valuation) element(parent, "p", "공개 참고값은 12M 동종사 중앙값·프리미엄·목표가 산정에서 제외").className = "note";
     const scroller = element(parent, "div");
     scroller.className = "scroll";
+    scroller.setAttribute("data-layout", layout);
     scroller.tabIndex = 0;
     scroller.setAttribute("role", "region");
     scroller.setAttribute("aria-label", metricIndex >= 0 ? "분기 실적 표" : "보고서 표");
     const table = element(scroller, "table");
+    if (!grouped) {
+        const group = element(table, "colgroup");
+        for (const index of columns) element(group, "col").setAttribute("data-kind", tableColumnKind(headers[index]));
+    }
     const head = element(table, "thead");
     const firstRow = element(head, "tr");
     const regular = grouped ? columns.slice(0, 3) : columns;
@@ -469,7 +511,8 @@ function renderTable(parent, headers, rows) {
         inline(cell, headers[index]);
         cell.scope = "col";
         if (grouped) cell.rowSpan = 2;
-        if (position === 0) cell.className = "pin";
+        cell.setAttribute("data-kind", tableColumnKind(headers[index]));
+        if (grouped && position === 0) cell.className = "pin";
     }
     if (grouped) {
         for (const quarter of groups) {
@@ -482,7 +525,7 @@ function renderTable(parent, headers, rows) {
         }
     }
     body = element(table, "tbody");
-    renderTableRows(body, activeRows, columns, headers, grouped);
+    renderTableRows(body, activeRows, columns, headers, grouped, layout);
 }
 
 function dailyRows(lines) {
@@ -890,9 +933,7 @@ function renderReportPrices(parent, entry, report) {
         let stamp;
         try { stamp = new Intl.DateTimeFormat("ko-KR", {...options,timeZone:quote.zone || "UTC"}).format(time); }
         catch { stamp = new Intl.DateTimeFormat("ko-KR", {...options,timeZone:"UTC"}).format(time); }
-        const note = element(parent, "p", "정규장 시세 · " + stamp + " · ");
-        element(note, "a", "Yahoo Finance").href = "https://finance.yahoo.com/quote/" + encodeURIComponent(entry.symbol) + "/";
-        note.className = "quote-timing";
+        current.title = "정규장 시세 · " + stamp + " · Yahoo Finance";
     }
 }
 
