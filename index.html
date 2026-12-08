@@ -138,6 +138,22 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 @media (max-width:620px) {
     .scroll[data-layout="compare"] :is(th,td),.scroll[data-layout="text"] :is(th,td) { padding:9px 10px; word-break:normal }
 }
+
+.decision-action { color:var(--violet); font-weight:760; font-size:1.13rem }
+.decision-lines,.catalyst-panel dl { display:grid; gap:5px; margin:0 }
+.decision-lines div,.catalyst-panel dl div { display:grid; grid-template-columns:minmax(92px,auto) minmax(0,1fr); gap:4px 12px }
+.decision-lines dt,.catalyst-panel dt { color:var(--muted); font-size:.85rem; font-weight:650 }
+.decision-lines dd,.catalyst-panel dd { margin:0 }
+.decision-confidence,.catalyst-state { color:var(--violet); font-size:.79rem; font-weight:650 }
+.catalyst-panel { margin:15px 0; border:1px solid var(--line); border-radius:14px; padding:14px 17px; background:var(--raised) }
+.catalyst-panel h2 { margin:0 0 9px; font-size:1.08rem }
+.catalyst-panel ol { margin:0; padding-inline-start:1.3rem; display:grid; gap:14px }
+.catalyst-panel p { margin:0 }
+.catalyst-heading { display:flex; flex-wrap:wrap; gap:3px 10px; align-items:baseline; margin-bottom:5px }
+.consensus-chart { margin:14px 0; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--raised); overflow:auto }
+.consensus-chart h4,.consensus-chart figcaption { margin:0 0 5px }
+.consensus-chart canvas { display:block; width:100%; min-width:390px; height:auto }
+@media(max-width:540px) { .decision-lines div,.catalyst-panel dl div { grid-template-columns:minmax(0,1fr); gap:0 } }
 </style>
 <main id="dashboard" class="dashboard view-home">
 <section id="overview" aria-labelledby="overview-title">
@@ -150,6 +166,8 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 </aside>
 <section id="content" hidden>
 <div id="snapshot" class="report-header"></div>
+<section id="catalysts" class="catalyst-panel"></section>
+<details id="previous-decision" class="catalyst-panel"></details>
 <label for="history">분석 날짜</label><select id="history"></select>
 <nav id="report-outline" class="report-outline" aria-label="보고서 목차" hidden></nav>
 <article id="report"></article>
@@ -651,7 +669,7 @@ function renderDaily(parent, rows) {
 
 function cleanDetailText(text) {
     return text
-        .replace(/\[(?:확실|가능성 높음|추측)\]|\[\d+(?:\s*[,–-]\s*\d+)*\](?!\()/g, "")
+        .replace(/\[\d+(?:\s*[,–-]\s*\d+)*\](?!\()/g, "")
         .replace(/기준\s*주가/g, "분석 당시 주가")
         .replace(/ {2,}/g, " ")
         .trimEnd();
@@ -682,6 +700,18 @@ function renderMarkdown(parent, lines, reportMode = false) {
     let paragraph;
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
+        if (/^\x60{3}stock-consensus\s*$/i.test(line)) {
+            const block = [line];
+            while (i + 1 < lines.length) {
+                const next = lines[++i];
+                block.push(next);
+                if (/^\s*\x60{3}\s*$/.test(next)) break;
+            }
+            if (reportMode) renderConsensus(parent, block.join("\n"));
+            list = null;
+            paragraph = null;
+            continue;
+        }
         if (/^\x60{3,}stock-daily\s*$/i.test(line)) {
             const data = [];
             let closed = false;
@@ -749,6 +779,7 @@ function renderMarkdown(parent, lines, reportMode = false) {
 }
 
 function parseReport(markdown) {
+    markdown = markdown.replace(/^\s*\x60{3}stock-(?:decision|previous|private)[ \t]*\r?\n[\s\S]*?^\s*\x60{3}[ \t]*$/gm, "");
     const body = [];
     const references = [];
     const metadata = new Map();
@@ -938,6 +969,170 @@ function renderReportPrices(parent, entry, report) {
     }
 }
 
+function decisionBlock(markdown, kind) {
+    const bounds = new RegExp("^\\s*\x60{3}" + kind + "[ \\t]*\\r?\\n([\\s\\S]*?)^\\s*\x60{3}[ \\t]*$", "m");
+    try { return JSON.parse(markdown.match(bounds)?.[1] || "null"); }
+    catch { return null; }
+}
+
+function scanDecision(entry, report) {
+    const raw = decisionBlock(entry.markdown, "stock-decision") || {};
+    const legacy = report.verdict === "Trading BUY";
+    const opinion = legacy ? "Trading BUY" : report.verdict;
+    const allowed = raw.action === "대기" || raw.action === "매수 제외";
+    const hasReview = /재검토|신규 매수 보류|신규 매수 대기/.test(entry.markdown);
+    const action = opinion === "BUY" ? "지금 산다" : legacy ? "단기 매수 (기존 의견)"
+        : opinion === "NOT BUY" ? allowed ? raw.action : hasReview ? "대기" : "행동 세부 구분 미기록"
+        : "투자의견 미확인";
+    const plain = entry.markdown.replaceAll("**", "");
+    const legacyDate = plain.match(/(?:다음 (?:실적 )?발표 예정일|다음 실적 발표일)[^\n\d]{0,20}(\d{4}-\d{2}-\d{2})/)?.[1];
+    const legacyNext = cardLabel(report.body, "다음 확인 지표");
+    const fallbackEvents = legacyDate && legacyNext ? [{
+        when:legacyDate, title:"실적 발표", status:"공개 추정 일정",
+        check:legacyNext, impact:"이익·현금흐름", source:"저장 보고서의 시장 추정치"
+    }] : [];
+    const events = (Array.isArray(raw.events) ? raw.events : fallbackEvents)
+        .filter(event => event && typeof event === "object" &&
+            [event.when,event.title,event.status,event.check,event.impact,event.source].every(field => typeof field === "string" && field.trim()))
+        .sort((a,b) => eventOrder(a.when).localeCompare(eventOrder(b.when))).slice(0,4);
+    const pe = cardForwardPE(entry, report);
+    const legacyChange = cardLabel(report.body, "전분기 대비 핵심 변화");
+    const legacyTarget = plain.match(/(?:분석자 )?목표가 산정 보류\s*[:：]\s*([^\n]+)/)?.[1];
+    return {
+        opinion, action, events,
+        reason: raw.reason || shortReportReason(report.reason),
+        change: raw.change || legacyChange,
+        next: raw.next || legacyNext,
+        when: raw.nextWhen || events[0]?.when || "일정 미확인",
+        valuation: raw.valuation || (pe === "미확인" ? "" : "12M Forward P/E " + pe),
+        targetHold: raw.targetHold || legacyTarget,
+        confidence: raw.confidence,
+        hypothesis: raw.hypothesis, estimate: raw.estimate,
+        previous: decisionBlock(entry.markdown, "stock-previous")
+    };
+}
+
+function eventOrder(value) {
+    const quarter = value.match(/(?:FY\s*)?(\d{4})\s*(?:년\s*)?(?:Q([1-4])|([1-4])분기)/i);
+    if (quarter) return quarter[1] + "-" + String((Number(quarter[2] || quarter[3])-1)*3+1).padStart(2,"0") + "-01";
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "9999-" + value;
+}
+
+function decisionLine(parent, label, value) {
+    if (!value) return;
+    const row = element(parent, "div");
+    element(row, "dt", label);
+    inline(element(row, "dd"), cardText(String(value)));
+}
+
+function renderCatalysts(entry, decision) {
+    const panel = byId("catalysts");
+    if (!panel) return;
+    panel.replaceChildren();
+    element(panel, "h2", "다음 촉매 타임라인");
+    if (decision.events.length) {
+        const timeline = element(panel, "ol");
+        for (const event of decision.events) {
+            const item = element(timeline, "li");
+            const heading = element(item, "div");
+            heading.className = "catalyst-heading";
+            element(heading, "strong", cardText(event.when) + " · " + cardText(event.title));
+            element(heading, "span", cardText(event.status)).className = "catalyst-state";
+            const values = element(item, "dl");
+            decisionLine(values, "확인할 내용", event.check);
+            decisionLine(values, "영향", event.impact);
+            decisionLine(values, "공개 근거", event.source);
+        }
+    } else {
+        element(panel, "p", "저장본에 확인된 촉매 일정 없음").className = "note";
+    }
+    const prior = byId("previous-decision");
+    if (!prior) return;
+    prior.replaceChildren();
+    prior.open = false;
+    element(prior, "summary", "직전 판단 비교");
+    const fallback = (bySymbol.get(entry.symbol) || []).find(candidate => candidate.date < entry.date);
+    let earlier = decision.previous;
+    if (!earlier && fallback) {
+        const oldReport = parseReport(fallback.markdown);
+        const old = scanDecision(fallback, oldReport);
+        earlier = {
+            date:fallback.date, opinion:old.opinion, action:old.action,
+            price:oldReport.metadata.get("기준 주가"), priceDate:storedPriceDay(oldReport),
+            hypothesis:old.hypothesis, estimate:old.estimate, next:old.next, nextWhen:old.when
+        };
+    }
+    if (!earlier || !earlier.date || (earlier.ticker && earlier.ticker !== entry.symbol)) {
+        const reconstructed = /(?:사후\s*재구성|당시 공개 자료.{0,30}재구성|저장된 직전 투자 가설.{0,60}재구성)/.test(entry.markdown);
+        element(prior, "p", reconstructed ? "사후 재구성 · 당시 공개 자료 기반 · 직전 발행 기록 없음" : "직전 발행 기록 없음").className = "note";
+        return;
+    }
+    const values = element(prior, "dl");
+    decisionLine(values, "발행일", String(earlier.date).slice(0,10));
+    decisionLine(values, "투자의견", [earlier.opinion, earlier.action].filter(Boolean).join(" · "));
+    decisionLine(values, "발행 기준 주가", earlier.price ? [cardPrice(earlier.price), earlier.priceDate].filter(Boolean).join(" · ") : "미확인");
+    decisionLine(values, "핵심 가설", earlier.hypothesis || "미확인");
+    decisionLine(values, "추정치", earlier.estimate || "미확인");
+    decisionLine(values, "다음 확인 조건", [earlier.next, earlier.nextWhen].filter(Boolean).join(" · ") || "미확인");
+}
+
+function renderDecisionSummary(parent, entry, report, decision) {
+    const action = element(parent, "p", decision.action);
+    action.className = "decision-action";
+    const lines = element(parent, "dl");
+    lines.className = "decision-lines";
+    decisionLine(lines, "왜 지금", decision.reason);
+    decisionLine(lines, "직전 대비", decision.change || "비교 근거 미확인");
+    decisionLine(lines, "다음 확인", [decision.next || "확인 조건 미확인",decision.when].join(" · "));
+    if (decision.valuation) decisionLine(lines, "핵심 밸류에이션", decision.valuation);
+    if (decision.targetHold) decisionLine(lines, "목표가 산정 보류", decision.targetHold);
+    if (["확실","가능성 높음","추측"].includes(decision.confidence)) {
+        element(parent, "span", "[" + decision.confidence + "]").className = "decision-confidence";
+    }
+}
+
+function renderConsensus(parent, markdown) {
+    const raw = decisionBlock(markdown, "stock-consensus");
+    if (!Array.isArray(raw)) return;
+    for (const series of raw.slice(0,4)) {
+        if (![series?.metric,series?.period,series?.provider,series?.basis,series?.unit].every(v => typeof v === "string" && v.trim()) ||
+            !Array.isArray(series.points)) continue;
+        const points = [...new Map(series.points.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p?.date) && Number.isFinite(p?.value))
+            .map(p => [p.date,p])).values()].sort((a,b) => a.date.localeCompare(b.date));
+        if (points.length < 2) continue;
+        const fig = element(parent, "figure");
+        fig.className = "consensus-chart";
+        element(fig, "h4", cardText(series.metric) + " 추이");
+        element(fig, "figcaption", [series.period,series.provider,series.basis,series.unit].map(cardText).join(" · ")).className = "note";
+        const values = points.map(p => p.value);
+        const canvas = element(fig, "canvas");
+        canvas.width = 740;
+        canvas.height = 245;
+        canvas.setAttribute("role","img");
+        canvas.setAttribute("aria-label", points.map(p => p.date + ": " + p.value).join(", "));
+        const ctx = canvas.getContext?.("2d");
+        if (!ctx) continue;
+        const lo = Math.min(...values), hi = Math.max(...values);
+        const pad = (hi-lo)*.2 || Math.max(Math.abs(lo)*.08,.1);
+        const first = Date.parse(points[0].date), last = Date.parse(points.at(-1).date);
+        const x = p => 78 + 627 * (Date.parse(p.date)-first)/(last-first);
+        const y = value => 186 - 147 * (value-lo+pad)/(hi-lo+2*pad);
+        if (!Number.isFinite(first) || !(last > first) || points.some(p => !Number.isFinite(Date.parse(p.date)))) continue;
+        ctx.strokeStyle="#b99afc"; ctx.lineWidth=2.5; ctx.beginPath();
+        points.forEach((p,i) => i ? ctx.lineTo(x(p),y(p.value)) : ctx.moveTo(x(p),y(p.value)));
+        ctx.stroke();
+        ctx.fillStyle="#ddd2ff"; ctx.font="13px system-ui"; ctx.textAlign="center";
+        const labels = new Set([0,Math.floor((points.length-1)/2),points.length-1]);
+        points.forEach((p,i) => {
+            ctx.beginPath(); ctx.arc(x(p),y(p.value),3.3,0,Math.PI*2); ctx.fill();
+            if (labels.has(i)) {
+                ctx.fillText(new Intl.NumberFormat("ko-KR",{maximumFractionDigits:4}).format(p.value),x(p),y(p.value)-12);
+                ctx.fillText(p.date,x(p),217);
+            }
+        });
+    }
+}
+
 function display(entry) {
     const report = parseReport(entry.markdown);
     snapshot.replaceChildren();
@@ -945,12 +1140,14 @@ function display(entry) {
     sourceList.replaceChildren();
     sources.open = false;
     byId("content").classList.remove("show-sources");
-    element(snapshot, "p", "레포트 요약").className = "report-summary-title";
+    const decision = scanDecision(entry, report);
+    element(snapshot, "p", "결론 및 투자의견").className = "report-summary-title";
     element(snapshot, "h1", report.verdict || "투자의견 미확인").className = "opinion";
     const title = cardText(report.metadata.get("종목명")) || (entry.symbol === "ULTA" ? "울타뷰티 (ULTA)" : entry.symbol);
     inline(element(snapshot, "h2"), title);
     renderReportPrices(snapshot, entry, report);
-    inline(element(snapshot, "p"), shortReportReason(report.reason));
+    renderDecisionSummary(snapshot, entry, report, decision);
+    renderCatalysts(entry, decision);
     if (entry.mode) {
         const state = report.metadata.get("완료 상태");
         element(snapshot, "p", [entry.mode, state].filter(Boolean).join(" · ")).className = "note";
@@ -1069,6 +1266,7 @@ function showOverview() {
     for (const [symbol, versions] of bySymbol) {
         const entry = versions[0];
         const report = parseReport(entry.markdown);
+        const decision = scanDecision(entry, report);
         const card = element(cards, "article");
         card.className = "stock-card";
         const top = element(card, "div");
@@ -1077,7 +1275,7 @@ function showOverview() {
         element(name, "span", symbol).className = "card-ticker";
         const company = cardText(report.metadata.get("종목명")) || ({ULTA: "울타뷰티", TSLA: "테슬라"}[symbol]) || symbol;
         inline(element(name, "h2"), company);
-        const verdict = element(top, "span", report.verdict || "투자의견 미확인");
+        const verdict = element(top, "span", [report.verdict, decision.action].filter(Boolean).join(" · ") || "투자의견 미확인");
         verdict.className = "card-verdict";
         verdict.setAttribute("data-tone", report.verdict === "BUY" ? "buy" : report.verdict === "Trading BUY" ? "trade" : "hold");
         const metrics = element(card, "dl");
@@ -1092,20 +1290,11 @@ function showOverview() {
         }
         const details = element(card, "div");
         details.className = "card-lines";
-        for (const [label, value] of [
-            ["판단 이유", report.reason],
-            ["다음 확인 지표", cardLabel(report.body, "다음 확인 지표")]
-        ]) {
-            const field = element(details, "section");
-            element(field, "h3", label);
-            const points = cardBulletPoints(value, label === "다음 확인 지표");
-            if (points.length) {
-                const list = element(field, "ul");
-                for (const point of points) inline(element(list, "li"), point);
-            } else {
-                element(field, "p", "원본에 기록 없음");
-            }
-        }
+        const summary = element(details, "dl");
+        summary.className = "decision-lines";
+        decisionLine(summary, "왜 지금", decision.reason);
+        decisionLine(summary, "직전 대비", decision.change || "비교 근거 미확인");
+        decisionLine(summary, "다음 확인", [decision.next || "확인 조건 미확인", decision.when].join(" · "));
         const button = element(card, "button", "보고서 보기 →");
         button.type = "button";
         button.className = "card-open";
