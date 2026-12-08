@@ -184,6 +184,23 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .fcf-equation [data-series=ocf] { color:#69b9ff }
 .fcf-equation [data-series=capex] { color:#e97180 }
 .fcf-equation [data-series=fcf] { color:#ffd067 }
+.report-header { display:grid; gap:9px; overflow-wrap:anywhere }
+.report-header h1,.report-header p { margin:0 }
+.report-header h1 { font-size:clamp(1.5rem,4vw,2.25rem); line-height:1.25 }
+.report-heading-opinion { color:var(--violet) }
+.report-price-summary,.summary-support { line-height:1.55; overflow-wrap:anywhere }
+.summary-headline { font-size:1.12rem; font-weight:750 }
+.summary-event { margin-top:6px; padding-top:10px; border-top:1px solid var(--line) }
+.summary-event p { margin-top:4px }
+.report-history,.report-disclosure { margin-block:24px }
+.report-disclosure > summary { font-weight:700; cursor:pointer }
+.report-history select { max-width:100% }
+.report-kpis { display:flex; flex-wrap:wrap; gap:8px 24px; margin:0 0 10px }
+.report-kpis div { min-width:0 }
+.report-kpis dt { color:var(--muted); font-size:.85em }
+.report-kpis dd { margin:0; font-weight:700; overflow-wrap:anywhere }
+.report-confidence { font-size:.85em; color:var(--muted); font-weight:400 }
+.fcf-example { max-width:440px; font-size:.85em }
 </style>
 <main id="dashboard" class="dashboard view-home">
 <section id="overview" aria-labelledby="overview-title">
@@ -197,11 +214,11 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <section id="content" hidden>
 <div id="snapshot" class="report-header"></div>
 <section id="catalysts" class="catalyst-panel"></section>
-<details id="previous-decision" class="catalyst-panel"></details>
-<label for="history">분석 날짜</label><select id="history"></select>
+
 <nav id="report-outline" class="report-outline" aria-label="보고서 목차" hidden></nav>
 <article id="report"></article>
 <details id="sources"><summary>출처 보기</summary><div id="source-list"></div></details>
+<section class="report-history"><h2>리포트 이력</h2><label for="history">분석 날짜</label> <select id="history"></select><details id="previous-decision"></details></section>
 </section>
 <noscript>보고서를 표시하려면 JavaScript를 켜 주세요.</noscript>
 </main>
@@ -238,7 +255,7 @@ function element(parent, tag, value) {
 }
 
 function inline(parent, text) {
-    const pattern = /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(\[\d+\])/g;
+    const pattern = /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(\[\d+(?:\s*[,–-]\s*\d+)*\])/g;
     let cursor = 0;
     for (const token of text.matchAll(pattern)) {
         parent.append(text.slice(cursor, token.index));
@@ -676,6 +693,33 @@ function renderTableRows(body, rows, columns, headers, grouped, layout) {
     }
 }
 
+function renderQuarterHighlights(parent, headers, rows, entry) {
+    const decision=entry ? decisionBlock(entry.markdown,"stock-decision") : null;
+    const saved=Array.isArray(decision?.metrics) ? decision.metrics.filter(metric=>
+        metric && [metric.label,metric.value,metric.basis].every(field=>typeof field==="string"&&field.trim())).slice(0,3) : [];
+    const period=headers[3].replace(/\s+실적$/,"");
+    const fallback=[
+        [/^GPM$/, /자동차/, "자동차·서비스 GPM"],
+        [/^(?:FCF|잉여현금흐름)$/, /^전사/, "FCF"],
+        [/^(?:희석EPS|EPS)$/, /^전사/, "희석 EPS"],
+        [/^(?:OPM|영업이익률)$/, /^전사/, "영업이익률"]
+    ].map(([metric,scope,label])=>{
+        const row=rows.find(row=>metric.test(fcfMetric(row[0]))&&scope.test(row[1])&&quarterlyNumber(row[3])!==null);
+        if(!row) return null;
+        const value=formatQuarterCell(row[3],headers[3],row[2])+(row[2].startsWith("%")?"%":" "+row[2]);
+        return {label,value,basis:period+" · "+row[1]+" · 실적표"};
+    }).filter(Boolean).slice(0,3);
+    const metrics=saved.length?saved:fallback;
+    if(!metrics.length) return;
+    const highlights=element(parent,"dl"); highlights.className="report-kpis";
+    for(const metric of metrics){
+        const cell=element(highlights,"div");
+        element(cell,"dt",cardText(metric.label));
+        element(cell,"dd",cardText(metric.value));
+        element(cell,"span",cardText(metric.basis)).className="note";
+    }
+}
+
 function renderTable(parent, headers, rows, entry = null) {
     const columnsWithReference = valuationColumns(headers, rows);
     ({headers, rows} = columnsWithReference);
@@ -697,6 +741,7 @@ function renderTable(parent, headers, rows, entry = null) {
     const grouped = groups.length === 8;
     const layout = tableLayout(headers, grouped, columnsWithReference.valuation);
     let activeRows = rows, body;
+    if (grouped) renderQuarterHighlights(parent,headers,rows,entry);
     if (grouped) renderQuarterScopes(parent, headers, rows, groups, selectedRows => {
         activeRows = selectedRows;
         if (body) renderTableRows(body, activeRows, columns, headers, grouped, layout);
@@ -864,8 +909,8 @@ function renderDaily(parent, rows) {
 
 function cleanDetailText(text) {
     return text
-        .replace(/\[\d+(?:\s*[,–-]\s*\d+)*\](?!\()/g, "")
-        .replace(/기준\s*주가/g, "분석 당시 주가")
+
+        .replace(/(?:기준|현)\s*주가/g, "분석 당시 주가")
         .replace(/ {2,}/g, " ")
         .trimEnd();
 }
@@ -878,7 +923,8 @@ function renderReportOutline(headings) {
     const outline = byId("report-outline");
     outline.replaceChildren();
     outline.hidden = !headings.length;
-    for (const {node, label} of headings) {
+    const order = label=>/^(?:실적|재무)/.test(label)?0:/밸류에이션/.test(label)?1:/촉매|^리스크/.test(label)?2:3;
+    for (const {node, label} of [...headings].sort((a,b)=>order(a.label)-order(b.label))) {
         const link = element(outline, "button", label.replaceAll("**", ""));
         link.type = "button";
         link.onclick = () => {
@@ -933,6 +979,7 @@ function markdownTableAt(lines, index) {
 }
 
 function renderMarkdown(parent, lines, reportMode = false, entry = null) {
+    const root = parent;
     let hasBand = false;
     let pendingTableNotes = [];
     const headings = [];
@@ -1007,10 +1054,28 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
             pendingTableNotes = [];
             i = footer.end;
         } else if (heading) {
+            const top = reportMode && heading[1].length<=2;
+            const label = heading[2].replace(/^\d+[.)]\s*/,"");
+            if (top) parent=root;
+            if (top && /최근\s*30일|^뉴스|^차트|^기술적/.test(label)) {
+                parent=element(root,"details");
+                parent.className="report-disclosure";
+                element(parent,"summary",label);
+                list=null;
+                paragraph=null;
+                continue;
+            }
             const node = element(parent, "h" + Math.min(6, heading[1].length + 1));
             inline(node, heading[2]);
-            if (reportMode && heading[1].length <= 2) headings.push({node, label: heading[2]});
+            if (top) headings.push({node, label});
             if (entry && !hasBand && heading[1].length <= 2 && /밸류에이션|가치평가/.test(heading[2])) {
+                const currentReport=parseReport(entry.markdown), decision=scanDecision(entry,currentReport);
+                const day=storedPriceDay(currentReport);
+                element(parent,"p","분석 당시 주가 "+cardPrice(currentReport.metadata.get("기준 주가"))+
+                    " · 주가 기준일 "+(day||"미확인")+" · 아래 보고서 배수의 기준 주가").className="note";
+                if(decision.targetHold && !lines.some(value=>value.includes("목표가 산정 보류"))) {
+                    element(parent,"p","목표가 산정 보류 · "+cardText(decision.targetHold)).className="note";
+                }
                 renderBandView(parent, entry);
                 hasBand = true;
             }
@@ -1041,7 +1106,7 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
         list = null;
         paragraph = null;
     }
-    if (entry && !hasBand && bandDataset(entry)) renderBandView(parent, entry);
+    if (entry && !hasBand && bandDataset(entry)) renderBandView(root, entry);
     return headings;
 }
 
@@ -1052,7 +1117,7 @@ function parseReport(markdown) {
     const metadata = new Map();
     let inSources = false;
     const normalize = line => line.trim().replace(/^[#>*-]+\s*/, "").replaceAll("**", "").replaceAll("`", "").replace(/^\[(?:확실|가능성 높음|추측)\]\s*/, "");
-    const verdictPattern = /^(Trading BUY|NOT BUY|BUY)(?=$|[\s|—–:：,.])/i;
+    const verdictPattern = /^(Trading BUY|NOT BUY|Neutral|BUY)(?=$|[\s|—–:：,.])/i;
     let standalone;
     let summary;
     let final;
@@ -1076,7 +1141,7 @@ function parseReport(markdown) {
             final = closing[1].match(verdictPattern);
         } else if (call && verdictPattern.test(call[1])) {
             summary ??= call[1].match(verdictPattern);
-        } else if (/^(?:Trading BUY|NOT BUY|BUY)$/i.test(plain)) {
+        } else if (/^(?:Trading BUY|NOT BUY|Neutral|BUY)$/i.test(plain)) {
             standalone ??= plain.match(verdictPattern);
             if (!body.some(value => value.trim())) continue;
         }
@@ -1089,20 +1154,20 @@ function parseReport(markdown) {
         body.push(line);
     }
     const call = final ?? standalone ?? summary;
-    const verdict = {"BUY": "BUY", "NOT BUY": "NOT BUY", "TRADING BUY": "Trading BUY"}[call?.[1].toUpperCase()];
+    const verdict = {"BUY": "BUY", "NOT BUY": "NOT BUY", "TRADING BUY": "Trading BUY", "NEUTRAL": "Neutral"}[call?.[1].toUpperCase()];
     const reason = metadata.get("판단 이유") || call?.input.slice(call[0].length).replace(/^[\s|:：—–,.]+/, "");
     return {body, references, metadata, verdict, reason};
 }
 
 const reportSectionOrder = [
-    [/^(?:재무|분기별 실적|최근 8개 분기 실적)|실적[·/와 ]+가이던스/, "재무·실적·가이던스"],
+    [/^(?:재무|실적·추정치|분기별 실적|최근 8개 분기 실적)|실적[·/와 ]+가이던스/, "실적·추정치"],
     [/밸류에이션|^가치평가/, "밸류에이션"],
     [/^(?:기업\s*요약|전분기\s*가설|기업\s*개요)/, "기업 요약과 전분기 가설 검증"],
     [/^(?:최근\s*30일|뉴스|공시와 거시)/, "최근 30일 뉴스·공시"],
     [/^(?:차트|기술적\s*분석)/, "차트·기술적 분석"],
     [/^(?:강세론|강세\s*대\s*약세)/, "강세론 vs 약세론"],
     [/^투자자\s*관점/, "투자자 관점"],
-    [/^(?:리스크|위험\s*및\s*확인)/, "리스크와 확인 사항"]
+    [/^(?:리스크|위험\s*및\s*확인)/, "촉매·리스크"]
 ];
 
 function orderedReport(lines, reorderSections = true) {
@@ -1122,7 +1187,7 @@ function orderedReport(lines, reorderSections = true) {
         const heading = line.match(/^#{1,2}\s+(.+)$/);
         if (heading) {
             const title = heading[1].replaceAll("**", "").replace(/^\d+[.)]\s*/, "").trim();
-            summary = /^(?:화면|레포트|보고서)\s*요약$/.test(title);
+            summary = /^(?:(?:화면|레포트|보고서)\s*요약|결론 및 투자의견)$/.test(title);
             if (summary) continue;
             const rank = reportSectionOrder.findIndex(([pattern]) => pattern.test(title));
             active = [];
@@ -1153,7 +1218,8 @@ function orderedReport(lines, reorderSections = true) {
             : section.header,
         ...section.lines
     ]);
-    return [...intro, ...report, "", ...ending];
+    const closing=ending.map(line=>line.replace(/(현재 가격의 매수 판단[^—]*—\s*(?:\[[^\]]+\]\s*)?)(?:Trading BUY|NOT BUY|Neutral|BUY)\s*(?:[|—–:：·]\s*)?/i,"$1"));
+    return [...intro, ...report, "", ...closing];
 }
 
 function shortReportReason(value) {
@@ -1202,38 +1268,18 @@ function priceChange(analyzed, quote, day = "") {
 function renderReportPrices(parent, entry, report) {
     const analyzed = cardPrice(report.metadata.get("기준 주가"));
     const day = storedPriceDay(report);
-    const past = element(parent, "p");
-    past.className = "report-price";
-    element(past, "span", "분석 당시 주가" + (day ? " (" + day + ")" : "")).className = "report-price-label";
-    element(past, "span", analyzed);
-    const current = element(parent, "p");
-    current.className = "report-price";
-    element(current, "span", "현재 주가").className = "report-price-label";
     const quote = Object.hasOwn(quotes, entry.symbol) ? quotes[entry.symbol] : null;
-    if (!quote || !Number.isFinite(quote.price) || !Number.isFinite(quote.epoch) || !quote.currency) {
-        element(current, "span", "조회값 없음").className = "quote-timing";
-        return;
-    }
-    const number = new Intl.NumberFormat("ko-KR", {minimumFractionDigits:2, maximumFractionDigits:4});
-    element(current, "span", quote.currency + " " + number.format(quote.price));
-    const delta = priceChange(analyzed, quote, day);
-    if (delta !== null) {
-        const percent = new Intl.NumberFormat("ko-KR", {style:"percent", minimumFractionDigits:2, maximumFractionDigits:2, signDisplay:"exceptZero"});
-        const change = element(current, "span", "(" + percent.format(delta/100) + ")");
-        change.className = "quote-change";
-        change.setAttribute("data-direction", delta > 0 ? "up" : delta < 0 ? "down" : "flat");
-        change.setAttribute("aria-label", "분석 당시 주가 대비 " + percent.format(delta/100));
-    } else {
-        element(current, "span", "(변동률 미확인)").className = "quote-timing";
-    }
-    const time = new Date(quote.epoch * 1000);
-    if (Number.isFinite(+time)) {
-        const options = {year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", timeZoneName:"short"};
-        let stamp;
-        try { stamp = new Intl.DateTimeFormat("ko-KR", {...options,timeZone:quote.zone || "UTC"}).format(time); }
-        catch { stamp = new Intl.DateTimeFormat("ko-KR", {...options,timeZone:"UTC"}).format(time); }
-        current.title = "정규장 시세 · " + stamp + " · Yahoo Finance";
-    }
+    const current = quote && Number.isFinite(quote.price) && Number.isFinite(quote.epoch) && quote.currency;
+    const row = element(parent, "p");
+    row.className = "note report-price-summary";
+    const asPrice = value => value.replace(/^(?:USD|US\$|\$)\s+/, "$");
+    const old = "분석 당시 "+asPrice(analyzed)+(day?" ("+day+")":" (기준일 미확인)");
+    if (!current) { row.textContent=old+" · 최신 조회 주가 미확인"; return; }
+    const number = new Intl.NumberFormat("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:4});
+    const latest = asPrice(quote.currency+" "+number.format(quote.price));
+    const delta = priceChange(analyzed,quote,day);
+    const change = delta===null?"변동률 미확인":(delta>0?"+":delta<0?"−":"")+Math.abs(delta).toFixed(2)+"%";
+    row.textContent = latest + (quoteDay(quote)?" ("+quoteDay(quote)+")":"") + " · " + old + " 대비 " + change;
 }
 
 function decisionBlock(markdown, kind) {
@@ -1242,16 +1288,19 @@ function decisionBlock(markdown, kind) {
     catch { return null; }
 }
 
+function displayOpinion(opinion, action, evidence = "") {
+    if (opinion === "NOT BUY" && (action === "대기" || action !== "매수 제외" &&
+        /^(?:신규\s*)?매수\s*(?:보류|대기)(?=$|[\s.,·—–:：|])/.test(evidence.trim()))) return "Neutral";
+    return opinion === "Trading BUY" ? "BUY" : opinion;
+}
+
 function scanDecision(entry, report) {
     const raw = decisionBlock(entry.markdown, "stock-decision") || {};
-    const legacy = report.verdict === "Trading BUY";
-    const opinion = legacy ? "Trading BUY" : report.verdict;
-    const allowed = raw.action === "대기" || raw.action === "매수 제외";
-    const hasReview = /재검토|신규 매수 보류|신규 매수 대기/.test(entry.markdown);
-    const action = opinion === "BUY" ? "지금 산다" : legacy ? "단기 매수 (기존 의견)"
-        : opinion === "NOT BUY" ? allowed ? raw.action : hasReview ? "대기" : "행동 세부 구분 미기록"
-        : "투자의견 미확인";
     const plain = entry.markdown.replaceAll("**", "");
+    const wait = cardText(cardLabel(report.body,"매수 판단") || report.reason);
+    const opinion = displayOpinion(report.verdict,raw.action,wait);
+    const action = raw.action || (opinion==="Neutral" ? "대기" : undefined);
+
     const legacyDate = plain.match(/(?:다음 (?:실적 )?발표 예정일|다음 실적 발표일)[^\n\d]{0,20}(\d{4}-\d{2}-\d{2})/)?.[1];
     const legacyNext = cardLabel(report.body, "다음 확인 지표");
     const fallbackEvents = legacyDate && legacyNext ? [{
@@ -1266,8 +1315,8 @@ function scanDecision(entry, report) {
     const legacyChange = cardLabel(report.body, "전분기 대비 핵심 변화");
     const legacyTarget = plain.match(/(?:분석자 )?목표가 산정 보류\s*[:：]\s*([^\n]+)/)?.[1];
     return {
-        opinion, action, events,
-        reason: raw.reason || shortReportReason(report.reason),
+        opinion, action, events, headline:raw.headline, support:raw.support,
+        reason: raw.reason || shortReportReason(report.reason), fullReason:report.reason,
         change: raw.change || legacyChange,
         next: raw.next || legacyNext,
         when: raw.nextWhen || events[0]?.when || "일정 미확인",
@@ -1296,9 +1345,10 @@ function renderCatalysts(entry, decision) {
     const panel = byId("catalysts");
     if (!panel) return;
     panel.replaceChildren();
-    element(panel, "h2", "다음 촉매 타임라인");
+    const schedule = element(panel,"details");
+    element(schedule,"summary","전체 일정 보기");
     if (decision.events.length) {
-        const timeline = element(panel, "ol");
+        const timeline = element(schedule, "ol");
         for (const event of decision.events) {
             const item = element(timeline, "li");
             const heading = element(item, "div");
@@ -1311,7 +1361,7 @@ function renderCatalysts(entry, decision) {
             decisionLine(values, "공개 근거", event.source);
         }
     } else {
-        element(panel, "p", "저장본에 확인된 촉매 일정 없음").className = "note";
+        element(schedule, "p", "저장본에 확인된 촉매 일정 없음").className = "note";
     }
     const prior = byId("previous-decision");
     if (!prior) return;
@@ -1336,27 +1386,50 @@ function renderCatalysts(entry, decision) {
     }
     const values = element(prior, "dl");
     decisionLine(values, "발행일", String(earlier.date).slice(0,10));
-    decisionLine(values, "투자의견", [earlier.opinion, earlier.action].filter(Boolean).join(" · "));
+    decisionLine(values, "투자의견", displayOpinion(earlier.opinion,earlier.action));
     decisionLine(values, "발행 기준 주가", earlier.price ? [cardPrice(earlier.price), earlier.priceDate].filter(Boolean).join(" · ") : "미확인");
     decisionLine(values, "핵심 가설", earlier.hypothesis || "미확인");
     decisionLine(values, "추정치", earlier.estimate || "미확인");
     decisionLine(values, "다음 확인 조건", [earlier.next, earlier.nextWhen].filter(Boolean).join(" · ") || "미확인");
 }
 
+function summaryCopy(entry, decision) {
+    const clean = value => cardText(value).replaceAll("**","").replace(/현\s*주가/g,"분석 당시 주가");
+    const teslaLegacy = entry.symbol==="TSLA" && !decision.headline &&
+        /자동차 마진과 잉여현금흐름은 전분기보다 회복.*영업이익이 절반 이상 줄/.test(decision.fullReason || "");
+    const headline = clean(decision.headline) || (teslaLegacy ?
+        "본업은 회복, 가격 부담은 지속" : clean(decision.reason));
+    const support = clean(decision.support || (teslaLegacy ?
+        "자동차 마진과 잉여현금흐름의 전분기 대비 회복. 영업이익은 전년 대비 절반 이상 감소." :
+        decision.headline ? decision.reason : decision.change));
+    return {headline, support: support===headline ? "" : support};
+}
+
 function renderDecisionSummary(parent, entry, report, decision) {
-    const action = element(parent, "p", decision.action);
-    action.className = "decision-action";
-    const lines = element(parent, "dl");
-    lines.className = "decision-lines";
-    decisionLine(lines, "왜 지금", decision.reason);
-    decisionLine(lines, "직전 대비", decision.change || "비교 근거 미확인");
-    decisionLine(lines, "다음 확인", [decision.next || "확인 조건 미확인",decision.when].join(" · "));
-    if (decision.valuation) decisionLine(lines, "핵심 밸류에이션", decision.valuation);
-    const band = bandSummary(entry);
-    if (band) decisionLine(lines,"밴드 내 위치",band);
-    if (decision.targetHold) decisionLine(lines, "목표가 산정 보류", decision.targetHold);
+    const {headline,support}=summaryCopy(entry,decision);
+    if(headline) element(parent,"p",headline).className="summary-headline";
+    if(support) element(parent,"p",support).className="summary-support";
     if (["확실","가능성 높음","추측"].includes(decision.confidence)) {
-        element(parent, "span", "[" + decision.confidence + "]").className = "decision-confidence";
+        element(parent,"span","["+decision.confidence+"]").className="report-confidence";
+    }
+    const today = new Date().toISOString().slice(0,10);
+    const next = decision.events.find(event=>{
+        const ordered=eventOrder(event.when);
+        const quarter=/(?:Q[1-4]|[1-4]분기)/i.test(event.when);
+        return !/완료|취소/.test(event.status) && /^\d{4}-\d{2}-\d{2}$/.test(ordered) &&
+            (quarter ? ordered.slice(0,4)===today.slice(0,4) ?
+                Number(ordered.slice(5,7))+2>=Number(today.slice(5,7)) : ordered>today : ordered>=today);
+    });
+    const eventPanel=element(parent,"div"); eventPanel.className="summary-event";
+    if(next){
+        const date=next.when.match(/^\d{4}-(\d{2})-(\d{2})$/);
+        const when=date ? Number(date[1])+"월 "+Number(date[2])+"일" : cardText(next.when);
+        const event=element(eventPanel,"strong",when+" "+cardText(next.title)+" · "+cardText(next.status));
+        event.title=next.when;
+        element(eventPanel,"p",cardText(next.check));
+    } else {
+        element(eventPanel,"p","확인된 다음 일정 없음").className="note";
+        if(decision.next) element(eventPanel,"p",cardText(decision.next));
     }
 }
 
@@ -1534,16 +1607,6 @@ function renderBandLegend(parent, model, currency, levels) {
         " · 자료 기준일 "+lastBase.asOf+" · 가운데 배수선 강조").className="note";
 }
 
-function bandSummary(entry) {
-    const data = bandDataset(entry);
-    if (!data) return "";
-    if (data.primary === "NAV") return "NAV 할인율 · " + (data.navSummary || "미확인");
-    return [choosePERBand(data,5),calculateBand(data,"PBR",5)]
-        .filter(model => model.current != null && model.levels)
-        .map(model => bandLabels[model.id]+" "+model.current.toFixed(2)+"배 · "+(bandPosition(model)?.tier || "위치 미확인"))
-        .join(" / ");
-}
-
 function renderBandView(parent, entry) {
     const data = bandDataset(entry);
     const panel=element(parent,"section");panel.className="band-panel";
@@ -1576,7 +1639,7 @@ function renderBandView(parent, entry) {
         if (model.fallback) element(content,"p","12M Forward 밴드 산출 보류 · "+model.fallback+" · TTM 기준 표시").className="note";
         const position=bandPosition(model);
         const current=Number.isFinite(model.current)?multipleLabel(Number(model.current.toFixed(2)),model.id):"미확인";
-        element(content,"p","현재 "+current+(position?" · "+position.bracket+" · "+
+        element(content,"p","시계열 마지막 관측 배수 "+current+(position?" · "+position.bracket+" · "+
             years+"년 조회창 내 "+position.percentile.toFixed(1)+"백분위":"")).className="band-current";
         if(model.levels){
             const levels=fixedBandLevels(model);
@@ -1586,6 +1649,10 @@ function renderBandView(parent, entry) {
             frame.setAttribute("aria-label","가로 스크롤로 밴드 차트 확인");
             drawBand(frame,model,data.currency,levels);
             renderBandLegend(content,model,data.currency,levels);
+            const observed=model.points.at(-1);
+            const quote=Object.hasOwn(quotes,entry.symbol)?quotes[entry.symbol]:null;
+            if(quote && quoteDay(quote)>observed.date) element(content,"p","최신 조회 주가 기준 배수 산정 보류 · 동일 기준 주당 지표 대조 미완료").className="note";
+            element(content,"p","관측 주가 "+observed.close.toLocaleString("ko-KR")+" "+data.currency+" · "+observed.date+" / "+(model.id==="PBR"?"BPS":"EPS")+" "+(observed.base?.toLocaleString("ko-KR",{maximumFractionDigits:6})||"미확인")+" · 자료 기준일 "+(observed.asOf||"미확인")).className="note";
             element(content,"p",(position?"과거 밸류에이션 "+position.tier:"과거 위치 미확인")+
                 " · 하단권 25백분위 이하 / 상단권 75백분위 이상 / 그 외 중간권").className="note";
         } else {
@@ -1663,13 +1730,14 @@ function display(entry) {
     sources.open = false;
     byId("content").classList.remove("show-sources");
     const decision = scanDecision(entry, report);
-    element(snapshot, "p", "결론 및 투자의견").className = "report-summary-title";
-    element(snapshot, "h1", report.verdict || "투자의견 미확인").className = "opinion";
-    const title = cardText(report.metadata.get("종목명")) || (entry.symbol === "ULTA" ? "울타뷰티 (ULTA)" : entry.symbol);
-    inline(element(snapshot, "h2"), title);
+    const fullName=cardText(report.metadata.get("종목명")) || entry.symbol;
+    const name=fullName.replace(/\s*\([A-Za-z][^)]*\)\s*$/,"").trim();
+    const title=element(snapshot,"h1",name===entry.symbol ? name : name+" "+entry.symbol);
+    if(decision.opinion) element(title,"span"," · "+decision.opinion).className="report-heading-opinion";
     renderReportPrices(snapshot, entry, report);
     renderDecisionSummary(snapshot, entry, report, decision);
-    renderCatalysts(entry, decision);
+    renderCatalysts(entry,decision);
+
     if (entry.mode) {
         const state = report.metadata.get("완료 상태");
         element(snapshot, "p", [entry.mode, state].filter(Boolean).join(" · ")).className = "note";
@@ -1797,14 +1865,14 @@ function showOverview() {
         element(name, "span", symbol).className = "card-ticker";
         const company = cardText(report.metadata.get("종목명")) || ({ULTA: "울타뷰티", TSLA: "테슬라"}[symbol]) || symbol;
         inline(element(name, "h2"), company);
-        const verdict = element(top, "span", [report.verdict, decision.action].filter(Boolean).join(" · ") || "투자의견 미확인");
+        const verdict = element(top, "span", decision.opinion || "투자의견 미확인");
         verdict.className = "card-verdict";
-        verdict.setAttribute("data-tone", report.verdict === "BUY" ? "buy" : report.verdict === "Trading BUY" ? "trade" : "hold");
+        verdict.setAttribute("data-tone", decision.opinion === "BUY" ? "buy" : "hold");
         const metrics = element(card, "dl");
         metrics.className = "card-metrics";
         for (const [label, value] of [
             ["기준 주가", cardPrice(report.metadata.get("기준 주가"))],
-            ["12M Forward P/E", cardForwardPE(entry, report)]
+            ["분석 당시 12M Forward P/E", cardForwardPE(entry, report)]
         ]) {
             const field = element(metrics, "div");
             element(field, "dt", label);
@@ -1812,13 +1880,9 @@ function showOverview() {
         }
         const details = element(card, "div");
         details.className = "card-lines";
-        const summary = element(details, "dl");
-        summary.className = "decision-lines";
-        decisionLine(summary, "왜 지금", decision.reason);
-        decisionLine(summary, "직전 대비", decision.change || "비교 근거 미확인");
-        const band = bandSummary(entry);
-        if (band) decisionLine(summary,"밴드 내 위치",band);
-        decisionLine(summary, "다음 확인", [decision.next || "확인 조건 미확인", decision.when].join(" · "));
+        const {headline}=summaryCopy(entry,decision);
+        if(headline) element(details,"p",headline).className="summary-headline";
+
         const button = element(card, "button", "보고서 보기 →");
         button.type = "button";
         button.className = "card-open";
@@ -1836,7 +1900,7 @@ function choose(symbol, focus = false) {
     for (const button of nav.children) button.setAttribute("aria-current", String(button.textContent === symbol));
     history.replaceChildren();
     for (const [index, entry] of available.entries()) {
-        element(history, "option", entry.date.replace("T", " ") + (entry.mode ? " · " + entry.mode : "") + (index === 0 ? " (최신)" : "")).value = index;
+        element(history, "option", entry.date.replace("T", " ") + " · " + (scanDecision(entry,parseReport(entry.markdown)).opinion || "미확인") + (entry.mode ? " · " + entry.mode : "") + (index === 0 ? " (최신)" : "")).value = index;
     }
     history.value = "0";
     history.onchange = () => display(available[Number(history.value)]);
