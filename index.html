@@ -348,19 +348,31 @@ function renderQuarterHistory(parent, history) {
     });
 }
 
-function renderQuarterScopes(parent, headers, rows, quarters) {
+function renderQuarterScopes(parent, headers, rows, quarters, onSelect) {
     const scopeColumn = headers.findIndex(label => /^(?:범위|구분|사업부)$/.test(label.replaceAll("*", "").trim()));
     if (scopeColumn < 0) return;
-    const availableScopes = new Set(rows.map(row => (row[scopeColumn] || "").replaceAll("*", "").trim()));
-    const histories = [quarterHistory(headers, rows, quarters)];
-    for (const scope of availableScopes) {
-        if (!scope || consolidatedQuarterScope(scope.replace(/\s/g, "")) || /^(?:미확인|미공개|[-—–])$/.test(scope)) continue;
-        histories.push(quarterHistory(headers, rows, quarters, scope));
+    const labelOf = row => (row[scopeColumn] || "").replaceAll("*", "").trim();
+    const normalize = label => label.replace(/\s/g, "").toUpperCase();
+    const byScope = new Map();
+    for (const row of rows) {
+        const label = labelOf(row);
+        const key = consolidatedQuarterScope(normalize(label)) ? "" : normalize(label);
+        if (!key && !label || /^(?:미확인|미공개|[-—–])$/.test(label)) continue;
+        if (!byScope.has(key)) byScope.set(key, {scope: key ? label : "전사", rows: [], chartScope: key ? label : ""});
+        byScope.get(key).rows.push(row);
     }
-    const choices = histories.filter(Boolean);
+    const choices = [...byScope.values()];
+    if (byScope.has("")) {
+        const total = byScope.get("");
+        choices.splice(choices.indexOf(total),1);
+        choices.unshift(total);
+    }
     if (!choices.length) return;
     if (choices.length === 1) {
-        renderQuarterHistory(parent, choices[0]);
+        const only = choices[0];
+        const history = quarterHistory(headers, only.rows, quarters, only.chartScope);
+        if (history) renderQuarterHistory(parent, history);
+        onSelect(only.rows);
         return;
     }
     const section = element(parent, "div");
@@ -370,11 +382,39 @@ function renderQuarterScopes(parent, headers, rows, quarters) {
     const chart = element(section, "div");
     choices.forEach((entry, index) => { element(select, "option", entry.scope).value = String(index); });
     select.onchange = () => {
+        const entry = choices[Number(select.value)];
+        if (!entry) return;
         chart.replaceChildren();
-        renderQuarterHistory(chart, choices[Number(select.value)]);
+        const history = quarterHistory(headers, entry.rows, quarters, entry.chartScope);
+        if (history) renderQuarterHistory(chart, history);
+        else element(chart, "p", "이 범위는 차트에 표시할 지표가 없습니다.").className = "note";
+        onSelect(entry.rows);
     };
     select.value = "0";
     select.onchange();
+}
+
+function formatQuarterCell(value, header, unit) {
+    if (/%|퍼센트|백분율/.test(unit) || /(?:YoY|QoQ)\s*$/i.test(header) || !/\s+실적\s*$/.test(header)) return value;
+    return value.replace(/^(\*{0,2}[+\-−(]?)(\d{4,})(?=(?:\.\d+)?\)?\*{0,2}$)/,
+        (_, sign, integer) => sign + integer.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+}
+
+function renderTableRows(body, rows, columns, headers, grouped) {
+    body.replaceChildren();
+    const unitColumn = grouped ? headers.findIndex(header => header.replaceAll("*", "").trim() === "단위") : -1;
+    for (const row of rows) {
+        const tr = element(body, "tr");
+        for (const [position, index] of columns.entries()) {
+            const cell = element(tr, position === 0 ? "th" : "td");
+            const value = row[index] || "미확인";
+            inline(cell, grouped ? formatQuarterCell(value, headers[index], row[unitColumn] || "") : value);
+            if (position === 0) {
+                cell.className = "pin";
+                cell.scope = "row";
+            }
+        }
+    }
 }
 
 function renderTable(parent, headers, rows) {
@@ -396,7 +436,12 @@ function renderTable(parent, headers, rows) {
         }
     }
     const grouped = groups.length === 8;
-    if (grouped) renderQuarterScopes(parent, headers, rows, groups);
+    let activeRows = rows;
+    let body;
+    if (grouped) renderQuarterScopes(parent, headers, rows, groups, selectedRows => {
+        activeRows = selectedRows;
+        if (body) renderTableRows(body, activeRows, columns, headers, grouped);
+    });
     if (metricIndex >= 0) {
         const note = element(parent, "p", grouped
             ? "분기별 실적·YoY·QoQ · 표 안에서 가로 및 세로 스크롤"
@@ -430,18 +475,8 @@ function renderTable(parent, headers, rows) {
             for (const label of ["실적", "YoY", "QoQ"]) element(secondRow, "th", label).scope = "col";
         }
     }
-    const body = element(table, "tbody");
-    for (const row of rows) {
-        const tr = element(body, "tr");
-        for (const [position, index] of columns.entries()) {
-            const cell = element(tr, position === 0 ? "th" : "td");
-            inline(cell, row[index] || "미확인");
-            if (position === 0) {
-                cell.className = "pin";
-                cell.scope = "row";
-            }
-        }
-    }
+    body = element(table, "tbody");
+    renderTableRows(body, activeRows, columns, headers, grouped);
 }
 
 function dailyRows(lines) {
