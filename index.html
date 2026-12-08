@@ -111,6 +111,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .quarter-plot canvas { display:block; width:100%; min-width:650px; height:auto }
 .quarter-chart > .note { margin:0 }
 .quarter-scope { display:block; color:var(--muted); font-size:.9rem; margin-top:14px }
+.report-summary-title { color:var(--muted); font-size:.83rem; font-weight:750 }
 </style>
 <main id="dashboard" class="dashboard view-home">
 <section id="overview" aria-labelledby="overview-title">
@@ -746,6 +747,76 @@ function parseReport(markdown) {
     return {body, references, metadata, verdict, reason};
 }
 
+const reportSectionOrder = [
+    [/^(?:재무|분기별 실적|최근 8개 분기 실적)|실적[·/와 ]+가이던스/, "재무·실적·가이던스"],
+    [/밸류에이션|^가치평가/, "밸류에이션"],
+    [/^(?:기업\s*요약|전분기\s*가설|기업\s*개요)/, "기업 요약과 전분기 가설 검증"],
+    [/^(?:최근\s*30일|뉴스|공시와 거시)/, "최근 30일 뉴스·공시"],
+    [/^(?:차트|기술적\s*분석)/, "차트·기술적 분석"],
+    [/^(?:강세론|강세\s*대\s*약세)/, "강세론 vs 약세론"],
+    [/^투자자\s*관점/, "투자자 관점"],
+    [/^(?:리스크|위험\s*및\s*확인)/, "리스크와 확인 사항"]
+];
+
+function orderedReport(lines, reorderSections = true) {
+    const intro = [];
+    const sections = [];
+    const ending = [];
+    let active = intro;
+    let summary = false;
+    let fence = "";
+    for (const line of lines) {
+        const marker = line.trim().match(/^(\x60{3,}|~{3,})/)?.[1];
+        if (marker || fence) {
+            if (marker && (!fence || marker.startsWith(fence))) fence = fence ? "" : marker;
+            active.push(line);
+            continue;
+        }
+        const heading = line.match(/^#{1,2}\s+(.+)$/);
+        if (heading) {
+            const title = heading[1].replaceAll("**", "").replace(/^\d+[.)]\s*/, "").trim();
+            summary = /^(?:화면|레포트|보고서)\s*요약$/.test(title);
+            if (summary) continue;
+            const rank = reportSectionOrder.findIndex(([pattern]) => pattern.test(title));
+            active = [];
+            sections.push({header: line, rank, lines: active});
+            continue;
+        }
+        if (/^\s*(?:[-*]\s+)?(?:\*\*)?(?:기존 가설[·\s]|현재 가격의 매수 판단|이 분석은 참고용이며 투자 판단과 책임은 본인에게 있습니다)/.test(line)) {
+            ending.push(line);
+        } else if (!(summary && /^\s*(?:[-*]\s+)?(?:\*\*)?(?:매수 판단|전분기 대비 핵심 변화|다음 확인 지표)\s*[:：]/.test(line))) {
+            active.push(line);
+        }
+    }
+    let arranged = sections;
+    if (reorderSections) {
+        const known = new Map();
+        const additional = [];
+        for (const section of sections) {
+            if (section.rank < 0) additional.push(section);
+            else if (known.has(section.rank)) known.get(section.rank).lines.push("", ...section.lines);
+            else known.set(section.rank, section);
+        }
+        arranged = [...known.values()].sort((a,b) => a.rank - b.rank).concat(additional);
+    }
+    let sectionNumber = 0;
+    const report = arranged.flatMap(section => [
+        reorderSections && section.rank >= 0
+            ? "## " + (++sectionNumber) + ". " + reportSectionOrder[section.rank][1]
+            : section.header,
+        ...section.lines
+    ]);
+    return [...intro, ...report, "", ...ending];
+}
+
+function shortReportReason(value) {
+    const points = cardBulletPoints(value, false);
+    if (points.length === 0) return "판단 이유 미확인";
+    const reason = cardText(value);
+    if (reason.length <= 85 || points.length === 1) return reason;
+    return points.at(-1);
+}
+
 function display(entry) {
     const report = parseReport(entry.markdown);
     snapshot.replaceChildren();
@@ -753,6 +824,7 @@ function display(entry) {
     sourceList.replaceChildren();
     sources.open = false;
     byId("content").classList.remove("show-sources");
+    element(snapshot, "p", "레포트 요약").className = "report-summary-title";
     element(snapshot, "h1", report.verdict || "투자의견 미확인").className = "opinion";
     const title = cardText(report.metadata.get("종목명")) || (entry.symbol === "ULTA" ? "울타뷰티 (ULTA)" : entry.symbol);
     inline(element(snapshot, "h2"), title);
@@ -760,18 +832,12 @@ function display(entry) {
     price.className = "report-price";
     element(price, "span", "분석 당시 주가").className = "report-price-label";
     element(price, "span", cardPrice(report.metadata.get("기준 주가")));
-    const reasons = cardBulletPoints(report.reason, false);
-    if (reasons.length) {
-        const summary = element(snapshot, "ul");
-        summary.className = "report-reasons";
-        summary.setAttribute("aria-label", "핵심 판단");
-        for (const reason of reasons) inline(element(summary, "li"), reason);
-    }
+    inline(element(snapshot, "p"), shortReportReason(report.reason));
     if (entry.mode) {
         const state = report.metadata.get("완료 상태");
         element(snapshot, "p", [entry.mode, state].filter(Boolean).join(" · ")).className = "note";
     }
-    renderReportOutline(renderMarkdown(article, report.body.map(cleanDetailText), true));
+    renderReportOutline(renderMarkdown(article, orderedReport(report.body.map(cleanDetailText), entry.mode !== "빠른 요약"), true));
     if (report.references.some(line => line.trim())) {
         renderMarkdown(sourceList, report.references);
     } else {
