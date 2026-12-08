@@ -131,9 +131,10 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .scroll[data-layout="text"] th[scope="row"] { font-weight:650 }
 .scroll[data-layout="text"] td[data-kind="metric"] { text-align:right }
 .scroll[data-layout="wide"] :is(th,td) { min-width:86px; max-width:200px; vertical-align:top }
-.scroll[data-layout="wide"] :is(th,td)[data-kind="text"] { min-width:190px; text-align:left }
-.scroll[data-layout="wide"] :is(th,td)[data-kind="label"] { min-width:95px; text-align:left }
-.scroll[data-layout="wide"] th[data-kind="metric"] { text-align:right }
+.scroll[data-layout="wide"] :is(th,td)[data-kind="text"] { min-width:190px }
+.scroll[data-layout="wide"] :is(th,td)[data-kind="label"] { min-width:95px }
+.scroll[data-layout="wide"] tbody :is(th,td):is([data-kind="text"],[data-kind="label"]) { text-align:left }
+.scroll[data-layout] thead th { text-align:center; vertical-align:middle }
 @media (max-width:620px) {
     .scroll[data-layout="compare"] :is(th,td),.scroll[data-layout="text"] :is(th,td) { padding:9px 10px; word-break:normal }
 }
