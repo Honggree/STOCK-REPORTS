@@ -197,7 +197,6 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .summary-event p { margin-top:4px }
 .report-history,.report-disclosure { margin-block:24px }
 .report-disclosure > summary { font-weight:700; cursor:pointer }
-.report-history select { max-width:100% }
 .report-kpis { display:flex; flex-wrap:wrap; gap:8px 24px; margin:0 0 10px }
 .report-kpis div { min-width:0 }
 .report-kpis dt { color:var(--muted); font-size:.85em }
@@ -211,6 +210,41 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .chart-tooltip dl { display:grid; grid-template-columns:minmax(0,auto) minmax(0,auto); gap:4px 12px; margin:6px 0 0 }
 .chart-tooltip dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; font-weight:700 }
 .chart-tooltip p { margin:6px 0 0 }
+
+.price-comparison { display:flex; align-items:center; flex-wrap:wrap; gap:8px 17px; min-width:0; font-variant-numeric:tabular-nums }
+.price-comparison div { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 7px; min-width:0 }
+.price-comparison strong { font-size:1.13rem }
+.price-label,.price-date,.price-arrow { font-size:.86rem; color:var(--muted) }
+.price-return { color:#dfccff; font-size:.88rem; font-weight:700 }
+.decision-rationale,.decision-condition { margin-top:5px }
+.decision-rationale h2,.decision-condition h2 { font-size:.92rem; margin:0 0 3px }
+.decision-rationale ul { padding-inline-start:1.15rem; margin:0 }
+.decision-rationale li::marker { color:var(--muted) }
+.schedule-details > summary { display:flex; align-items:baseline; flex-wrap:wrap; column-gap:12px; cursor:pointer }
+.schedule-link,.data-basis summary { color:var(--link); cursor:pointer; font-size:.85rem }
+.schedule-link::after { content:" ▾" }
+.schedule-details[open] .schedule-link::after { content:" ▴" }
+.schedule-details ol { padding-inline-start:1.2rem }
+.data-basis p { margin-top:5px }
+.history-bookmarks { display:flex; gap:5px; min-width:0; scrollbar-width:thin }
+.history-bookmark { flex:none; display:flex; flex-direction:column; text-align:left; line-height:1.26; color:#e0d9f0; background:#36334d; border:1px solid #655e7e; border-radius:0 10px 10px 0; padding:6px 8px; font:inherit; font-size:.82rem; cursor:pointer; box-shadow:1px 3px 5px #0005 }
+.history-bookmark time { font-weight:650; white-space:nowrap }
+.history-bookmark[aria-current=true] { background:#cbb1ff; color:#241337; border-color:#dfceff }
+.history-bookmark[aria-current=true] time { font-weight:850 }
+.bookmark-opinion,.bookmark-clock,.bookmark-full { font-size:.7rem }
+.bookmark-full { display:none; max-width:100%; overflow-wrap:anywhere }
+.history-bookmark:is(:hover,:focus-visible) .bookmark-full { display:block }
+@media(min-width:901px) {
+    #content { position:relative; margin-right:101px }
+    .history-bookmarks { position:absolute; left:calc(100% - 6px); top:20px; width:108px; max-height:min(68vh,510px); overflow:auto; align-items:flex-start; flex-direction:column; padding:4px 7px 8px 1px }
+    .history-bookmark { width:83px }
+    .history-bookmark[aria-current=true] { width:93px }
+}
+@media(max-width:900px) {
+    .history-bookmarks { overflow-x:auto; padding:4px 6px 10px 1px; margin-bottom:10px; align-items:flex-start }
+    .history-bookmark { min-width:67px }
+    .history-bookmark[aria-current=true] { min-width:77px }
+}
 </style>
 <main id="dashboard" class="dashboard view-home">
 <section id="overview" aria-labelledby="overview-title">
@@ -222,13 +256,13 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <nav id="symbols" aria-label="종목"></nav>
 </aside>
 <section id="content" hidden>
+<div id="history" class="history-bookmarks" role="navigation" aria-label="보고서 발행일"></div>
 <div id="snapshot" class="report-header"></div>
-<section id="catalysts" class="catalyst-panel"></section>
 
 <nav id="report-outline" class="report-outline" aria-label="보고서 목차" hidden></nav>
 <article id="report"></article>
 <details id="sources"><summary>출처 보기</summary><div id="source-list"></div></details>
-<section class="report-history"><h2>리포트 이력</h2><label for="history">분석 날짜</label> <select id="history"></select><details id="previous-decision"></details></section>
+<section class="report-history"><details id="previous-decision"></details></section>
 </section>
 <noscript>보고서를 표시하려면 JavaScript를 켜 주세요.</noscript>
 </main>
@@ -861,6 +895,7 @@ function renderTable(parent, headers, rows, entry = null) {
     const grouped = groups.length === 8;
     const layout = tableLayout(headers, grouped, columnsWithReference.valuation);
     let activeRows = rows, body;
+    if (grouped) renderQuarterHighlights(parent,headers,rows,entry);
     if (grouped) renderQuarterScopes(parent, headers, rows, groups, selectedRows => {
         activeRows = selectedRows;
         if (body) renderTableRows(body, activeRows, columns, headers, grouped, layout);
@@ -1449,16 +1484,56 @@ function renderReportPrices(parent, entry, report) {
     const day = storedPriceDay(report);
     const quote = Object.hasOwn(quotes, entry.symbol) ? quotes[entry.symbol] : null;
     const current = quote && Number.isFinite(quote.price) && Number.isFinite(quote.epoch) && quote.currency;
-    const row = element(parent, "p");
-    row.className = "note report-price-summary";
-    const asPrice = value => value.replace(/^(?:USD|US\$|\$)\s+/, "$");
-    const old = "분석 당시 "+asPrice(analyzed)+(day?" ("+day+")":" (기준일 미확인)");
-    if (!current) { row.textContent=old+" · 최신 조회 주가 미확인"; return; }
-    const number = new Intl.NumberFormat("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:4});
-    const latest = asPrice(quote.currency+" "+number.format(quote.price));
-    const delta = priceChange(analyzed,quote,day);
-    const change = delta===null?"변동률 미확인":(delta>0?"+":delta<0?"−":"")+Math.abs(delta).toFixed(2)+"%";
-    row.textContent = latest + (quoteDay(quote)?" ("+quoteDay(quote)+")":"") + " · " + old + " 대비 " + change;
+    const row=element(parent,"div");
+    row.className="price-comparison";
+    const asPrice=value=>value.replace(/^(?:USD|US\$|\$)\s+/,"$");
+    const dateLabel=(field,date)=>{
+        if(!date) { element(field,"span","기준일 미확인").className="price-date"; return; }
+        const time=element(field,"time",date.slice(5).replace("-","/"));
+        time.className="price-date";
+        time.dateTime=date;
+        time.title=date;
+    };
+    const base=element(row,"div");
+    element(base,"span","분석 기준가").className="price-label";
+    element(base,"strong",asPrice(analyzed));
+    dateLabel(base,day);
+    element(row,"span","→").className="price-arrow";
+    const latest=element(row,"div");
+    element(latest,"span","최신 종가").className="price-label";
+    const number=new Intl.NumberFormat("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:4});
+    element(latest,"strong",current?asPrice(quote.currency+" "+number.format(quote.price)):"미확인");
+    if(current) dateLabel(latest,quoteDay(quote));
+    const delta=current?priceChange(analyzed,quote,day):null;
+    if(delta!==null){
+        const change=element(latest,"span",(delta>0?"+":delta<0?"−":"")+Math.abs(delta).toFixed(2)+"%");
+        change.className="price-return";
+        change.setAttribute("aria-label","분석 기준가 대비 "+change.textContent);
+    }
+    return current?quote:null;
+}
+
+function isDataBasisLine(line){
+    return /^\s*(?:최신 데이터 조회일|데이터 조회일|시세 기준)\s*[:：]/.test(cardText(line).replaceAll("**",""));
+}
+
+function renderDataBasis(parent, report, quote) {
+    const basis=cardText(report.body.find(isDataBasisLine)).replaceAll("**","");
+    const priceBasis=cardText(report.metadata.get("기준 주가"));
+    if(!basis && !priceBasis && !quote) return;
+    const detail=element(parent,"details");
+    detail.className="data-basis";
+    element(detail,"summary","데이터 기준 보기");
+    if(priceBasis) element(detail,"p","분석 기준가 · "+priceBasis).className="note";
+    if(basis) element(detail,"p",basis).className="note";
+    if(quote){
+        const date=new Date(quote.epoch*1000);
+        const options={dateStyle:"medium",timeStyle:"short",timeZone:quote.zone||"UTC"};
+        let clock;
+        try{clock=new Intl.DateTimeFormat("ko-KR",options).format(date);}
+        catch{clock=date.toISOString();}
+        element(detail,"p","최신 정규장 종가 시각 · "+clock+" ("+(quote.zone||"UTC")+")").className="note";
+    }
 }
 
 function decisionBlock(markdown, kind) {
@@ -1520,28 +1595,9 @@ function decisionLine(parent, label, value) {
     inline(element(row, "dd"), cardText(String(value)));
 }
 
-function renderCatalysts(entry, decision) {
-    const panel = byId("catalysts");
-    if (!panel) return;
-    panel.replaceChildren();
-    const schedule = element(panel,"details");
-    element(schedule,"summary","전체 일정 보기");
-    if (decision.events.length) {
-        const timeline = element(schedule, "ol");
-        for (const event of decision.events) {
-            const item = element(timeline, "li");
-            const heading = element(item, "div");
-            heading.className = "catalyst-heading";
-            element(heading, "strong", cardText(event.when) + " · " + cardText(event.title));
-            element(heading, "span", cardText(event.status)).className = "catalyst-state";
-            const values = element(item, "dl");
-            decisionLine(values, "확인할 내용", event.check);
-            decisionLine(values, "영향", event.impact);
-            decisionLine(values, "공개 근거", event.source);
-        }
-    } else {
-        element(schedule, "p", "저장본에 확인된 촉매 일정 없음").className = "note";
-    }
+function renderPreviousDecision(entry, decision) {
+
+
     const prior = byId("previous-decision");
     if (!prior) return;
     prior.replaceChildren();
@@ -1585,45 +1641,78 @@ function summaryCopy(entry, decision) {
 }
 
 function renderDecisionSummary(parent, entry, report, decision) {
-    const {headline,support}=summaryCopy(entry,decision);
+    const raw=decisionBlock(entry.markdown,"stock-decision") || {};
     const final=finalDecisionCopy(entry,report,decision);
-    const quarter=quarterlySummaryTable(report.body);
-    const summary=element(parent,"section");
-    element(summary,"h2","1. 실적·추정치 요약");
-    renderQuarterHighlights(summary,quarter.headers,quarter.rows,entry);
-    if(final.headline){
-        const displayText=final.headline===decision.opinion && headline ?
-            final.headline+(decision.opinion==="Neutral" && entry.symbol==="TSLA" && headline==="본업은 회복, 가격 부담은 지속" ?
-            " 유지 · 자동차 마진과 FCF 회복, 가격 부담 지속" : " · "+headline) : final.headline;
-        element(summary,"p",displayText).className="summary-headline";
-    } else if(headline) element(summary,"p",headline).className="summary-support";
-    if(final.condition) {
-        const buyReview=decision.opinion!=="BUY" && /재검토/.test(final.condition) &&
-            report.body.some(line=>/^신규 매수\s*[—–:：]/.test(cardText(line).replace(/[*]/g,"")));
-        element(summary,"p",(buyReview?"BUY 재검토":"판단 변경 조건")+" · "+final.condition).className="summary-support";
+    const clean=value=>typeof value==="string"?cardText(value).replaceAll("**","").trim():"";
+    const rows=report.body.map(clean);
+    const riskStart=rows.findIndex(line=>/^#{1,2}\s*(?:\d+[.)]\s*)?(?:리스크|촉매·리스크|위험)/.test(line));
+    const riskEnd=rows.findIndex((line,i)=>i>riskStart&&/^#{1,2}\s/.test(line));
+    const risk=riskStart<0?rows:rows.slice(riskStart+1,riskEnd<0?rows.length:riskEnd);
+    const riskValue=label=>risk.find(line=>line.startsWith(label+" —")||line.startsWith(label+":")||line.startsWith(label+"："))
+        ?.slice(label.length).replace(/^\s*[—:：]\s*/,"");
+    let reasons=Array.isArray(raw.reasons)?raw.reasons.map(clean).filter(Boolean).slice(0,3):[];
+    const newPurchase=riskValue("신규 매수");
+    const held=riskValue("기존 보유");
+    const legacyTesla=entry.symbol==="TSLA" && /자동차 마진과 잉여현금흐름은 전분기보다 회복/.test(decision.fullReason||"") &&
+        /FCF 흑자가 반복/.test(newPurchase||"") && rows.some(line=>/영업이익의 전년 대비 회복과 FCF 개선의 지속성.*미확인/.test(line));
+    if(!reasons.length && legacyTesla) reasons=[
+        "자동차 수익성 반등·FCF 흑자 전환",
+        "전년 대비 영업이익 회복과 FCF 개선 지속성 미확인",
+        "선행 이익 대비 가격 부담"
+    ];
+    if(!reasons.length) reasons=[clean(final.headline===decision.opinion?"":final.headline),clean(decision.fullReason||decision.reason)]
+        .filter((value,i,all)=>Boolean(value)&&all.indexOf(value)===i);
+    if(reasons.length){
+        const rationale=element(parent,"section");
+        rationale.className="decision-rationale";
+        element(rationale,"h2","투자의견 근거");
+        const list=element(rationale,"ul");
+        for(const reason of reasons) element(list,"li",reason);
     }
-    else if(support && !final.headline) element(summary,"p",support).className="summary-support";
-    if (["확실","가능성 높음","추측"].includes(decision.confidence)) {
-        element(parent,"span","["+decision.confidence+"]").className="report-confidence";
+    const review=clean(raw.reviewCondition)||newPurchase||final.condition;
+    const holding=clean(raw.holdingCondition)||held?.replace(/이번 (?:NOT BUY|Neutral|BUY)는 일괄 매도 의견이 아님\.\s*다만\s*/,"");
+    for(const [label,value] of [["언제 다시 볼까?",review],["이미 보유 중이라면",holding]]){
+        if(!value) continue;
+        const line=element(parent,"section");
+        line.className="decision-condition";
+        element(line,"h2",label);
+        element(line,"p",value);
     }
-    const today = new Date().toISOString().slice(0,10);
-    const next = decision.events.find(event=>{
+}
+
+function renderNextEvent(parent, entry, decision) {
+    const issued=entry.date.slice(0,10);
+    const next=decision.events.find(event=>{
         const ordered=eventOrder(event.when);
         const quarter=/(?:Q[1-4]|[1-4]분기)/i.test(event.when);
-        return !/완료|취소/.test(event.status) && /^\d{4}-\d{2}-\d{2}$/.test(ordered) &&
-            (quarter ? ordered.slice(0,4)===today.slice(0,4) ?
-                Number(ordered.slice(5,7))+2>=Number(today.slice(5,7)) : ordered>today : ordered>=today);
+        if(!validBandDate(ordered)||/완료|취소/.test(event.status)) return false;
+        if(!quarter) return ordered>=issued;
+        const end=new Date(ordered+"T00:00:00Z");
+        end.setUTCMonth(end.getUTCMonth()+3);
+        return end.toISOString().slice(0,10)>issued;
     });
-    const eventPanel=element(parent,"div"); eventPanel.className="summary-event";
-    if(next){
-        const date=next.when.match(/^\d{4}-(\d{2})-(\d{2})$/);
-        const when=date ? Number(date[1])+"월 "+Number(date[2])+"일" : cardText(next.when);
-        const event=element(eventPanel,"strong",when+" "+cardText(next.title)+" · "+cardText(next.status));
-        event.title=next.when;
-        element(eventPanel,"p",cardText(next.check));
-    } else {
-        element(eventPanel,"p","확인된 다음 일정 없음").className="note";
-        if(decision.next) element(eventPanel,"p",cardText(decision.next));
+    const eventPanel=element(parent,"div");
+    eventPanel.className="summary-event";
+    const schedule=element(eventPanel,"details");
+    schedule.className="schedule-details";
+    const header=element(schedule,"summary");
+    const date=next?.when.match(/^\d{4}-(\d{2})-(\d{2})$/);
+    const when=date?Number(date[1])+"월 "+Number(date[2])+"일":cardText(next?.when);
+    const headline=next ? when+" "+cardText(next.title)+" · "+cardText(next.status) : "당시 확인된 다음 일정 없음";
+    element(header,"strong",headline);
+    element(header,"span","주요 일정 보기").className="schedule-link";
+    if(!decision.events.length){
+        element(schedule,"p","저장본에 확인된 주요 일정 없음").className="note";
+        return;
+    }
+    const timeline=element(schedule,"ol");
+    for(const event of decision.events){
+        const item=element(timeline,"li");
+        element(item,"strong",[event.when,event.title,event.status].map(cardText).join(" · "));
+        const values=element(item,"dl");
+        decisionLine(values,"확인할 내용",event.check);
+        decisionLine(values,"영향",event.impact);
+        decisionLine(values,"공개 근거",event.source);
     }
 }
 
@@ -1945,15 +2034,17 @@ function display(entry) {
     const name=fullName.replace(/\s*\([A-Za-z][^)]*\)\s*$/,"").trim();
     const title=element(snapshot,"h1",name===entry.symbol ? name : name+" "+entry.symbol);
     if(decision.opinion) element(title,"span"," · "+decision.opinion).className="report-heading-opinion";
-    renderReportPrices(snapshot, entry, report);
+    const quote=renderReportPrices(snapshot, entry, report);
     renderDecisionSummary(snapshot, entry, report, decision);
-    renderCatalysts(entry,decision);
+    renderNextEvent(snapshot,entry,decision);
+    renderDataBasis(snapshot,report,quote);
+    renderPreviousDecision(entry,decision);
 
     if (entry.mode) {
         const state = report.metadata.get("완료 상태");
         element(snapshot, "p", [entry.mode, state].filter(Boolean).join(" · ")).className = "note";
     }
-    renderReportOutline(renderMarkdown(article, orderedReport(report.body.map(cleanDetailText), entry.mode !== "빠른 요약"), true, entry));
+    renderReportOutline(renderMarkdown(article, orderedReport(report.body.filter(line=>!isDataBasisLine(line)).map(cleanDetailText), entry.mode !== "빠른 요약"), true, entry));
     if (report.references.some(line => line.trim())) {
         renderMarkdown(sourceList, report.references);
     } else {
@@ -2103,6 +2194,60 @@ function showOverview() {
     }
 }
 
+function renderHistory(available) {
+    history.replaceChildren();
+    const days=new Map();
+    const years=new Set(available.map(entry=>entry.date.slice(0,4)));
+    for(const entry of available){
+        const day=entry.date.slice(0,10);
+        days.set(day,(days.get(day)||0)+1);
+    }
+    let selected=-1;
+    const buttons=available.map((entry,index)=>{
+        const report=parseReport(entry.markdown);
+        const decision=scanDecision(entry,report);
+        const day=entry.date.slice(0,10);
+        const includeYear=years.size>1;
+        const label=(includeYear?day:day.slice(5)).replaceAll("-","/");
+        const button=element(history,"button");
+        button.type="button";
+        button.className="history-bookmark";
+        const full=entry.date.replace("T"," ");
+        button.title=full;
+        button.setAttribute("aria-label",full+" 발행 · "+(decision.opinion||"의견 미확인")+(entry.mode?" · "+entry.mode:""));
+        const time=element(button,"time",label);
+        time.dateTime=entry.date;
+        if(days.get(day)>1) element(button,"span",entry.date.slice(11,19)).className="bookmark-clock";
+        element(button,"span",decision.opinion||"미확인").className="bookmark-opinion";
+        element(button,"span",full).className="bookmark-full";
+        button.onclick=()=>select(index);
+        button.addEventListener("keydown",event=>{
+            const target={ArrowLeft:index-1,ArrowUp:index-1,ArrowRight:index+1,ArrowDown:index+1,
+                Home:0,End:available.length-1}[event.key];
+            if(!Number.isInteger(target)) return;
+            event.preventDefault();
+            select(Math.max(0,Math.min(available.length-1,target)),true);
+        });
+        return button;
+    });
+    function select(index,focus=false){
+        if(index!==selected){
+            selected=index;
+            buttons.forEach((button,i)=>{
+                button.tabIndex=i===index?0:-1;
+                button.setAttribute("aria-current",String(i===index));
+            });
+            display(available[index]);
+        }
+        const button=buttons[index];
+        if(focus) button.focus({preventScroll:true});
+        if(index!==0||focus) button.scrollIntoView({block:"nearest",inline:"nearest"});
+    }
+    history.scrollLeft=0;
+    history.scrollTop=0;
+    select(0);
+}
+
 function choose(symbol, focus = false) {
     overview.hidden = true;
     byId("report-nav").hidden = false;
@@ -2110,13 +2255,8 @@ function choose(symbol, focus = false) {
     byId("dashboard").classList.remove("view-home");
     const available = bySymbol.get(symbol);
     for (const button of nav.children) button.setAttribute("aria-current", String(button.textContent === symbol));
-    history.replaceChildren();
-    for (const [index, entry] of available.entries()) {
-        element(history, "option", entry.date.replace("T", " ") + " · " + (scanDecision(entry,parseReport(entry.markdown)).opinion || "미확인") + (entry.mode ? " · " + entry.mode : "") + (index === 0 ? " (최신)" : "")).value = index;
-    }
-    history.value = "0";
-    history.onchange = () => display(available[Number(history.value)]);
-    display(available[0]);
+    renderHistory(available);
+
     if (focus) {
         const heading = snapshot.querySelector("h1");
         heading.tabIndex = -1;
