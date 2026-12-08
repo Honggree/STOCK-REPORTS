@@ -86,6 +86,21 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
     .card-grid { grid-template-columns:1fr }
     nav { grid-template-columns:repeat(auto-fit,minmax(90px,1fr)) }
 }
+
+.report-header { display:grid; gap:10px; margin-bottom:18px; padding:18px 20px; background:var(--raised); border:1px solid var(--line); border-radius:16px }
+.report-header h1,.report-header h2,.report-header p { margin:0 }
+.report-header .opinion { color:var(--violet); font-size:clamp(25px,5vw,39px); letter-spacing:.01em }
+.report-header h2 { font-size:clamp(21px,4vw,30px); letter-spacing:-.025em }
+.report-price { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 12px; font-weight:750; font-size:clamp(1.1rem,2vw,1.45rem); font-variant-numeric:tabular-nums }
+.report-price-label { color:var(--muted); font-size:.88rem; font-weight:600 }
+.report-reasons { margin:0; padding-inline-start:1.25rem }
+.report-reasons li::marker,.report-bullets li::marker { color:var(--violet) }
+.report-outline { position:sticky; top:0; z-index:6; display:flex; flex-wrap:nowrap; gap:7px; overflow-x:auto; padding:10px 0; margin:10px 0 16px; background:var(--panel); border-block:1px solid var(--line) }
+.report-outline button { flex:0 0 auto; border:1px solid var(--line); border-radius:999px; background:var(--raised); color:var(--text); font:inherit; font-size:.84rem; cursor:pointer }
+.report-outline button:hover { border-color:var(--violet); color:var(--violet) }
+.report-bullets { display:grid; gap:8px; margin:8px 0 20px; padding-inline-start:1.4rem }
+#report > :is(h2,h3,h4) { scroll-margin-top:4.6rem; margin-top:30px }
+#report > :is(h2,h3) { padding-bottom:8px; border-bottom:1px solid var(--line) }
 </style>
 <main id="dashboard" class="dashboard view-home">
 <section id="overview" aria-labelledby="overview-title">
@@ -97,8 +112,9 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <nav id="symbols" aria-label="종목"></nav>
 </aside>
 <section id="content" hidden>
-<div id="snapshot" class="snapshot"></div>
+<div id="snapshot" class="report-header"></div>
 <label for="history">분석 날짜</label><select id="history"></select>
+<nav id="report-outline" class="report-outline" aria-label="보고서 목차" hidden></nav>
 <article id="report"></article>
 <details id="sources"><summary>출처 보기</summary><div id="source-list"></div></details>
 </section>
@@ -359,7 +375,35 @@ function renderDaily(parent, rows) {
     });
 }
 
-function renderMarkdown(parent, lines) {
+function cleanDetailText(text) {
+    return text
+        .replace(/\[(?:확실|가능성 높음|추측)\]|\[\d+(?:\s*[,–-]\s*\d+)*\](?!\()/g, "")
+        .replace(/기준\s*주가/g, "분석 당시 주가")
+        .replace(/ {2,}/g, " ")
+        .trimEnd();
+}
+
+function reportSentences(text) {
+    return text.split(/(?<=[가-힣\d][.!?。])\s+/).filter(Boolean);
+}
+
+function renderReportOutline(headings) {
+    const outline = byId("report-outline");
+    outline.replaceChildren();
+    outline.hidden = !headings.length;
+    for (const {node, label} of headings) {
+        const link = element(outline, "button", label.replaceAll("**", ""));
+        link.type = "button";
+        link.onclick = () => {
+            node.tabIndex = -1;
+            node.focus({preventScroll:true});
+            node.scrollIntoView({block:"start"});
+        };
+    }
+}
+
+function renderMarkdown(parent, lines, reportMode = false) {
+    const headings = [];
     let list;
     let paragraph;
     for (let i = 0; i < lines.length; i++) {
@@ -397,7 +441,9 @@ function renderMarkdown(parent, lines) {
             }
             renderTable(parent, headers, rows);
         } else if (heading) {
-            inline(element(parent, "h" + Math.min(6, heading[1].length + 1)), heading[2]);
+            const node = element(parent, "h" + Math.min(6, heading[1].length + 1));
+            inline(node, heading[2]);
+            if (reportMode && heading[1].length <= 2) headings.push({node, label: heading[2]});
         } else if (item) {
             const type = item[2] ? "ol" : "ul";
             if (!list || list.localName !== type) list = element(parent, type);
@@ -407,6 +453,15 @@ function renderMarkdown(parent, lines) {
         } else if (line.startsWith("> ")) {
             inline(element(parent, "blockquote"), line.slice(2));
         } else if (line && !/^[-*_]{3,}$/.test(line)) {
+            if (reportMode && !line.startsWith("이 분석은 참고용이며")) {
+                if (!list || list.localName !== "ul") {
+                    list = element(parent, "ul");
+                    list.className = "report-bullets";
+                }
+                for (const sentence of reportSentences(line)) inline(element(list, "li"), sentence);
+                paragraph = null;
+                continue;
+            }
             if (paragraph) element(paragraph, "br");
             else paragraph = element(parent, "p");
             inline(paragraph, line);
@@ -416,6 +471,7 @@ function renderMarkdown(parent, lines) {
         list = null;
         paragraph = null;
     }
+    return headings;
 }
 
 function parseReport(markdown) {
@@ -474,19 +530,24 @@ function display(entry) {
     sources.open = false;
     byId("content").classList.remove("show-sources");
     element(snapshot, "h1", report.verdict || "투자의견 미확인").className = "opinion";
-    const title = report.metadata.get("종목명") || (entry.symbol === "ULTA" ? "울타뷰티 (ULTA)" : entry.symbol);
-    const exchange = report.metadata.get("거래소");
-    inline(element(snapshot, "h2"), title + (exchange ? " · " + exchange : ""));
-    inline(element(snapshot, "p"), [
-        "기준 주가 " + (report.metadata.get("기준 주가") || "미확인"),
-        "기준일 " + (report.metadata.get("기준일") || "미확인")
-    ].join(" · "));
-    inline(element(snapshot, "p"), report.reason || "판단 이유 미확인");
+    const title = cardText(report.metadata.get("종목명")) || (entry.symbol === "ULTA" ? "울타뷰티 (ULTA)" : entry.symbol);
+    inline(element(snapshot, "h2"), title);
+    const price = element(snapshot, "p");
+    price.className = "report-price";
+    element(price, "span", "분석 당시 주가").className = "report-price-label";
+    element(price, "span", cardPrice(report.metadata.get("기준 주가")));
+    const reasons = cardBulletPoints(report.reason, false);
+    if (reasons.length) {
+        const summary = element(snapshot, "ul");
+        summary.className = "report-reasons";
+        summary.setAttribute("aria-label", "핵심 판단");
+        for (const reason of reasons) inline(element(summary, "li"), reason);
+    }
     if (entry.mode) {
         const state = report.metadata.get("완료 상태");
         element(snapshot, "p", [entry.mode, state].filter(Boolean).join(" · ")).className = "note";
     }
-    renderMarkdown(article, report.body);
+    renderReportOutline(renderMarkdown(article, report.body.map(cleanDetailText), true));
     if (report.references.some(line => line.trim())) {
         renderMarkdown(sourceList, report.references);
     } else {
