@@ -153,7 +153,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .decision-lines div,.catalyst-panel dl div { display:grid; grid-template-columns:minmax(92px,auto) minmax(0,1fr); gap:4px 12px }
 .decision-lines dt,.catalyst-panel dt { color:var(--muted); font-size:.85rem; font-weight:650 }
 .decision-lines dd,.catalyst-panel dd { margin:0 }
-.decision-confidence,.catalyst-state { color:var(--violet); font-size:.79rem; font-weight:650 }
+.catalyst-state { color:var(--violet); font-size:.79rem; font-weight:650 }
 .catalyst-panel { margin:15px 0; border:1px solid var(--line); border-radius:14px; padding:14px 17px; background:var(--raised) }
 .catalyst-panel h2 { margin:0 0 9px; font-size:1.08rem }
 .catalyst-panel ol { margin:0; padding-inline-start:1.3rem; display:grid; gap:14px }
@@ -171,11 +171,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .band-controls div { display:flex; gap:5px }
 .band-controls button { font:inherit; font-size:.82rem; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:5px 11px; cursor:pointer }
 .band-controls button[aria-pressed=true] { background:#503788; border-color:var(--violet) }
-.band-current { color:#ded0ff; font-weight:740 }
 .band-frame { overflow-x:auto; margin:10px 0; padding:5px; border-radius:8px; background:var(--panel) }
-.band-legend { display:flex; flex-wrap:wrap; gap:6px 10px; margin:8px 0; font-size:.83rem }
-.band-legend strong { flex-basis:100% }
-.band-legend span { padding:4px 8px; border:1px solid var(--band-color); border-radius:6px }
 .band-frame canvas { display:block; width:100%; min-width:590px; height:auto }
 
 .fcf-title { margin:4px 0 }
@@ -201,7 +197,6 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .report-kpis div { min-width:0 }
 .report-kpis dt { color:var(--muted); font-size:.85em }
 .report-kpis dd { margin:0; font-weight:700; overflow-wrap:anywhere }
-.report-confidence { font-size:.85em; color:var(--muted); font-weight:400 }
 .fcf-example { max-width:440px; font-size:.85em }
 .chart-guide,.chart-tooltip { position:fixed; pointer-events:none; z-index:20 }
 .chart-guide { border-left:1px dashed #cbd5e1 }
@@ -291,14 +286,30 @@ const entries = byId("payload").textContent.trim().split(/\r?\n/).filter(Boolean
     return {symbol: decode(symbol), date, markdown, mode};
 }).sort((a, b) => b.date.localeCompare(a.date));
 
+function removeConfidenceLabels(text) {
+    const tag = /\[\s*(?:확실|가능성\s+높음|추측)\s*\]/u;
+    if (!tag.test(text)) return text;
+    const wrapped = "(?:\\(\\s*"+tag.source+"\\s*\\)|\\*\\*"+tag.source+"\\*\\*|__"+tag.source+"__|"+tag.source+")";
+    const sep = "[·:：;,/—–]";
+    return text
+        .replace(new RegExp("("+sep+")\\s*"+wrapped+"\\s*"+sep,"gu"),"$1 ")
+        .replace(new RegExp("^\\s*(?:"+wrapped+"\\s*)+"+sep+"\\s*","u"),"")
+        .replace(new RegExp("\\s*"+sep+"\\s*(?:"+wrapped+"\\s*)+$","u"),"")
+        .replace(new RegExp("[\\t ]*"+wrapped+"[\\t ]*","gu")," ")
+        .replace(/\(\s*\)|（\s*）|\[\s*\]/g,"")
+        .replace(/[ \t]{2,}/g," ")
+        .replace(/[ \t]+([,.!?。])/g,"$1").trim();
+}
+
 function element(parent, tag, value) {
     const node = document.createElement(tag);
-    if (value !== undefined) node.textContent = value;
+    if (value !== undefined) node.textContent = typeof value === "string" ? removeConfidenceLabels(value) : value;
     parent.appendChild(node);
     return node;
 }
 
 function inline(parent, text) {
+    text = removeConfidenceLabels(text);
     const pattern = /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(\[\d+(?:\s*[,–-]\s*\d+)*\])/g;
     let cursor = 0;
     for (const token of text.matchAll(pattern)) {
@@ -1076,8 +1087,7 @@ function renderDaily(parent, rows, currency = "") {
 }
 
 function cleanDetailText(text) {
-    return text
-
+    return removeConfidenceLabels(text)
         .replace(/(?:기준|현)\s*주가/g, "분석 당시 주가")
         .replace(/ {2,}/g, " ")
         .trimEnd();
@@ -1576,7 +1586,6 @@ function scanDecision(entry, report) {
         when: raw.nextWhen || events[0]?.when || "일정 미확인",
         valuation: raw.valuation || (pe === "미확인" ? "" : "12M Forward P/E " + pe),
         targetHold: raw.targetHold || legacyTarget,
-        confidence: raw.confidence,
         hypothesis: raw.hypothesis, estimate: raw.estimate,
         previous: decisionBlock(entry.markdown, "stock-previous")
     };
@@ -1796,23 +1805,6 @@ function fixedBandLevels(model) {
     return Array.from({length:5},(_,i)=>Number(((first+i)*step).toPrecision(10)));
 }
 
-function bandPosition(model) {
-    if (!Number.isFinite(model.current) || !model.levels) return null;
-    const levels=fixedBandLevels(model);
-    const current=model.current;
-    const label=n=>multipleLabel(n,model.id);
-    const next=levels.findIndex(n=>n>=current);
-    let bracket=label(levels.at(-1))+" 초과";
-    if(next>=0){
-        bracket=current===levels[next] ? label(current)+" 도달" : next===0 ?
-            label(levels[0])+" 미만" : label(levels[next-1])+"와 "+label(levels[next])+" 사이";
-    }
-    let rank=0;
-    for(const value of model.distribution) rank+=value<current ? 1 : value===current ? .5 : 0;
-    const percentile=100*rank/model.count;
-    return {bracket, percentile, tier:percentile<=25?"하단권":percentile>=75?"상단권":"중간권"};
-}
-
 const fixedBandColors=["#729adb","#a5b9e4","#ae8cff","#90c4bc","#dfa885"];
 
 function drawBand(parent, model, currency, levels) {
@@ -1822,7 +1814,7 @@ function drawBand(parent, model, currency, levels) {
     canvas.setAttribute("aria-label",bandLabels[model.id]+" 배수선과 분할 수정주가");
     const ctx=canvas.getContext?.("2d");
     if(!ctx) return;
-    const shown=model.points;
+    const shown=model.points.filter(point=>point.date>=model.from && point.date<=model.to);
     let min=Infinity,max=-Infinity;
     for(const point of shown){
         min=Math.min(min,point.close,point.base==null?Infinity:point.base*levels[0]);
@@ -1875,96 +1867,41 @@ function drawBand(parent, model, currency, levels) {
     for(const i of new Set([0,Math.round((shown.length-1)/2),shown.length-1]))ctx.fillText(shown[i].date,x(shown[i]),299);
     inspectChart(parent,canvas,shown,i=>x(shown[i]),{top,bottom},point=>({
         label:point.date,
-        values:[["실제 수정주가",point.close,currency],[bandLabels[model.id],point.multiple,"배"],
+        values:[["실제 수정주가",point.close,currency],
             ...levels.map(level=>[multipleLabel(level,model.id)+" 환산 주가",point.base==null?null:point.base*level,currency])]
     }));
 }
 
-function renderBandLegend(parent, model, currency, levels) {
-    const lastBase=model.points.findLast(point=>point.base!=null);
-    const number=new Intl.NumberFormat("ko-KR",{maximumFractionDigits:2});
-    const legend=element(parent,"div");legend.className="band-legend";
-    element(legend,"strong",bandLabels[model.id]+" · "+currency+" 환산가");
-    for(const [i,level] of levels.entries()){
-        const target=number.format(lastBase.base*level);
-        const label=element(legend,"span",multipleLabel(level,model.id)+" · "+target);
-        label.style.setProperty("--band-color",fixedBandColors[i]);
-        label.title=(model.id==="PBR"?"BPS":"EPS")+" "+number.format(lastBase.base)+" × "+multipleLabel(level,model.id)+" = "+target+" "+currency;
-    }
-    element(parent,"p","환산 기준 · "+(model.id==="PBR"?"BPS":"EPS")+" "+number.format(lastBase.base)+" "+currency+
-        " · 자료 기준일 "+lastBase.asOf+" · 가운데 배수선 강조").className="note";
-}
-
 function renderBandView(parent, entry) {
     const data = bandDataset(entry);
+    if(data?.primary === "NAV" && Array.isArray(data.navHistory?.points)) {
+        renderConsensus(parent, "\x60\x60\x60stock-consensus\n"+JSON.stringify([data.navHistory])+"\n\x60\x60\x60");
+    }
     const panel=element(parent,"section");panel.className="band-panel";
-    element(panel,"h3","밸류에이션 밴드");
-    if(data?.primary === "NAV") element(panel,"p","대표 지표 · "+(data.navSummary || "NAV 할인율 미확인")+". PER·PBR은 보조 지표").className="note";
+    const heading=element(panel,"h3","밸류에이션 밴드");
     const controls=element(panel,"div");controls.className="band-controls";
     const kindBar=element(controls,"div");kindBar.setAttribute("aria-label","밴드 지표");
     const period=element(controls,"div");period.setAttribute("aria-label","밴드 기간");
     const content=element(panel,"div");
     let kind="PER", years=5;
-    const kinds = [["PER","PER"],["PBR","PBR"]];
-    if (data?.primary === "NAV" && Array.isArray(data.navHistory?.points)) { kinds.unshift(["NAV","NAV 할인율"]); kind="NAV"; }
-    const kindButtons = kinds.map(([key,label])=>[key,element(kindBar,"button",label)]);
+    const kindButtons = ["PER","PBR"].map(key=>[key,element(kindBar,"button",key)]);
     const periodButtons = [1,3,5].map(n=>[n,element(period,"button",n+"년")]);
-    for(const [key, button] of kindButtons){button.type="button";button.onclick=()=>{kind=key;render();};}
-    for(const [n, button] of periodButtons){button.type="button";button.onclick=()=>{years=n;render();};}
+    for(const [key,button] of kindButtons){button.type="button";button.onclick=()=>{kind=key;render();};}
+    for(const [n,button] of periodButtons){button.type="button";button.onclick=()=>{years=n;render();};}
     function render(){
         activeChartInspection?.close();
         content.replaceChildren();
         for(const [key,button] of kindButtons) button.setAttribute("aria-pressed",String(key===kind));
-        for(const [n,button] of periodButtons){
-            button.hidden=kind==="NAV";
-            button.setAttribute("aria-pressed",String(n===years));
-        }
-        if(kind==="NAV"){
-            renderConsensus(content, "\x60\x60\x60stock-consensus\n"+JSON.stringify([data.navHistory])+"\n\x60\x60\x60");
+        for(const [n,button] of periodButtons) button.setAttribute("aria-pressed",String(n===years));
+        const model=kind==="PER"?choosePERBand(data,years):calculateBand(data,"PBR",years);
+        heading.textContent="밸류에이션 밴드 · "+bandLabels[model.id];
+        if(!model.levels){
+            element(content,"p","차트 데이터 미확인").className="note";
             return;
         }
-        const model = kind==="PER" ? choosePERBand(data,years) : calculateBand(data,"PBR",years);
-        element(content,"h4",bandLabels[model.id]+" 밴드");
-        if (model.fallback) element(content,"p","12M Forward 밴드 산출 보류 · "+model.fallback+" · TTM 기준 표시").className="note";
-        const position=bandPosition(model);
-        const current=Number.isFinite(model.current)?multipleLabel(Number(model.current.toFixed(2)),model.id):"미확인";
-        element(content,"p","시계열 마지막 관측 배수 "+current+(position?" · "+position.bracket+" · "+
-            years+"년 조회창 내 "+position.percentile.toFixed(1)+"백분위":"")).className="band-current";
-        if(model.levels){
-            const levels=fixedBandLevels(model);
-            element(content,"p","금색 실선 · 분할 수정주가 / 점 · 마지막 주가 / 과거 중앙값 "+
-                multipleLabel(Number(model.levels[2].toFixed(2)),model.id)).className="note";
-            const frame=element(content,"div");frame.className="band-frame";frame.tabIndex=0;
-            frame.setAttribute("aria-label","가로 스크롤로 밴드 차트 확인");
-            drawBand(frame,model,data.currency,levels);
-            renderBandLegend(content,model,data.currency,levels);
-            const observed=model.points.at(-1);
-            const quote=Object.hasOwn(quotes,entry.symbol)?quotes[entry.symbol]:null;
-            if(quote && quoteDay(quote)>observed.date) element(content,"p","최신 조회 주가 기준 배수 산정 보류 · 동일 기준 주당 지표 대조 미완료").className="note";
-            element(content,"p","관측 주가 "+observed.close.toLocaleString("ko-KR")+" "+data.currency+" · "+observed.date+" / "+(model.id==="PBR"?"BPS":"EPS")+" "+(observed.base?.toLocaleString("ko-KR",{maximumFractionDigits:6})||"미확인")+" · 자료 기준일 "+(observed.asOf||"미확인")).className="note";
-            element(content,"p",(position?"과거 밸류에이션 "+position.tier:"과거 위치 미확인")+
-                " · 하단권 25백분위 이하 / 상단권 75백분위 이상 / 그 외 중간권").className="note";
-        } else {
-            element(content,"p","산출 보류 · "+model.reason).className="note";
-        }
-        element(content,"p","선택 "+years+"년 · 실제 확보 "+(model.from ? model.from+" ~ "+model.to : "미확인")+
-            " · 주가 기준일 "+(model.priceDate || "미확인")).className="note";
-        const basis=element(content,"p","주당 지표 기준 · "+(model.series?.method || "미확인")+
-            (data?.priceBasis ? " · "+data.priceBasis : ""));basis.className="note";
-        const links=[data?.priceSource,...(Array.isArray(model.series?.sources) ? model.series.sources : [])]
-            .filter(url=>typeof url==="string" && /^https:\/\/[^\s]+$/.test(url));
-        if(links.length){
-            const footer=element(content,"p","자료 출처 · ");footer.className="note";
-            links.forEach((url,i)=>{
-                if(i) footer.append(" · ");
-                element(footer,"a",i===0 && url===data?.priceSource ? "주가" : "재무 자료 "+i).href=url;
-            });
-        } else element(content,"p","자료 출처 · 저장본에 확인된 시계열 없음").className="note";
-        if(model.levels){
-            const insight=data.interpretation?.[model.id];
-            element(content,"p",cardText(typeof insight === "string" ? insight :
-                "이익 성장률·ROE·사업 믹스 변화와 매수 판단은 별도 확인 필요.")).className="note";
-        }
+        const frame=element(content,"div");frame.className="band-frame";frame.tabIndex=0;
+        frame.setAttribute("aria-label","가로 스크롤로 밴드 차트 확인");
+        drawBand(frame,model,data.currency,fixedBandLevels(model));
     }
     render();
 }
@@ -2091,8 +2028,8 @@ function cardForwardPE(entry, report) {
 }
 
 function cardText(value) {
-    return (value || "")
-        .replace(/\[(?:확실|가능성 높음|추측)\]|\[\d+(?:\s*[,–-]\s*\d+)*\]/g, "")
+    return removeConfidenceLabels(value || "")
+        .replace(/\[\d+(?:\s*[,–-]\s*\d+)*\]/g, "")
         .replace(/\s{2,}/g, " ")
         .trim();
 }
