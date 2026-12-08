@@ -101,6 +101,15 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .report-bullets { display:grid; gap:8px; margin:8px 0 20px; padding-inline-start:1.4rem }
 #report > :is(h2,h3,h4) { scroll-margin-top:4.6rem; margin-top:30px }
 #report > :is(h2,h3) { padding-bottom:8px; border-bottom:1px solid var(--line) }
+
+.quarter-chart { margin:16px 0; padding:clamp(12px,2vw,18px); border:1px solid var(--line); border-radius:15px; background:var(--raised) }
+.quarter-chart h4 { margin:0 0 8px; font-size:1.06rem }
+.quarter-legend { display:flex; gap:8px 18px; flex-wrap:wrap; font-size:.85rem; font-weight:700 }
+.quarter-legend span::before { content:""; display:inline-block; width:.7em; height:.7em; margin-right:.42em; border-radius:2px; background:currentColor }
+.quarter-legend span[data-series=margin]::before { height:.23em; vertical-align:.23em }
+.quarter-plot { overflow:auto; margin:7px 0 }
+.quarter-plot canvas { display:block; width:100%; min-width:650px; height:auto }
+.quarter-chart > .note { margin:0 }
 </style>
 <main id="dashboard" class="dashboard view-home">
 <section id="overview" aria-labelledby="overview-title">
@@ -189,6 +198,143 @@ function valuationColumns(headers, rows) {
     }), valuation: true};
 }
 
+function quarterHistory(headers, rows, quarters) {
+    const compact = text => (text || "").replaceAll("*", "").replace(/\s/g, "").toUpperCase();
+    const metricColumn = headers.findIndex(label => compact(label) === "지표");
+    const scopeColumn = headers.findIndex(label => /^(?:범위|구분|사업부)$/.test(compact(label)));
+    const unitColumn = headers.findIndex(label => compact(label) === "단위");
+    if (metricColumn < 0 || scopeColumn < 0 || unitColumn < 0) return null;
+    const total = rows.filter(row => /^(?:전사|연결|전체|CONSOLIDATED)(?:$|\(|GAAP|기준)/.test(compact(row[scopeColumn])));
+    const metric = pattern => total.find(row => pattern.test(compact(row[metricColumn])));
+    const revenue = metric(/^(?:매출액?|총매출액?|REVENUE|NETSALES)$/);
+    const profit = metric(/^(?:영업이익|영업손익|영업이익\(손실\)|OPERATINGINCOME|OPERATINGPROFIT)$/);
+    const margin = metric(/^(?:영업이익률(?:\(OPM\))?|OPM|OPERATINGMARGIN)$/);
+    const unit = row => row?.[unitColumn]?.replaceAll("*", "").split(/[·/]/)[0].trim();
+    const monetaryUnit = unit(revenue) || unit(profit) || "";
+    if (revenue && profit && compact(unit(revenue)) !== compact(unit(profit))) return null;
+    const currentValue = (row, i) => {
+        const cell = (row?.[3 + i * 3] || "").replaceAll("*", "").trim();
+        const negative = /^\(.*\)$/.test(cell);
+        const raw = cell.replace(/^\((.*)\)$/, "$1").replaceAll("−", "-").replace(/%$/, "").trim();
+        if (!/^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/.test(raw)) return null;
+        const result = Number(raw.replaceAll(",", ""));
+        return Number.isFinite(result) ? (negative ? -Math.abs(result) : result) : null;
+    };
+    const items = quarters.map((quarter, i) => ({
+        quarter, revenue: currentValue(revenue, i), profit: currentValue(profit, i), margin: currentValue(margin, i)
+    })).reverse();
+    return items.some(item => item.revenue !== null || item.profit !== null || item.margin !== null)
+        ? {items, monetaryUnit}
+        : null;
+}
+
+function renderQuarterHistory(parent, history) {
+    const {items, monetaryUnit} = history;
+    const colors = {revenue:"#a78bfa", profit:"#55c5ba", margin:"#ffc78b"};
+    const figure = element(parent, "figure");
+    figure.className = "quarter-chart";
+    element(figure, "h4", "분기별 실적 추이");
+    const legend = element(figure, "figcaption");
+    legend.className = "quarter-legend";
+    const series = [
+        ["revenue", "매출액"], ["profit", "영업이익"], ["margin", "영업이익률"]
+    ].filter(([key]) => items.some(item => item[key] !== null));
+    for (const [key, label] of series) {
+        const swatch = element(legend, "span", label);
+        swatch.style.color = colors[key];
+        swatch.setAttribute("data-series", key);
+    }
+    const frame = element(figure, "div");
+    frame.className = "quarter-plot";
+    frame.tabIndex = 0;
+    frame.setAttribute("role", "region");
+    frame.setAttribute("aria-label", "분기별 실적 차트");
+    const canvas = element(frame, "canvas", "분기별 정확한 수치는 아래 표에서 확인할 수 있습니다.");
+    canvas.width = 900;
+    canvas.height = 350;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "전사 분기별 실적. 금액은 막대, 영업이익률은 선. " +
+        items[0].quarter + "부터 " + items.at(-1).quarter + "까지.");
+    element(figure, "p", "전사 실적 기준 · 값이 없는 분기는 공백 · 세부 수치는 아래 표 참조").className = "note";
+    const ctx = canvas.getContext?.("2d");
+    if (!ctx) return;
+
+    const left = 92, right = 811, top = 46, bottom = 290;
+    const width = (right - left) / items.length;
+    const x = i => left + width * (i + .5);
+    const money = items.flatMap(item => [item.revenue,item.profit]).filter(value => value !== null);
+    const percents = items.map(item => item.margin).filter(value => value !== null);
+    function scale(values) {
+        const min = Math.min(0, ...values), max = Math.max(0, ...values);
+        const span = max - min || 1;
+        const power = Math.pow(10, Math.floor(Math.log10(span / 4)));
+        const step = [1,2,2.5,5,10].map(n => n * power).find(n => n >= span / 4);
+        const low = Math.floor(min / step) * step;
+        let high = Math.ceil(max / step) * step;
+        if (high === low) high += step;
+        return {low, high, step, y: value => bottom - (bottom - top) * (value - low) / (high - low)};
+    }
+    const moneyAxis = scale(money), percentAxis = scale(percents);
+    const fmt = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
+    const font = '13px "Pretendard Variable", system-ui, sans-serif';
+    ctx.font = font;
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#aab6cc";
+    ctx.strokeStyle = "#33425e";
+    function axis(values, map, isMargin, drawGrid) {
+        if (!values.length) return;
+        ctx.textAlign = isMargin ? "left" : "right";
+        ctx.fillText(isMargin ? "영업이익률 (%)" : (monetaryUnit || "금액"), isMargin ? right + 9 : left - 9, 21);
+        const ticks = Math.round((map.high - map.low) / map.step);
+        for (let i = 0; i <= ticks; i++) {
+            const val = map.low + i * map.step;
+            const y = map.y(val);
+            if (drawGrid) {
+                ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke();
+            }
+            ctx.fillText(fmt.format(val) + (isMargin ? "%" : ""), isMargin ? right + 9 : left - 9, y);
+        }
+    }
+    axis(money, moneyAxis, false, true);
+    axis(percents, percentAxis, true, !money.length);
+    if (money.length) {
+        ctx.strokeStyle = "#687597";
+        ctx.beginPath(); ctx.moveTo(left,moneyAxis.y(0)); ctx.lineTo(right,moneyAxis.y(0)); ctx.stroke();
+    }
+    const bar = Math.min(24, width * .28);
+    items.forEach((item, i) => {
+        for (const [key, offset] of [["revenue", -bar - 2], ["profit", 2]]) {
+            if (item[key] === null) continue;
+            const y = moneyAxis.y(item[key]);
+            const zero = moneyAxis.y(0);
+            ctx.fillStyle = colors[key];
+            ctx.fillRect(x(i) + offset, Math.min(y, zero), bar, Math.max(1, Math.abs(zero-y)));
+        }
+        ctx.fillStyle = "#c6cee2";
+        ctx.textAlign = "center";
+        ctx.fillText(item.quarter, x(i), 318);
+    });
+    ctx.strokeStyle = colors.margin;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let connected = false;
+    items.forEach(({margin}, i) => {
+        if (margin === null) { connected = false; return; }
+        if (connected) ctx.lineTo(x(i), percentAxis.y(margin));
+        else ctx.moveTo(x(i), percentAxis.y(margin));
+        connected = true;
+    });
+    ctx.stroke();
+    ctx.fillStyle = colors.margin;
+    ctx.textAlign = "center";
+    items.forEach(({margin}, i) => {
+        if (margin === null) return;
+        const y = percentAxis.y(margin);
+        ctx.beginPath(); ctx.arc(x(i),y,4,0,Math.PI*2); ctx.fill();
+        ctx.fillText(fmt.format(margin) + "%", x(i), y - 12);
+    });
+}
+
 function renderTable(parent, headers, rows) {
     const columnsWithReference = valuationColumns(headers, rows);
     ({headers, rows} = columnsWithReference);
@@ -208,6 +354,10 @@ function renderTable(parent, headers, rows) {
         }
     }
     const grouped = groups.length === 8;
+    if (grouped) {
+        const earnings = quarterHistory(headers, rows, groups);
+        if (earnings) renderQuarterHistory(parent, earnings);
+    }
     if (metricIndex >= 0) {
         const note = element(parent, "p", grouped
             ? "분기별 실적·YoY·QoQ · 표 안에서 가로 및 세로 스크롤"
