@@ -44,10 +44,41 @@ summary { cursor: pointer; color: #006962; font-weight: 700 }
 .daily-chart { background: white; border: 1px solid #a6b9c7; border-radius: 8px; margin: 12px 0 22px; padding: 10px; overflow: auto }
 .daily-chart canvas { display: block; width: 100%; min-width: 520px; height: auto }
 .daily-chart figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 18px; font-size: 13px; font-weight: 600 }
+
+.view-home { display: block }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #cedbdd }
+.masthead h1 { margin: 0; letter-spacing: -.04em }
+.masthead time { color: #40586a; font-size: .88rem; white-space: nowrap }
+.card-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px }
+.stock-card { display: flex; flex-direction: column; gap: 16px; padding: clamp(16px,3vw,27px); background: #fff; border: 1px solid #d0dde2; border-radius: 12px }
+.stock-card h2, .stock-card p, .stock-card dl { margin: 0 }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap }
+.card-ticker { display: block; color: #40586a; font-size: .82rem; font-weight: 700; letter-spacing: .05em }
+.card-verdict { border-radius: 5px; padding: 3px 8px; background: #edf2f4; font-size: .83rem; font-weight: 700 }
+.card-verdict[data-tone=buy] { color: #075348; background: #dff3eb }
+.card-verdict[data-tone=trade] { color: #733c0b; background: #fff0d7 }
+.card-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 12px 0; border-block: 1px solid #e1e9ed }
+.card-metrics dt { font-size: .8rem; color: #40586a }
+.card-metrics dd { margin: 3px 0 0; font-variant-numeric: tabular-nums; font-weight: 700; overflow-wrap: anywhere }
+.card-lines { display: grid; gap: 8px; font-size: .92rem }
+.card-lines strong { display: block; color: #40586a; font-size: .8rem }
+.card-open, .home-button { border: 1px solid #aac4c5; color: #075348; background: #fff; border-radius: 6px; font: inherit; font-weight: 700; padding: 7px 11px; cursor: pointer }
+.card-open { align-self: flex-start; margin-top: auto }
+.card-open:hover, .home-button:hover { background: #e8f5f1 }
+.home-button { width: 100%; text-align: left; margin-bottom: 12px }
+@media (max-width: 680px) { .card-grid { grid-template-columns: 1fr } }
+[hidden] { display: none !important }
 </style>
-<main class="dashboard">
-<aside aria-label="종목 선택"><nav id="symbols" aria-label="종목"></nav></aside>
-<section id="content">
+<main id="dashboard" class="dashboard view-home">
+<section id="overview" aria-labelledby="overview-title">
+<header class="masthead"><h1 id="overview-title">종목 리서치</h1><time id="overview-time"></time></header>
+<div id="cards" class="card-grid"></div>
+</section>
+<aside id="report-nav" aria-label="종목 선택" hidden>
+<button id="go-home" class="home-button" type="button">← 전체 종목</button>
+<nav id="symbols" aria-label="종목"></nav>
+</aside>
+<section id="content" hidden>
 <div id="snapshot" class="snapshot"></div>
 <label for="history">분석 날짜</label><select id="history"></select>
 <article id="report"></article>
@@ -66,12 +97,17 @@ const decode = value => new TextDecoder().decode(Uint8Array.from(atob(value), ch
 const article = byId("report");
 const snapshot = byId("snapshot");
 const nav = byId("symbols");
+const overview = byId("overview");
+const overviewTime = byId("overview-time");
+const cards = byId("cards");
 const history = byId("history");
 const sources = byId("sources");
 const sourceList = byId("source-list");
 const entries = byId("payload").textContent.trim().split(/\r?\n/).filter(Boolean).map(line => {
     const [symbol, date, report] = line.split("\t");
-    return {symbol: decode(symbol), date, markdown: decode(report)};
+    const markdown = decode(report);
+    const mode = markdown.match(/^분석 모드: (빠른 요약|전체 보고서)\s*$/m)?.[1];
+    return {symbol: decode(symbol), date, markdown, mode};
 }).sort((a, b) => b.date.localeCompare(a.date));
 
 function element(parent, tag, value) {
@@ -100,7 +136,28 @@ function cells(line) {
         .split(/(?<!\\)\|/).map(value => value.trim().replaceAll("\\|", "|"));
 }
 
+function valuationColumns(headers, rows) {
+    const normalized = value => value.replaceAll("*", "").replace(/\s/g, "").toUpperCase();
+    const pe = headers.findIndex(value => /^(?:12MFORWARD|NTM)(?:P\/E|PER|PE)(?:\((?:배|X)\))?$/.test(normalized(value)));
+    if (pe < 0) return {headers, rows, valuation: headers.some(value => normalized(value) === "공개FORWARDP/E(참고)")};
+    const labels = headers.slice();
+    labels[pe] = "12M Forward P/E";
+    const reference = headers.findIndex(value => /^공개FORWARD(?:P\/E|PER|PE)\(참고\)$/.test(normalized(value)));
+    if (reference >= 0) {
+        labels[reference] = "공개 Forward P/E (참고)";
+        return {headers: labels, rows, valuation: true};
+    }
+    labels.splice(pe + 1, 0, "공개 Forward P/E (참고)");
+    return {headers: labels, rows: rows.map(row => {
+        const cells = row.slice();
+        cells.splice(pe + 1, 0, "원본에 기록 없음");
+        return cells;
+    }), valuation: true};
+}
+
 function renderTable(parent, headers, rows) {
+    const columnsWithReference = valuationColumns(headers, rows);
+    ({headers, rows} = columnsWithReference);
     const metricIndex = headers.findIndex(value => value.replaceAll("*", "") === "지표");
     const columns = headers.map((_, i) => i);
     if (metricIndex > 0) columns.unshift(...columns.splice(metricIndex, 1));
@@ -123,6 +180,7 @@ function renderTable(parent, headers, rows) {
             : "원본 표의 열을 표시했습니다. 원본에 없는 분기별 수치는 미확인입니다.");
         note.className = "note";
     }
+    if (columnsWithReference.valuation) element(parent, "p", "공개 참고값은 12M 동종사 중앙값·프리미엄·목표가 산정에서 제외").className = "note";
     const scroller = element(parent, "div");
     scroller.className = "scroll";
     scroller.tabIndex = 0;
@@ -377,7 +435,7 @@ function parseReport(markdown) {
             if (!body.some(value => value.trim())) continue;
         }
 
-        const field = plain.match(/^(종목명|티커|거래소|기준 주가|기준일|판단 이유)\s*[:：]\s*(.+)$/);
+        const field = plain.match(/^(종목명|티커|거래소|기준 주가|기준일|판단 이유|분석 모드|완료 상태)\s*[:：]\s*(.+)$/);
         if (field && !metadata.has(field[1])) {
             metadata.set(field[1], field[2]);
             if (body.every(value => !value.trim())) continue;
@@ -406,6 +464,10 @@ function display(entry) {
         "기준일 " + (report.metadata.get("기준일") || "미확인")
     ].join(" · "));
     inline(element(snapshot, "p"), report.reason || "판단 이유 미확인");
+    if (entry.mode) {
+        const state = report.metadata.get("완료 상태");
+        element(snapshot, "p", [entry.mode, state].filter(Boolean).join(" · ")).className = "note";
+    }
     renderMarkdown(article, report.body);
     if (report.references.some(line => line.trim())) {
         renderMarkdown(sourceList, report.references);
@@ -423,16 +485,107 @@ for (const entry of entries) {
     if (!bySymbol.has(entry.symbol)) bySymbol.set(entry.symbol, []);
     bySymbol.get(entry.symbol).push(entry);
 }
-function choose(symbol) {
+function cardForwardPE(entry, report) {
+    const lines = report.body;
+    const title = report.metadata.get("종목명");
+    for (let i = 0; i + 2 < lines.length; i++) {
+        if (!lines[i].includes("|") || !lines[i + 1].includes("|") ||
+            !cells(lines[i + 1]).every(cell => /^:?-{3,}:?$/.test(cell))) continue;
+        const headers = cells(lines[i]).map(cell => cell.replaceAll("*", "").replace(/\s/g, "").toUpperCase());
+        const column = headers.findIndex(value => /^(?:12MFORWARD|NTM)(?:P\/E|PER|PE)(?:\((?:배|X)\))?$/.test(value));
+        if (column < 0) continue;
+        const ticker = headers.indexOf("티커");
+        for (let j = i + 2; j < lines.length && lines[j].trim().startsWith("|"); j++) {
+            const row = cells(lines[j]);
+            const company = (row[ticker < 0 ? 0 : ticker] || "").replaceAll("*", "").trim();
+            const exact = company.toUpperCase() === entry.symbol;
+            const inName = ticker < 0 && (company.toUpperCase().includes("(" + entry.symbol + ")") ||
+                Boolean(title && company === title));
+            if (exact || inName) return row[column] || "미확인";
+        }
+    }
+    const metric = lines.map(line => line.trim().replace(/^[#>*-]+\s*/, "").replaceAll("**", ""))
+        .find(line => /^(?:12M\s+Forward|NTM)\s+(?:P\/E|PER|PE)\s*[:：]/i.test(line));
+    return metric?.replace(/^[^:：]+[:：]\s*/, "") || "미확인";
+}
+
+function cardLabel(lines, label) {
+    const prefix = label + ":";
+    const text = lines.map(line => line.trim().replace(/^[>*-]+\s*/, "").replaceAll("**", ""))
+        .find(line => line.startsWith(prefix));
+    return text?.slice(prefix.length).trim();
+}
+
+function showOverview() {
+    overview.hidden = false;
+    byId("report-nav").hidden = true;
+    byId("content").hidden = true;
+    byId("dashboard").classList.add("view-home");
+    overviewTime.textContent = entries.length ? "최근 보고서 " + entries[0].date.slice(0, 10) : "";
+    if (entries.length) overviewTime.dateTime = entries[0].date;
+    cards.replaceChildren();
+    if (!entries.length) element(cards, "p", "최종 보고서 없음");
+    for (const [symbol, versions] of bySymbol) {
+        const entry = versions[0];
+        const report = parseReport(entry.markdown);
+        const card = element(cards, "article");
+        card.className = "stock-card";
+        const top = element(card, "div");
+        top.className = "card-top";
+        const name = element(top, "div");
+        element(name, "span", symbol).className = "card-ticker";
+        const company = report.metadata.get("종목명") || ({ULTA: "울타뷰티", TSLA: "테슬라"}[symbol]) || symbol;
+        inline(element(name, "h2"), company);
+        const verdict = element(top, "span", report.verdict || "투자의견 미확인");
+        verdict.className = "card-verdict";
+        verdict.setAttribute("data-tone", report.verdict === "BUY" ? "buy" : report.verdict === "Trading BUY" ? "trade" : "hold");
+        const metrics = element(card, "dl");
+        metrics.className = "card-metrics";
+        for (const [label, value] of [
+            ["기준 주가", report.metadata.get("기준 주가") || "미확인"],
+            ["12M Forward P/E", cardForwardPE(entry, report)]
+        ]) {
+            const field = element(metrics, "div");
+            element(field, "dt", label);
+            inline(element(field, "dd"), value);
+        }
+        const details = element(card, "div");
+        details.className = "card-lines";
+        for (const [label, value] of [
+            ["판단 이유", report.reason],
+            ["다음 확인 지표", cardLabel(report.body, "다음 확인 지표")]
+        ]) {
+            const field = element(details, "p");
+            element(field, "strong", label);
+            inline(field, value || "원본에 기록 없음");
+        }
+        const button = element(card, "button", "보고서 보기 →");
+        button.type = "button";
+        button.className = "card-open";
+        button.setAttribute("aria-label", symbol + " 보고서 보기");
+        button.onclick = () => choose(symbol, true);
+    }
+}
+
+function choose(symbol, focus = false) {
+    overview.hidden = true;
+    byId("report-nav").hidden = false;
+    byId("content").hidden = false;
+    byId("dashboard").classList.remove("view-home");
     const available = bySymbol.get(symbol);
     for (const button of nav.children) button.setAttribute("aria-current", String(button.textContent === symbol));
     history.replaceChildren();
     for (const [index, entry] of available.entries()) {
-        element(history, "option", entry.date.replace("T", " ") + (index === 0 ? " (최신)" : "")).value = index;
+        element(history, "option", entry.date.replace("T", " ") + (entry.mode ? " · " + entry.mode : "") + (index === 0 ? " (최신)" : "")).value = index;
     }
     history.value = "0";
     history.onchange = () => display(available[Number(history.value)]);
     display(available[0]);
+    if (focus) {
+        const heading = snapshot.querySelector("h1");
+        heading.tabIndex = -1;
+        heading.focus();
+    }
     try {
         window.history.replaceState(null, "", "#" + encodeURIComponent(symbol));
     } catch {
@@ -445,13 +598,18 @@ for (const symbol of bySymbol.keys()) {
     button.type = "button";
     button.onclick = () => choose(symbol);
 }
-if (entries.length) {
+byId("go-home").onclick = () => {
+    showOverview();
+    try { window.history.replaceState(null, "", window.location.href.split("#")[0]); } catch {}
+    byId("overview-title").tabIndex = -1;
+    byId("overview-title").focus();
+};
+function route() {
     const saved = [...bySymbol.keys()].find(key => "#" + encodeURIComponent(key) === window.location.hash);
-    choose(saved || entries[0].symbol);
-} else {
-    element(snapshot, "h1", "최종 보고서 없음");
-    byId("history").disabled = true;
-    sources.hidden = true;
+    if (saved) choose(saved);
+    else showOverview();
 }
+window.addEventListener("hashchange", route);
+route();
 </script>
 </html>
