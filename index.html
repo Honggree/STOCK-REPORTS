@@ -175,8 +175,6 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .band-legend span { padding:4px 8px; border:1px solid var(--band-color); border-radius:6px }
 .band-frame canvas { display:block; width:100%; min-width:590px; height:auto }
 
-.fcf-toggle { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--raised); color:var(--link); border-radius:8px; padding:4px 8px; font:inherit; font-weight:750; cursor:pointer; white-space:nowrap }
-.fcf-toggle[aria-expanded=true] { border-color:var(--violet); color:var(--text) }
 .fcf-title { margin:4px 0 }
 .fcf-tooltip { background:var(--panel); padding:8px 10px; border-radius:8px; font-variant-numeric:tabular-nums; font-size:.9rem }
 .fcf-example { margin:13px 0 0; padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:var(--panel) }
@@ -483,6 +481,15 @@ function renderFCFDetail(parent, data, entry) {
     const {points,unit} = data;
     const title = element(parent,"h4",(entry?.symbol ? entry.symbol+" " : "")+"분기별 FCF");
     title.className="fcf-title";
+    const seriesLabels = [["ocf","OCF"],["capex","CAPEX"],["fcf","FCF"]];
+    const missing = seriesLabels.filter(([key])=>points.some(p=>p[key]===null)).map(([,label])=>label);
+    const hasCompleteQuarter = points.some(p=>seriesLabels.every(([key])=>p[key]!==null));
+    if (!hasCompleteQuarter) {
+        element(parent,"p","실적 차트 확인 필요 · 같은 분기의 "+missing.join("·")+" 미확인").className="note";
+        renderFCFFormula(parent);
+        return;
+    }
+    if (missing.length) element(parent,"p","일부 분기 미확인 · "+missing.join("·")).className="note";
     const legend=element(parent,"p","파란 선 영업현금흐름 · 붉은 막대 설비투자 · 금색 선 잉여현금흐름");
     legend.className="note";
     const frame=element(parent,"div");frame.className="quarter-plot";
@@ -579,18 +586,15 @@ function renderFCFDetail(parent, data, entry) {
     update(points.length-1);
 }
 
-let quarterPlotSequence = 0;
-
-function renderQuarterScopes(parent, headers, rows, quarters, onSelect) {
-    const scopeColumn = headers.findIndex(label => /^(?:범위|구분|사업부)$/.test(label.replaceAll("*", "").trim()));
+function renderQuarterScopes(parent, headers, rows, quarters, onSelect, report = null) {
+    const scopeColumn = headers.findIndex(label => /^(?:범위|구분|사업부)$/.test(fcfMetric(label)));
     if (scopeColumn < 0) return;
-    const labelOf = row => (row[scopeColumn] || "").replaceAll("*", "").trim();
-    const normalize = label => label.replace(/\s/g, "").toUpperCase();
     const byScope = new Map();
     for (const row of rows) {
-        const label = labelOf(row);
-        const key = consolidatedQuarterScope(normalize(label)) ? "" : normalize(label);
-        if (!key && !label || /^(?:미확인|미공개|[-—–])$/.test(label)) continue;
+        const label = (row[scopeColumn] || "").replaceAll("*", "").trim();
+        if (!label || /^(?:미확인|미공개|[-—–])$/.test(label)) continue;
+        const normalized = fcfMetric(label);
+        const key = consolidatedQuarterScope(normalized) ? "" : normalized;
         if (!byScope.has(key)) byScope.set(key, {scope: key ? label : "전사", rows: [], chartScope: key ? label : ""});
         byScope.get(key).rows.push(row);
     }
@@ -601,36 +605,34 @@ function renderQuarterScopes(parent, headers, rows, quarters, onSelect) {
         choices.unshift(total);
     }
     if (!choices.length) return;
-    if (choices.length === 1) {
-        const only = choices[0], chart = element(parent, "div");
-        chart.id = "quarter-fcf-" + (++quarterPlotSequence);
-        const restore = () => {
-            chart.replaceChildren();
-            const history = quarterHistory(headers, only.rows, quarters, only.chartScope);
-            if (history) renderQuarterHistory(chart, history);
-        };
-        restore();
-        onSelect(only.rows, chart, restore);
-        return;
-    }
-    const section = element(parent, "div");
+    const section = choices.length === 1 ? parent : element(parent, "div");
     const label = element(section, "label", "실적 범위");
     label.className = "quarter-scope";
     const select = element(label, "select");
     const chart = element(section, "div");
-    chart.id = "quarter-fcf-" + (++quarterPlotSequence);
     choices.forEach((entry, index) => { element(select, "option", entry.scope).value = String(index); });
     select.onchange = () => {
         const entry = choices[Number(select.value)];
         if (!entry) return;
-        const restore = () => {
-            chart.replaceChildren();
+        chart.replaceChildren();
+        if (/^전사[·ㆍ/]계산$/.test(fcfMetric(entry.scope))) {
+            const detail = element(chart,"div");
+            detail.className = "quarter-chart";
+            const metric = headers.findIndex(label => fcfMetric(label) === "지표");
+            const fcfRow = entry.rows.find(row => /^(?:FCF|잉여현금흐름)(?:\(FCF\))?$/.test(fcfMetric(row[metric])));
+            if (fcfRow) {
+                renderFCFDetail(detail,fcfQuarterData(headers,rows,quarters,fcfRow),report);
+            } else {
+                element(detail,"h4",(report?.symbol ? report.symbol+" " : "")+"분기별 FCF").className="fcf-title";
+                element(detail,"p","실적 차트 확인 필요 · FCF 지표 행 미확인").className="note";
+                renderFCFFormula(detail);
+            }
+        } else {
             const history = quarterHistory(headers, entry.rows, quarters, entry.chartScope);
             if (history) renderQuarterHistory(chart, history);
-            else element(chart, "p", "이 범위는 차트에 표시할 지표가 없습니다.").className = "note";
-        };
-        restore();
-        onSelect(entry.rows, chart, restore);
+            else if (choices.length > 1) element(chart, "p", "이 범위는 차트에 표시할 지표가 없습니다.").className = "note";
+        }
+        onSelect(entry.rows);
     };
     select.value = "0";
     select.onchange();
@@ -656,7 +658,7 @@ function tableLayout(headers, isQuarter, isValuation) {
     return "text";
 }
 
-function renderTableRows(body, rows, columns, headers, grouped, layout, fcf) {
+function renderTableRows(body, rows, columns, headers, grouped, layout) {
     body.replaceChildren();
     const unitColumn = grouped ? headers.findIndex(header => header.replaceAll("*", "").trim() === "단위") : -1;
     for (const row of rows) {
@@ -667,15 +669,7 @@ function renderTableRows(body, rows, columns, headers, grouped, layout, fcf) {
             const cell = element(tr, rowHeader ? "th" : "td");
             cell.setAttribute("data-kind", kind);
             const value = row[index] || "미확인";
-            if (fcf?.plot && position === 0 && /^(?:FCF|잉여현금흐름)(?:\(FCF\))?$/.test(fcfMetric(value)) &&
-                headers.some((label,i)=>/^(?:범위|구분|사업부)$/.test(fcfMetric(label)) && fcfScope(row[i]))) {
-                const button = element(cell, "button", "FCF ▾");
-                button.type="button";button.className="fcf-toggle";
-                button.setAttribute("aria-controls",fcf.plot.id);
-                button.setAttribute("aria-expanded","false");
-                button.setAttribute("aria-label","FCF 상세 차트 펼치기");
-                button.onclick=()=>fcf.toggle(row,button);
-            } else inline(cell, grouped ? formatQuarterCell(value, headers[index], row[unitColumn] || "") : value);
+            inline(cell, grouped ? formatQuarterCell(value, headers[index], row[unitColumn] || "") : value);
             if (rowHeader) cell.scope = "row";
             if (grouped && position === 0) cell.className = "pin";
         }
@@ -702,29 +696,11 @@ function renderTable(parent, headers, rows, entry = null) {
     }
     const grouped = groups.length === 8;
     const layout = tableLayout(headers, grouped, columnsWithReference.valuation);
-    let activeRows = rows, body, expanded;
-    const fcf = {
-        toggle(row, button) {
-            if (expanded) {
-                expanded.setAttribute("aria-expanded","false");
-                expanded.setAttribute("aria-label","FCF 상세 차트 펼치기");
-                expanded.textContent="FCF ▾";
-            }
-            if (expanded === button) { expanded = null; fcf.restore(); return; }
-            expanded = button;
-            button.setAttribute("aria-expanded","true");
-            button.setAttribute("aria-label","FCF 상세 차트 접기");
-            button.textContent="FCF ▴";
-            fcf.plot.replaceChildren();
-            const detail = element(fcf.plot,"div");
-            detail.className="quarter-chart";
-            renderFCFDetail(detail,fcfQuarterData(headers,rows,groups,row),entry);
-        }
-    };
-    if (grouped) renderQuarterScopes(parent, headers, rows, groups, (selectedRows, plot, restore) => {
-        activeRows = selectedRows; expanded = null; fcf.plot = plot; fcf.restore = restore;
-        if (body) renderTableRows(body, activeRows, columns, headers, grouped, layout, fcf);
-    });
+    let activeRows = rows, body;
+    if (grouped) renderQuarterScopes(parent, headers, rows, groups, selectedRows => {
+        activeRows = selectedRows;
+        if (body) renderTableRows(body, activeRows, columns, headers, grouped, layout);
+    }, entry);
     if (metricIndex >= 0) {
         element(parent, "h4", "분기별 실적 테이블").className = "quarter-table-title";
         if (grouped) element(parent, "p", "표 안에서 가로·세로 스크롤").className = "note quarter-table-hint";
@@ -762,7 +738,7 @@ function renderTable(parent, headers, rows, entry = null) {
         }
     }
     body = element(table, "tbody");
-    renderTableRows(body, activeRows, columns, headers, grouped, layout, fcf);
+    renderTableRows(body, activeRows, columns, headers, grouped, layout);
     return columnsWithReference.valuation ? ["공개 참고값은 12M 동종사 중앙값·프리미엄·목표가 산정에서 제외"] : [];
 }
 
