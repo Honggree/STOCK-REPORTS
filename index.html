@@ -226,7 +226,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .history-bookmark time { font-weight:650; white-space:nowrap }
 .history-bookmark[aria-current=true] { background:#cbb1ff; color:#241337; border-color:#dfceff }
 .history-bookmark[aria-current=true] time { font-weight:850 }
-.bookmark-opinion,.bookmark-clock,.bookmark-full { font-size:.7rem }
+.bookmark-opinion,.bookmark-full { font-size:.7rem }
 .bookmark-full { display:none; max-width:100%; overflow-wrap:anywhere }
 .history-bookmark:is(:hover,:focus-visible) .bookmark-full { display:block }
 @media(min-width:901px) {
@@ -1725,8 +1725,9 @@ function renderPreviousDecision(entry, decision) {
     prior.replaceChildren();
     prior.open = false;
     element(prior, "summary", "직전 판단 비교");
-    const fallback = (bySymbol.get(entry.symbol) || []).find(candidate => candidate.date < entry.date);
+    const fallback = (bySymbol.get(entry.symbol) || []).find(candidate => candidate.date.slice(0,10) < entry.date.slice(0,10));
     let earlier = decision.previous;
+    if(earlier?.date && String(earlier.date).slice(0,10)>=entry.date.slice(0,10)) earlier=null;
     if (!earlier && fallback) {
         const oldReport = parseReport(fallback.markdown);
         const old = scanDecision(fallback, oldReport);
@@ -2109,7 +2110,8 @@ sources.addEventListener("toggle", () => {
 const bySymbol = new Map();
 for (const entry of entries) {
     if (!bySymbol.has(entry.symbol)) bySymbol.set(entry.symbol, []);
-    bySymbol.get(entry.symbol).push(entry);
+    const versions=bySymbol.get(entry.symbol);
+    if(versions.at(-1)?.date.slice(0,10)!==entry.date.slice(0,10)) versions.push(entry);
 }
 function cardPERatio(value) {
     const number = cardText(value).replaceAll("*", "").match(/^(?:약\s*)?(\d+(?:,\d{3})*(?:\.\d+)?)(?=\s*(?:배|[x×]|$|[·(]))/i)?.[1];
@@ -2310,12 +2312,7 @@ function showOverview() {
 
 function renderHistory(available) {
     history.replaceChildren();
-    const days=new Map();
     const years=new Set(available.map(entry=>entry.date.slice(0,4)));
-    for(const entry of available){
-        const day=entry.date.slice(0,10);
-        days.set(day,(days.get(day)||0)+1);
-    }
     let selected=-1;
     const buttons=available.map((entry,index)=>{
         const report=parseReport(entry.markdown);
@@ -2326,12 +2323,11 @@ function renderHistory(available) {
         const button=element(history,"button");
         button.type="button";
         button.className="history-bookmark";
-        const full=entry.date.replace("T"," ");
+        const full=day;
         button.title=full;
         button.setAttribute("aria-label",full+" 발행 · "+(decision.opinion||"의견 미확인")+(entry.mode?" · "+entry.mode:""));
         const time=element(button,"time",label);
-        time.dateTime=entry.date;
-        if(days.get(day)>1) element(button,"span",entry.date.slice(11,19)).className="bookmark-clock";
+        time.dateTime=day;
         element(button,"span",decision.opinion||"미확인").className="bookmark-opinion";
         element(button,"span",full).className="bookmark-full";
         button.onclick=()=>select(index);
