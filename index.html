@@ -2505,6 +2505,12 @@ function renderHistory(available) {
     select(0);
 }
 
+function sidebarCompanyLabel(company, ticker, category) {
+    if (category !== "overseas") return company || ticker;
+    const name = company.replace(/\s*(?:\([A-Za-z][^()]*\)|（[A-Za-z][^（）]*）)\s*$/, "").trim();
+    return name && name.toUpperCase() !== ticker.toUpperCase() ? `${name} (${ticker})` : ticker;
+}
+
 function choose(symbol, focus = false) {
     const landing=byId("landing");
     if(landing) landing.hidden=true;
@@ -2521,7 +2527,7 @@ function choose(symbol, focus = false) {
     nav.replaceChildren();
     for (const [item] of visibleReports()) {
         const company=cardText(parseReport(bySymbol.get(item)[0].markdown).metadata.get("종목명"));
-        const button=element(nav,"button",company || item);
+        const button=element(nav,"button",sidebarCompanyLabel(company,item,category));
         button.value=item;
         button.title=item;
         button.type="button";
