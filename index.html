@@ -295,6 +295,9 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .research-table thead th { background:var(--raised) }
 .research-table tbody tr:last-child :is(th,td) { border-bottom:0 }
 .research-price { color:var(--muted); font-size:.83rem }
+.research-related { margin-top:12px; font-size:.88rem }
+.research-page .consensus-chart { background:var(--panel) }
+.research-page .consensus-chart canvas { min-width:0 }
 @media(max-width:540px) {
     .recent-report { grid-template-columns:minmax(0,1fr) auto; gap:3px 8px }
     .recent-meta { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px }
@@ -327,6 +330,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 </table>
 </div>
 <p class="note">수급은 장 마감 현물 집계 근삿값 · <a href="https://www.realfact.co.kr/2026/12/2026-12-08-korea-stock-market-close.html">12월 8일 마감 자료</a> · <a href="https://data.krx.co.kr/">KRX 정보데이터시스템</a></p>
+<p class="research-related"><a href="#industry/semiconductors">한국 반도체 산업분석 →</a></p>
 </section>
 <section aria-labelledby="market-reports-title">
 <h2 id="market-reports-title">한국기업 리포트</h2>
@@ -345,6 +349,40 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <h2 id="macro-watch-title">다음 확인 지표</h2>
 <p class="note">장기금리와 신용스프레드가 정책금리와 같은 방향으로 움직이는지 확인 · <a href="https://ecos.bok.or.kr/">한국은행 경제통계시스템</a></p>
 </section>
+</section>
+<section id="semiconductors-view" class="research-page" aria-labelledby="semiconductors-view-title" hidden>
+<h1 id="semiconductors-view-title">한국 반도체</h1>
+<p class="research-basis">2026년 11월 통관 잠정치 · <time datetime="2026-12-01">12월 1일 발표</time></p>
+<div class="research-metrics">
+<section class="research-metric"><h2>반도체 수출</h2><strong>629.8억 달러</strong><p class="research-positive">전년 동월 대비 +264.9%</p></section>
+<section class="research-metric"><h2>메모리 반도체 수출</h2><strong>569.6억 달러</strong><p class="research-positive">전년 동월 대비 +345.6%</p></section>
+<section class="research-metric"><h2>시스템 반도체 수출</h2><strong>54.7억 달러</strong><p class="research-positive">전년 동월 대비 +43.8%</p></section>
+</div>
+<p class="note"><a href="https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view?mno=&amp;pageIndex=1">산업통상부 11월 수출입 동향</a></p>
+<div id="semiconductor-export-chart"></div>
+<section aria-labelledby="semiconductor-metrics-title">
+<h2 id="semiconductor-metrics-title">메모리 수출을 확인할 품목</h2>
+<div class="research-table-wrap" tabindex="0" role="region" aria-labelledby="semiconductor-metrics-title">
+<table class="research-table">
+<thead><tr><th scope="col">품목</th><th scope="col">한국 HS 코드</th><th scope="col">확인 지표</th></tr></thead>
+<tbody>
+<tr><th scope="row">DRAM</th><td>8542321010</td><td>수출액·수량 단위·계약가격</td></tr>
+<tr><th scope="row">플래시 메모리</th><td>8542321030</td><td>수출액·수량 단위·서버 SSD 수요</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">월간 수출액은 전국 통관 기준입니다. 세부 품목의 물량과 기업별 출하는 별도 확인이 필요합니다. <a href="https://unipass.customs.go.kr/clip/hsinfosrch/openULS0201005Q.do?searchVal=854232">관세청 품목 분류</a></p>
+</section>
+<section aria-labelledby="semiconductor-company-title">
+<h2 id="semiconductor-company-title">삼성전자 DS 실적과의 연결</h2>
+<div class="research-metric">
+<p>삼성전자는 2026년 3분기에 HBM4 판매를 확대하고 서버용 SSD 수요에 대응했다고 밝혔습니다.</p>
+<p>다음 실적에서 출하와 제품 믹스 개선이 DS 영업이익률과 연결 잉여현금흐름에 반영되는지 확인합니다.</p>
+<p class="note"><a href="https://www.samsung.com/global/ir/reports-disclosures/public-disclosure-view.84795/">삼성전자 3분기 실적 발표 자료</a></p>
+<p class="research-related"><a id="semiconductor-company-report" href="#005930" hidden>삼성전자 종목 보고서 →</a><span id="semiconductor-no-company" class="note" hidden>저장된 삼성전자 보고서가 없습니다.</span></p>
+</div>
+</section>
+<p id="industry-report-directory" class="research-related" hidden><a href="#industry/reports">저장된 산업 리포트 전체 →</a></p>
 </section>
 <section id="overview" aria-labelledby="overview-title">
 <header class="masthead"><h1 id="overview-title">종목 리서치</h1><time id="overview-time"></time></header>
@@ -2258,7 +2296,10 @@ function renderBandView(parent, entry) {
 }
 
 function renderConsensus(parent, markdown) {
-    const raw = decisionBlock(markdown, "stock-consensus");
+    renderSeriesCharts(parent, decisionBlock(markdown, "stock-consensus"));
+}
+
+function renderSeriesCharts(parent, raw, formatDate = date => date, formatTick = formatDate) {
     if (!Array.isArray(raw)) return;
     for (const series of raw.slice(0,4)) {
         if (![series?.metric,series?.period,series?.provider,series?.basis,series?.unit].every(v => typeof v === "string" && v.trim()) ||
@@ -2275,7 +2316,7 @@ function renderConsensus(parent, markdown) {
         canvas.width = 740;
         canvas.height = 245;
         canvas.setAttribute("role","img");
-        canvas.setAttribute("aria-label", points.map(p => p.date + ": " + chartValue(p.value,series.unit)).join(", "));
+        canvas.setAttribute("aria-label", points.map(p => formatDate(p.date) + ": " + chartValue(p.value,series.unit)).join(", "));
         const ctx = canvas.getContext?.("2d");
         if (!ctx) continue;
         const lo = Math.min(...values), hi = Math.max(...values);
@@ -2300,11 +2341,11 @@ function renderConsensus(parent, markdown) {
             ctx.beginPath(); ctx.arc(x(p),y(p.value),3.3,0,Math.PI*2); ctx.fill();
             if (labels.has(i)) {
                 ctx.fillText(new Intl.NumberFormat("ko-KR",{maximumFractionDigits:4}).format(p.value),x(p),y(p.value)-12);
-                ctx.fillText(p.date,x(p),217);
+                ctx.fillText(formatTick(p.date),x(p),217);
             }
         });
         inspectChart(fig,canvas,points,i=>x(points[i]),{top:39,bottom:186},point=>({
-            label:point.date,values:[[cardText(series.metric),point.value,cardText(series.unit)]]
+            label:formatDate(point.date),values:[[cardText(series.metric),point.value,cardText(series.unit)]]
         }));
     }
 }
@@ -2446,7 +2487,11 @@ function cardBulletPoints(value, watch) {
 
 const categoryNames={industry:"산업분석",overseas:"해외기업",korea:"한국기업"};
 const marketNames={all:"전체",us:"미국",tw:"대만",jp:"일본",cn:"중국"};
-const researchPages={market:{label:"시장동향",hash:"#market/kr"},macro:{label:"매크로",hash:"#macro"}};
+const researchPages={
+    market:{label:"시장동향",hash:"#market/kr"},
+    macro:{label:"매크로",hash:"#macro"},
+    semiconductors:{label:"산업분석",hash:"#industry/semiconductors"}
+};
 let activeCategory="home", activeMarket="all";
 
 function reportCategory(symbol, report) {
@@ -2464,9 +2509,10 @@ function reportCategory(symbol, report) {
 function syncCategoryMenus(isDetail=false) {
     byId("research-home")?.setAttribute("aria-current",activeCategory==="home"?"page":"false");
     const primary=byId("research-categories");
+    const activePage=activeCategory==="industry"?"semiconductors":activeCategory;
     if(primary) for(const control of primary.children) {
         if (control.localName==="a") {
-            control.setAttribute("aria-current",control.getAttribute("href")===researchPages[activeCategory]?.hash?"page":"false");
+            control.setAttribute("aria-current",control.getAttribute("href")===researchPages[activePage]?.hash?"page":"false");
         } else {
             control.setAttribute("aria-pressed",String(control.value===activeCategory));
         }
@@ -2509,7 +2555,7 @@ function initCategoryMenus(){
         element(primary,"a",label).setAttribute("href",hash);
     }
     for(const [id,choices,action] of [
-        ["research-categories",categoryNames,category=>setCategory(category)],
+        ["research-categories",{overseas:categoryNames.overseas,korea:categoryNames.korea},category=>setCategory(category)],
         ["overseas-markets",marketNames,market=>setCategory("overseas",market)]
     ]){
         const menu=byId(id);
@@ -2559,14 +2605,35 @@ function renderMarketReports() {
     if(!list.children.length) element(list,"li","저장된 한국기업 리포트가 없습니다.").className="note category-empty";
 }
 
+function renderSemiconductorPage() {
+    const chart=byId("semiconductor-export-chart");
+    chart.replaceChildren();
+    // 산업통상부 2026년 11월 수출입 동향 부록. 원본 단위는 백만 달러.
+    const exportsByMonth=[
+        ["2026-06",44813],["2026-07",41007],["2026-08",46651],
+        ["2026-09",60296],["2026-10",56437],["2026-11",62977]
+    ];
+    renderSeriesCharts(chart,[{
+        metric:"한국 반도체 수출액",period:"2026년 6~11월",provider:"산업통상부",
+        basis:"12월 1일 발표 · 통관 기준",unit:"억 달러",
+        points:exportsByMonth.map(([month,value])=>({date:month+"-01",value:value/100}))
+    }], date=>date.slice(0,4)+"년 "+Number(date.slice(5,7))+"월",date=>Number(date.slice(5,7))+"월");
+    const hasSamsung=bySymbol.has("005930");
+    byId("semiconductor-company-report").hidden=!hasSamsung;
+    byId("semiconductor-no-company").hidden=hasSamsung;
+    byId("industry-report-directory").hidden=![...bySymbol.values()].some(versions=>
+        reportCategory(versions[0].symbol,parseReport(versions[0].markdown))==="industry");
+}
+
 function showResearchPage(page) {
     activeChartInspection?.close();
     activeCategory=page;
     activeMarket="all";
     for(const id of ["landing","overview","report-nav","content"]) byId(id).hidden=true;
     byId("dashboard").classList.add("view-home");
-    if(page==="market") renderMarketReports();
     syncCategoryMenus();
+    if(page==="market") renderMarketReports();
+    if(page==="semiconductors") renderSemiconductorPage();
     const heading=byId(page+"-view-title");
     heading.tabIndex=-1;
     heading.focus();
@@ -2803,7 +2870,14 @@ byId("go-home").onclick = () => {
 };
 function route() {
     const hash=window.location.hash;
-    const page=hash==="#market"?"market":Object.keys(researchPages).find(key=>researchPages[key].hash===hash);
+    if(hash==="#industry/reports") {
+        activeCategory="industry";
+        activeMarket="all";
+        showOverview();
+        return;
+    }
+    const aliases={"#market":"market","#industry":"semiconductors"};
+    const page=aliases[hash]||Object.keys(researchPages).find(key=>researchPages[key].hash===hash);
     if(page) {
         showResearchPage(page);
         return;
