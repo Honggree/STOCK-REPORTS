@@ -250,6 +250,9 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .overseas-markets { margin:0 0 17px }
 .card-grid .category-empty { grid-column:1/-1; margin:0; padding:32px 16px; text-align:center; border:1px dashed var(--line); border-radius:12px }
 @media(max-width:480px) { .research-header-inner { gap:6px 14px } .research-categories button,.overseas-markets button { padding:5px 9px } }
+.daily-trend { border-top:1px solid var(--line); margin-top:10px; padding-top:9px }
+.daily-trend strong { color:#8dd3f5 }
+.daily-trend p { margin:4px 0 }
 </style>
 <header class="research-header"><div class="research-header-inner"><span class="research-brand">STOCK REPORTS</span><nav id="research-categories" class="research-categories" aria-label="리서치 분류"></nav></div></header>
 <main id="dashboard" class="dashboard view-home">
@@ -987,7 +990,7 @@ function dailyRows(lines) {
         last = date;
         rows.push({date, close, volume});
     }
-    return rows.slice(-120);
+    return rows.slice(-320);
 }
 
 function movingAverage(rows, days) {
@@ -1004,7 +1007,66 @@ function movingAverage(rows, days) {
     });
 }
 
-function renderDaily(parent, rows, currency = "") {
+function bollingerBands(rows, average) {
+    return average.map((mean,i)=>{
+        if(mean===null) return null;
+        const variance=rows.slice(i-19,i+1).reduce((sum,p)=>sum+(p.close-mean)**2,0)/20;
+        return {upper:mean+2*Math.sqrt(variance),lower:mean-2*Math.sqrt(variance)};
+    });
+}
+
+function dailyTrend(rows, short, medium) {
+    const states=rows.map((row,i)=>{
+        if(!Number.isFinite(row.close)||short[i]==null||medium[i]==null||medium[i-5]==null) return "데이터 부족";
+        const up=short[i]>medium[i], rising=medium[i]>medium[i-5];
+        if(up && rising && row.close>=medium[i]) return "상승 추세 유지";
+        if(!up && !rising && short[i]<medium[i] && medium[i]<medium[i-5] && row.close<=medium[i]) return "하락 추세 유지";
+        if((up && row.close<medium[i]) || (!up && row.close>medium[i])) return "전환 관찰";
+        return "방향 불명확";
+    });
+    const last=states.at(-1);
+    let since=states.length-1;
+    while(since>0&&states[since-1]===last) since--;
+    return {label:last,since:since>0&&states[since-1]!=="데이터 부족"?rows[since].date:null};
+}
+
+function renderDailyTrend(parent, rows, averages, currency) {
+    const trend=dailyTrend(rows,averages[0],averages[1]);
+    const last=rows.at(-1);
+    const panel=element(parent,"section");
+    panel.className="daily-trend";
+    element(panel,"strong",trend.label);
+    element(panel,"p","종가 기준 "+last.date+(trend.since?" · 마지막 상태 변경 "+trend.since:"")).className="note";
+    if(trend.label==="데이터 부족"){
+        element(panel,"p","20·60일 이동평균과 60일선의 5거래일 전 값이 필요합니다.").className="note";
+        return;
+    }
+    const reason={
+        "상승 추세 유지":"20일선이 60일선 위, 60일선 상승, 종가가 60일선 이상.",
+        "하락 추세 유지":"20일선이 60일선 아래, 60일선 하락, 종가가 60일선 이하.",
+        "전환 관찰":"종가가 60일선을 사이에 두고 20일선과 반대쪽에 위치.",
+        "방향 불명확":"이동평균 배열, 60일선 방향, 종가 위치가 한 방향으로 일치하지 않음."
+    };
+    element(panel,"p",reason[trend.label]);
+    const previous=rows.slice(-21,-1);
+    if(previous.length<20 || previous.some(point=>point.close==null)) return;
+    const values=previous.map(point=>point.close);
+    const high=Math.max(...values),low=Math.min(...values);
+    const direction=last.close>high?"최근 20거래일 종가 고점 돌파":last.close<low?"최근 20거래일 종가 저점 이탈":"최근 20거래일 종가 범위 안";
+    const volume=previous.map(point=>point.volume);
+    const mean=volume.every(Number.isFinite)?volume.reduce((a,b)=>a+b,0)/20:0;
+    const compared=mean>0&&last.volume!=null?" · 거래량 직전 20일 평균의 "+(last.volume/mean).toFixed(2)+"배":"";
+    element(panel,"p",direction+compared).className="note";
+    element(panel,"p","다음 확인 · "+chartValue(high,currency)+" 위 종가 유지 또는 "+chartValue(low,currency)+" 아래 종가 이탈.");
+}
+
+function renderDaily(parent, allRows, currency = "", basis = null) {
+    const periods=[20,60,120,200];
+    const fullAverages=periods.map(days=>movingAverage(allRows,days));
+    const fullBands=bollingerBands(allRows,fullAverages[0]);
+    const rows=allRows.slice(-120);
+    const averages=fullAverages.map(series=>series.slice(-120));
+    const bands=fullBands.slice(-120);
     if (!rows.some(row=>Number.isFinite(row.close))) {
         element(parent, "p", "차트 확인 필요 · 검증 가능한 일봉 종가·거래량 데이터 없음").className = "note";
         return;
@@ -1015,23 +1077,26 @@ function renderDaily(parent, rows, currency = "") {
     graph.width = 1040;
     graph.height = 405;
     graph.setAttribute("role", "img");
-    graph.setAttribute("aria-label", "종가와 거래량, 20일 및 60일 이동평균. " + rows[0].date + "부터 " + rows.at(-1).date);
+    graph.setAttribute("aria-label",  "종가, 거래량, 20·60·120·200일 이동평균과 볼린저밴드. " + rows[0].date + "부터 " + rows.at(-1).date);
     const legend = element(figure, "figcaption");
-    const averages = [20, 60].map(days => movingAverage(rows, days));
     const legendLabels = [
         ["종가", "#c6a6ff"], ["거래량", "#7186a8"],
-        ["20일 이동평균", "#68dbc5"], ["60일 이동평균", "#ffbe79"]
+        ["20일 이동평균", "#68dbc5"], ["60일 이동평균", "#ffbe79"],
+        ["120일 이동평균", "#a7b9ef"], ["200일 이동평균", "#e6a3bb"], ["볼린저밴드 (20, 2)", "#a0add7"]
     ];
     legendLabels.forEach(([label, color], index) => {
-        const item = element(legend, "span", label + (index >= 2 && rows.length < [20, 60][index - 2] ? " 확인 필요" : ""));
+        const unavailable=index>=2&&index<=5&&!averages[index-2].some(Number.isFinite) || index===6&&!bands.some(Boolean);
+        const item=element(legend,"span",label+(unavailable?" · 데이터 부족":""));
         item.style.color = color;
     });
+    if(basis?.day) element(figure,"p","분석 기준일 "+basis.day+(basis.price?" · "+basis.price:"")+(basis.issued?" / 보고서 발행 "+basis.issued:"")).className="note";
+    renderDailyTrend(figure,allRows,fullAverages,currency);
     if (!graph.getContext) return;
     const ctx = graph.getContext("2d");
     if (!ctx) return;
     const left = 84, right = 1020, priceTop = 24, priceBottom = 252, volTop = 278, volBottom = 370;
     const prices = rows.map(row => row.close);
-    const knownPrices=prices.filter(Number.isFinite);
+    const knownPrices=[...prices,...averages.flat(),...bands.flatMap(b=>b?[b.lower,b.upper]:[])].filter(Number.isFinite);
     const min = Math.min(...knownPrices), max = Math.max(...knownPrices);
     const pad = max === min ? Math.max(max * .02, .01) : (max - min) * .08;
     const low = Math.max(0, min - pad), high = max + pad;
@@ -1053,6 +1118,20 @@ function renderDaily(parent, rows, currency = "") {
         ctx.fillStyle = "#aab6cc";
         ctx.fillText(label, left - 9, at);
     }
+    let startBand=0;
+    while(startBand<bands.length){
+        if(!bands[startBand]){startBand++;continue;}
+        let end=startBand+1;
+        while(bands[end]) end++;
+        ctx.fillStyle="#8898d32a";
+        ctx.beginPath();
+        ctx.moveTo(x(startBand),y(bands[startBand].upper));
+        for(let i=startBand+1;i<end;i++) ctx.lineTo(x(i),y(bands[i].upper));
+        for(let i=end-1;i>=startBand;i--) ctx.lineTo(x(i),y(bands[i].lower));
+        ctx.closePath();
+        ctx.fill();
+        startBand=end;
+    }
     for (let i = 0; i <= 4; i++) {
         const level = low + (high - low) * i / 4;
         grid(y(level), number.format(level));
@@ -1066,10 +1145,10 @@ function renderDaily(parent, rows, currency = "") {
         const height = (volBottom - volTop) * volume / volumeMax;
         ctx.fillRect(x(i) - bar / 2, volBottom - height, bar, height);
     });
-    function series(values, color) {
+    function series(values, color, width=2.4) {
         ctx.strokeStyle = color;
         ctx.fillStyle = color;
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = width;
         let first = true;
         ctx.beginPath();
         values.forEach((value, i) => {
@@ -1086,8 +1165,17 @@ function renderDaily(parent, rows, currency = "") {
             ctx.fill();
         }
     }
-    series(prices, legendLabels[0][1]);
-    averages.forEach((values, i) => series(values, legendLabels[i + 2][1]));
+    averages.forEach((values, i) => series(values, legendLabels[i+2][1],i>=2?1.1:1.7));
+    series(prices,legendLabels[0][1],2.8);
+    const baseIndex=rows.findIndex(row=>row.date===basis?.day && Number.isFinite(row.close));
+    if(baseIndex>=0){
+        const mark=x(baseIndex);
+        ctx.strokeStyle="#8dd3f5";ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(mark,priceTop);ctx.lineTo(mark,priceBottom);ctx.stroke();
+        ctx.fillStyle="#8dd3f5";ctx.beginPath();ctx.arc(mark,y(prices[baseIndex]),4,0,Math.PI*2);ctx.fill();
+        ctx.textAlign=mark>right-130?"right":"left";
+        ctx.fillText("분석 기준일",mark+(mark>right-130?-6:6),priceTop+11);
+    }
     const ticks = [...new Set(Array.from({length: Math.min(5, rows.length)}, (_, i) =>
         Math.round(i * (rows.length - 1) / Math.max(1, Math.min(4, rows.length - 1)))))];
     ctx.fillStyle = "#aab6cc";
@@ -1098,7 +1186,9 @@ function renderDaily(parent, rows, currency = "") {
     inspectChart(figure,graph,rows,x,{top:priceTop,bottom:volBottom},(row,i)=>({
         label:row.date,
         values:[["종가",row.close,currency||"통화 미확인"],["거래량",row.volume,"주"],
-            ["20일 이동평균",averages[0][i],currency||"통화 미확인"],["60일 이동평균",averages[1][i],currency||"통화 미확인"]]
+            ...periods.map((days,j)=>[days+"일 이동평균",averages[j][i],currency||"통화 미확인"]),
+            ["볼린저밴드 상단",bands[i]?.upper,currency||"통화 미확인"],["볼린저밴드 하단",bands[i]?.lower,currency||"통화 미확인"]],
+        note:row.date===basis?.day?"선택한 보고서의 분석 기준일":undefined
     }));
 }
 
@@ -1210,6 +1300,22 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
     const headings = [];
     let list;
     let paragraph;
+    const dailyStart=/^\x60{3,}stock-daily\s*$/i;
+    const renderedDaily=new Map();
+    function renderDailyBlock(start) {
+        let end=start+1;
+        while(end<lines.length&&!/^\x60{3,}\s*$|^#{1,2}\s/.test(lines[end].trim())) end++;
+        const closed=end<lines.length&&/^\x60{3,}\s*$/.test(lines[end].trim());
+        const last=closed?end:end-1;
+        const report=entry?parseReport(entry.markdown):null;
+        const price=report?cardPrice(report.metadata.get("기준 주가")):"";
+        const currency=price.match(/^([A-Z]{3}) /)?.[1] || "";
+        const basis=report ? {day:storedPriceDay(report),price,issued:entry.date?.slice(0,10)} : null;
+        renderDaily(parent,closed?dailyRows(lines.slice(start+1,end)):[],currency,basis);
+        const footer=followingAnnotations(lines,last);
+        renderAnnotations(parent,footer.notes);
+        renderedDaily.set(start,footer.end);
+    }
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
         if (/^\x60{3}stock-consensus\s*$/i.test(line)) {
@@ -1227,25 +1333,11 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
             paragraph = null;
             continue;
         }
-        if (/^\x60{3,}stock-daily\s*$/i.test(line)) {
-            const data = [];
-            let closed = false;
-            while (i + 1 < lines.length) {
-                if (/^\x60{3,}\s*$/.test(lines[i + 1].trim())) {
-                    i++;
-                    closed = true;
-                    break;
-                }
-                if (/^#{1,6}\s/.test(lines[i + 1].trim())) break;
-                data.push(lines[++i]);
-            }
-            const currency=entry ? cardPrice(parseReport(entry.markdown).metadata.get("기준 주가")).match(/^([A-Z]{3}) /)?.[1] : "";
-            renderDaily(parent, closed ? dailyRows(data) : [],currency);
-            const footer = followingAnnotations(lines, i);
-            renderAnnotations(parent, footer.notes);
-            i = footer.end;
-            list = null;
-            paragraph = null;
+        if(dailyStart.test(line)){
+            if(!renderedDaily.has(i)) renderDailyBlock(i);
+            i=renderedDaily.get(i);
+            list=null;
+            paragraph=null;
             continue;
         }
         const heading = line.match(/^(#{1,6})\s+(.+)$/);
@@ -1294,7 +1386,7 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
             const top = reportMode && heading[1].length<=2;
             const label = heading[2].replace(/^\d+[.)]\s*/,"");
             if (top) parent=root;
-            if (top && /최근\s*30일|^뉴스|^차트|^기술적/.test(label)) {
+            if (top && /최근\s*30일|^뉴스/.test(label)) {
                 parent=element(root,"details");
                 parent.className="report-disclosure";
                 element(parent,"summary",label);
@@ -1305,6 +1397,11 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
             const node = element(parent, "h" + Math.min(6, heading[1].length + 1));
             inline(node, heading[2]);
             if (top) headings.push({node, label});
+            if (top && /^(?:차트|기술적)/.test(label)) {
+                let j=i+1;
+                while(j<lines.length && !/^#{1,2}\s/.test(lines[j].trim()) && !dailyStart.test(lines[j].trim())) j++;
+                if(dailyStart.test(lines[j]?.trim() || "")) renderDailyBlock(j);
+            }
             if (entry && !hasBand && heading[1].length <= 2 && /밸류에이션|가치평가/.test(heading[2])) {
                 const currentReport=parseReport(entry.markdown), decision=scanDecision(entry,currentReport);
                 const day=storedPriceDay(currentReport);
