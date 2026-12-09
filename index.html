@@ -276,6 +276,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
     .recent-meta { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px }
     .recent-copy small { display:inline-block }
 }
+.quarter-total :is(th,td) { font-weight:750 }
 </style>
 <header class="research-header"><div class="research-header-inner"><a id="research-home" class="research-brand" href="" aria-label="STOCK REPORTS 홈">STOCK REPORTS</a><nav id="research-categories" class="research-categories" aria-label="리서치 분류"></nav></div></header>
 <main id="dashboard" class="dashboard view-home">
@@ -888,11 +889,13 @@ function tableLayout(headers, isQuarter, isValuation) {
     return "text";
 }
 
-function renderTableRows(body, rows, columns, headers, grouped, layout) {
+function renderTableRows(body, rows, columns, headers, grouped, layout, emphasizeTotals = false) {
     body.replaceChildren();
     const unitColumn = grouped ? headers.findIndex(header => header.replaceAll("*", "").trim() === "단위") : -1;
+    const scopeColumn=headers.findIndex(label=>fcfMetric(label)==="범위");
     for (const row of rows) {
         const tr = element(body, "tr");
+        if(emphasizeTotals && /^(?:전사|연결|전체)(?:$|[·/(]|GAAP|기준)/.test(fcfMetric(row[scopeColumn]))) tr.className="quarter-total";
         for (const [position, index] of columns.entries()) {
             const kind = tableColumnKind(headers[index]);
             const rowHeader = position === 0 && (grouped || layout !== "compare" && kind === "label");
@@ -941,8 +944,8 @@ function renderTable(parent, headers, rows, entry = null) {
     if (metricIndex > 0) columns.unshift(...columns.splice(metricIndex, 1));
 
     const groups = [];
-    if (headers.length === 27 && metricIndex >= 0) {
-        for (let i = 3; i < 27; i += 3) {
+    if (headers.length >= 27 && (headers.length-3)%3===0 && metricIndex >= 0) {
+        for (let i = 3; i < headers.length; i += 3) {
             const quarter = headers[i].replaceAll("*", "").match(/^(.*?)\s+실적$/)?.[1];
             if (!quarter || !["YoY", "QoQ"].every((label, j) =>
                 headers[i + j + 1].replaceAll("*", "").toLowerCase() === (quarter + " " + label).toLowerCase())) {
@@ -951,13 +954,14 @@ function renderTable(parent, headers, rows, entry = null) {
             groups.push(quarter);
         }
     }
-    const grouped = groups.length === 8;
+    const grouped = groups.length>=8 && groups.length===(headers.length-3)/3;
+    const emphasizeTotals=grouped && !!entry && /^보고서 양식:\s*해외기업 실적·컨콜\s*$/m.test(entry.markdown);
     const layout = tableLayout(headers, grouped, columnsWithReference.valuation);
     let activeRows = rows, body;
     if (grouped) renderQuarterHighlights(parent,headers,rows,entry);
     if (grouped) renderQuarterScopes(parent, headers, rows, groups, selectedRows => {
         activeRows = selectedRows;
-        if (body) renderTableRows(body, activeRows, columns, headers, grouped, layout);
+        if (body) renderTableRows(body, activeRows, columns, headers, grouped, layout, emphasizeTotals);
     }, entry);
     if (metricIndex >= 0) {
         element(parent, "h4", "분기별 실적 테이블").className = "quarter-table-title";
@@ -996,7 +1000,7 @@ function renderTable(parent, headers, rows, entry = null) {
         }
     }
     body = element(table, "tbody");
-    renderTableRows(body, activeRows, columns, headers, grouped, layout);
+    renderTableRows(body, activeRows, columns, headers, grouped, layout, emphasizeTotals);
     return columnsWithReference.valuation ? ["공개 참고값은 12M 동종사 중앙값·프리미엄·목표가 산정에서 제외"] : [];
 }
 
@@ -1258,7 +1262,7 @@ function quarterlySummaryTable(lines) {
     for (let i=0;i<lines.length;i++) {
         if (!markdownTableAt(lines,i)) continue;
         const headers=cells(lines[i]);
-        if(headers.length!==27 || fcfMetric(headers[0])!=="지표") continue;
+        if(headers.length<27 || (headers.length-3)%3!==0 || fcfMetric(headers[0])!=="지표") continue;
         const rows=[];
         for(let j=i+2;j<lines.length && lines[j].trim().startsWith("|");j++) rows.push(cells(lines[j]));
         return {headers,rows};
@@ -1413,7 +1417,7 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
             i = footer.end;
         } else if (heading) {
             const top = reportMode && heading[1].length<=2;
-            const label = heading[2].replace(/^\d+[.)]\s*/,"");
+            const label = heading[2].replace(/^\d+(?:-\d+)?[.)]\s*/,"");
             if (top) parent=root;
             if (top && /최근\s*30일|^뉴스/.test(label)) {
                 parent=element(root,"details");
@@ -1512,7 +1516,7 @@ function parseReport(markdown) {
             if (!body.some(value => value.trim())) continue;
         }
 
-        const field = plain.match(/^(종목명|티커|거래소|시장|분류|기준 주가|기준일|판단 이유|분석 모드|완료 상태)\s*[:：]\s*(.+)$/);
+        const field = plain.match(/^(종목명|티커|거래소|시장|분류|보고서 양식|기준 주가|기준일|판단 이유|분석 모드|완료 상태)\s*[:：]\s*(.+)$/);
         if (field && !metadata.has(field[1])) {
             metadata.set(field[1], field[2]);
             if (body.every(value => !value.trim())) continue;
@@ -1532,11 +1536,25 @@ const reportSectionOrder = [
     [/^(?:최근\s*30일|뉴스|공시와 거시)/, "최근 30일 뉴스·공시"],
     [/^(?:차트|기술적\s*분석)/, "차트·기술적 분석"],
     [/^(?:강세론|강세\s*대\s*약세)/, "강세론 vs 약세론"],
+    [/^컨콜\s*비교/, "컨콜 비교·가이던스 변화", "6-1"],
     [/^투자자\s*관점/, "투자자 관점"],
     [/^(?:리스크|위험\s*및\s*확인)/, "촉매·리스크"]
 ];
 
-function orderedReport(lines, reorderSections = true) {
+const overseasSectionOrder = [
+    [/^(?:실적|재무|분기별 실적)/, "실적·추정치"],
+    [/밸류에이션|^가치평가/, "밸류에이션"],
+    [/^(?:촉매|리스크|위험|최근\s*30일|뉴스|공시와 거시)/, "촉매·리스크"],
+    [/^(?:기업\s*요약|전분기\s*가설|기업\s*개요)/, "기업요약과 전분기 가설 검증"],
+    [/^(?:차트|기술적\s*분석)/, "차트분석"],
+    [/^(?:강세론|강세\s*대\s*약세)/, "강세론·약세론"],
+    [/^컨콜\s*비교/, "컨콜 비교·가이던스 변화", "6-1"],
+    [/^투자자\s*관점/, "투자자 관점"]
+];
+const overseasFormat = "해외기업 실적·컨콜";
+
+function orderedReport(lines, reorderSections = true, overseas = false) {
+    const sectionOrder=overseas?overseasSectionOrder:reportSectionOrder;
     const intro = [];
     const sections = [];
     const ending = [];
@@ -1552,10 +1570,10 @@ function orderedReport(lines, reorderSections = true) {
         }
         const heading = line.match(/^#{1,2}\s+(.+)$/);
         if (heading) {
-            const title = heading[1].replaceAll("**", "").replace(/^\d+[.)]\s*/, "").trim();
+            const title = heading[1].replaceAll("**", "").replace(/^\d+(?:[-‑–]\d+)?(?:[.)]\s*|\s+)/, "").trim();
             summary = /^(?:(?:화면|레포트|보고서)\s*요약|결론 및 투자의견)$/.test(title);
             if (summary) continue;
-            const rank = reportSectionOrder.findIndex(([pattern]) => pattern.test(title));
+            const rank = sectionOrder.findIndex(([pattern]) => pattern.test(title));
             active = [];
             sections.push({header: line, rank, lines: active});
             continue;
@@ -1575,12 +1593,15 @@ function orderedReport(lines, reorderSections = true) {
             else if (known.has(section.rank)) known.get(section.rank).lines.push("", ...section.lines);
             else known.set(section.rank, section);
         }
-        arranged = [...known.values()].sort((a,b) => a.rank - b.rank).concat(additional);
+        if(overseas){
+            arranged=sectionOrder.flatMap(([, , subnumber],rank)=>known.has(rank)?[known.get(rank)]:subnumber?[]:[{rank,lines:["확인된 내용 없음."]}]);
+            for(const section of additional) arranged[3].lines.push("",section.header.replace(/^#{1,2}/,"###"),...section.lines);
+        } else arranged = [...known.values()].sort((a,b) => a.rank - b.rank).concat(additional);
     }
     let sectionNumber = 0;
     const report = arranged.flatMap(section => [
         reorderSections && section.rank >= 0
-            ? "## " + (++sectionNumber) + ". " + reportSectionOrder[section.rank][1]
+            ? "## " + (sectionOrder[section.rank][2] || ++sectionNumber) + ". " + sectionOrder[section.rank][1]
             : section.header,
         ...section.lines
     ]);
@@ -1803,8 +1824,11 @@ function renderDecisionSummary(parent, entry, report, decision) {
     const riskValue=label=>risk.find(line=>line.startsWith(label+" —")||line.startsWith(label+":")||line.startsWith(label+"："))
         ?.slice(label.length).replace(/^\s*[—:：]\s*/,"");
     let reasons=Array.isArray(raw.reasons)?raw.reasons.map(clean).filter(Boolean).slice(0,3):[];
-    const newPurchase=riskValue("신규 매수");
-    const held=riskValue("기존 보유");
+    const investorStart=rows.findIndex(line=>/^#{1,2}\s*(?:\d+[.)]\s*)?투자자\s*관점/.test(line));
+    const investor=investorStart<0?[]:rows.slice(investorStart+1);
+    const decisionValue=label=>riskValue(label)||investor.find(line=>line.startsWith(label+":")||line.startsWith(label+"："))?.slice(label.length+1).trim();
+    const newPurchase=decisionValue("신규 매수");
+    const held=decisionValue("기존 보유");
     const legacyTesla=entry.symbol==="TSLA" && /자동차 마진과 잉여현금흐름은 전분기보다 회복/.test(decision.fullReason||"") &&
         /FCF 흑자가 반복/.test(newPurchase||"") && rows.some(line=>/영업이익의 전년 대비 회복과 FCF 개선의 지속성.*미확인/.test(line));
     if(!reasons.length && legacyTesla) reasons=[
@@ -2124,7 +2148,8 @@ function display(entry) {
         const state = report.metadata.get("완료 상태");
         element(snapshot, "p", [entry.mode, state].filter(Boolean).join(" · ")).className = "note";
     }
-    renderReportOutline(renderMarkdown(article, orderedReport(report.body.filter(line=>!isDataBasisLine(line)).map(cleanDetailText), entry.mode !== "빠른 요약"), true, entry));
+    const overseas=report.metadata.get("보고서 양식")===overseasFormat;
+    renderReportOutline(renderMarkdown(article, orderedReport(report.body.filter(line=>!isDataBasisLine(line)).map(cleanDetailText),entry.mode!=="빠른 요약",overseas),true,entry));
     if (report.references.some(line => line.trim())) {
         renderMarkdown(sourceList, report.references);
     } else {
@@ -2471,7 +2496,10 @@ function choose(symbol, focus = false) {
     syncCategoryMenus(true);
     nav.replaceChildren();
     for (const [item] of visibleReports()) {
-        const button=element(nav,"button",item);
+        const company=cardText(parseReport(bySymbol.get(item)[0].markdown).metadata.get("종목명"));
+        const button=element(nav,"button",company || item);
+        button.value=item;
+        button.title=item;
         button.type="button";
         button.setAttribute("aria-current",String(item===symbol));
         button.onclick=()=>choose(item);
