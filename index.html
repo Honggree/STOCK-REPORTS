@@ -1368,12 +1368,25 @@ function markdownTableAt(lines, index) {
 function renderMarkdown(parent, lines, reportMode = false, entry = null) {
     const root = parent;
     let hasBand = false;
+    let pendingBand = false;
     let pendingTableNotes = [];
     const headings = [];
     let list;
     let paragraph;
     const dailyStart=/^\x60{3,}stock-daily\s*$/i;
     const renderedDaily=new Map();
+    function renderValuationBand() {
+        const currentReport=parseReport(entry.markdown), decision=scanDecision(entry,currentReport);
+        const day=storedPriceDay(currentReport);
+        element(parent,"p","분석 당시 주가 "+cardPrice(currentReport.metadata.get("기준 주가"))+
+            " · 주가 기준일 "+(day||"미확인")+" · 아래 보고서 배수의 기준 주가").className="note";
+        if(decision.targetHold && !lines.some(value=>value.includes("목표가 산정 보류"))) {
+            element(parent,"p","목표가 산정 보류 · "+cardText(decision.targetHold)).className="note";
+        }
+        renderBandView(parent, entry);
+        hasBand = true;
+        pendingBand = false;
+    }
     function renderDailyBlock(start) {
         let end=start+1;
         while(end<lines.length&&!/^\x60{3,}\s*$|^#{1,2}\s/.test(lines[end].trim())) end++;
@@ -1457,6 +1470,7 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
         } else if (heading) {
             const top = reportMode && heading[1].length<=2;
             const label = unnumberedReportHeading(heading[2].replaceAll("**", ""));
+            if (top && pendingBand) renderValuationBand();
             if (top) parent=root;
             if (top && /최근\s*30일|^뉴스/.test(label)) {
                 parent=element(root,"details");
@@ -1475,16 +1489,13 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
                 while(j<lines.length && !/^#{1,2}\s/.test(lines[j].trim()) && !dailyStart.test(lines[j].trim())) j++;
                 if(dailyStart.test(lines[j]?.trim() || "")) renderDailyBlock(j);
             }
-            if (entry && !hasBand && heading[1].length <= 2 && /밸류에이션|가치평가/.test(heading[2])) {
-                const currentReport=parseReport(entry.markdown), decision=scanDecision(entry,currentReport);
-                const day=storedPriceDay(currentReport);
-                element(parent,"p","분석 당시 주가 "+cardPrice(currentReport.metadata.get("기준 주가"))+
-                    " · 주가 기준일 "+(day||"미확인")+" · 아래 보고서 배수의 기준 주가").className="note";
-                if(decision.targetHold && !lines.some(value=>value.includes("목표가 산정 보류"))) {
-                    element(parent,"p","목표가 산정 보류 · "+cardText(decision.targetHold)).className="note";
-                }
-                renderBandView(parent, entry);
-                hasBand = true;
+            if (pendingBand && /^선행 멀티플과 비교 근거$/.test(label)) {
+                renderValuationBand();
+            } else if (entry && !hasBand && heading[1].length <= 2 && /밸류에이션|가치평가/.test(heading[2])) {
+                let next = i + 1;
+                while (next < lines.length && !lines[next].trim()) next++;
+                pendingBand = /^#{3,6}\s+시장 눈높이와 현재 가격\s*$/.test(lines[next]?.trim() || "");
+                if (!pendingBand) renderValuationBand();
             }
         } else if (item) {
             if (!listTextVisible(item[3] || "")) { list=null; paragraph=null; continue; }
@@ -1516,6 +1527,7 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
         list = null;
         paragraph = null;
     }
+    if (pendingBand) renderValuationBand();
     if (entry && !hasBand && bandDataset(entry)) renderBandView(root, entry);
     return headings;
 }
