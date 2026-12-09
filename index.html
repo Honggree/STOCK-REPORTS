@@ -2220,6 +2220,13 @@ function cardForwardPE(entry, report) {
     return cardPERatio(metric?.replace(/^[^:：]+[:：]\s*/, ""));
 }
 
+function refreshedForwardPE(report) {
+    const line = report.body.find(value => /^- 12M Forward P\/E 보강값 \(\d{4}-\d{2}-\d{2}\): /.test(value));
+    if (!line) return null;
+    const [, date, value] = line.match(/^- 12M Forward P\/E 보강값 \(([^)]+)\): (.+)$/) || [];
+    return value ? {date, value} : null;
+}
+
 function cardText(value) {
     return removeConfidenceLabels(value || "")
         .replace(/\[\d+(?:\s*[,–-]\s*\d+)*\]/g, "")
@@ -2436,9 +2443,11 @@ function showOverview() {
         verdict.setAttribute("data-tone", decision.opinion === "매수" ? "buy" : "hold");
         const metrics = element(card, "dl");
         metrics.className = "card-metrics";
+        const refreshedPE = refreshedForwardPE(report);
         for (const [label, value] of [
             ["기준 주가", cardPrice(report.metadata.get("기준 주가"))],
-            ["분석 당시 12M Forward P/E", cardForwardPE(entry, report)]
+            [refreshedPE ? "12M Forward P/E · " + refreshedPE.date : "분석 당시 12M Forward P/E",
+                refreshedPE?.value || cardForwardPE(entry, report)]
         ]) {
             const field = element(metrics, "div");
             element(field, "dt", label);
