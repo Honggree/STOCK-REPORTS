@@ -2451,7 +2451,7 @@ function showOverview() {
         for (const [label, value] of [
             ["기준 주가", cardPrice(report.metadata.get("기준 주가"))],
             [refreshedPE ? "12M Forward P/E · " + refreshedPE.date : "분석 당시 12M Forward P/E",
-                refreshedPE?.value || cardForwardPE(entry, report)]
+                refreshedPE ? refreshedPE.value.replace(/\s*·\s*12M 추정$/, "") : cardForwardPE(entry, report)]
         ]) {
             const field = element(metrics, "div");
             element(field, "dt", label);
