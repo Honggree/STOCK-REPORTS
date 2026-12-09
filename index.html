@@ -1819,7 +1819,7 @@ function scanDecision(entry, report) {
     const legacyChange = cardLabel(report.body, "전분기 대비 핵심 변화");
     const legacyTarget = plain.match(/(?:분석자 )?목표가 산정 보류\s*[:：]\s*([^\n]+)/)?.[1];
     return {
-        opinion:opinionLabel(opinion), action, events, headline:raw.headline, support:raw.support,
+        opinion:opinionLabel(opinion), action, events, headline:raw.headline, support:raw.support, reasons:raw.reasons,
         reason: raw.reason || shortReportReason(report.reason), fullReason:report.reason,
         change: raw.change || legacyChange,
         next: raw.next || legacyNext,
@@ -1887,9 +1887,26 @@ function latestSnapshotDecision(entry, report) {
     const date = section.map(line => line.trim().match(/^보강 조회일\s+(\d{4}-\d{2}-\d{2})\b/)?.[1]).find(Boolean);
     const judgment = section.map(line => line.trim().match(/^\*\*보강 판단\s*·\s*(매수|대기|NOT BUY)\.\*\*\s*(.+)$/)).find(Boolean);
     if (!date || date < entry.date.slice(0, 10) || !judgment) return issued;
-    const [reason, ...conditions] = reportSentences(cardText(judgment[2].replace(/\[[^\]]+\]\([^)]+\)/g, "")));
-    return {...issued, opinion:opinionLabel(judgment[1]), headline:reason,
-        updatedReason:reason, updatedReview:conditions.join(" "), updatedDate:date};
+    const [rationale, ...conditions] = reportSentences(cardText(judgment[2].replace(/\[[^\]]+\]\([^)]+\)/g, "")));
+    const outlookHeading = /^자체 기본(?:·하방)? 전망$/;
+    const priceHeading = /^(?:시장 눈높이|가격) 판단$/;
+    const tableIndex = section.findIndex((_, index) => markdownTableAt(section, index) &&
+        cells(section[index]).some(label => outlookHeading.test(label)) &&
+        cells(section[index]).some(label => priceHeading.test(label)));
+    const updatedPoints = [];
+    if (tableIndex >= 0) {
+        const headers = cells(section[tableIndex]);
+        const firstRow = cells(section[tableIndex + 2] || "");
+        const outlook = firstRow[headers.findIndex(label => outlookHeading.test(label))];
+        const priceView = headers.includes("자체 기본·하방 전망") && rationale
+            ? rationale : firstRow[headers.findIndex(label => priceHeading.test(label))];
+        for (const value of [outlook, priceView]) {
+            const point = cardText(value?.replace(/\s*\[[^\]]+\]\([^)]+\)/g, "").replaceAll("**", ""));
+            if (point && !/^(?:미확인|확인 필요|—|-)[.!]?$/.test(point) && !updatedPoints.includes(point)) updatedPoints.push(point);
+        }
+    }
+    return {...issued, opinion:opinionLabel(judgment[1]), updatedPoints,
+        updatedReview:conditions.join(" "), updatedDate:date};
 }
 
 function summaryCopy(entry, decision) {
@@ -1902,6 +1919,15 @@ function summaryCopy(entry, decision) {
         "자동차 마진과 잉여현금흐름의 전분기 대비 회복. 영업이익은 전년 대비 절반 이상 감소." :
         decision.headline ? decision.reason : decision.change));
     return {headline, support: support===headline ? "" : support};
+}
+
+function cardInvestmentPoints(decision) {
+    if (decision.updatedPoints?.length) return decision.updatedPoints;
+    const stored = Array.isArray(decision.reasons)
+        ? decision.reasons.filter(value => typeof value === "string").map(value => cardText(value).replaceAll("**", "")).filter(Boolean) : [];
+    const fallback = cardBulletPoints(decision.fullReason || decision.reason, false);
+    const points = stored.length ? stored : fallback.filter(point => point !== "판단 이유 미확인");
+    return [...new Set(points)].slice(0, 3);
 }
 
 function renderDecisionSummary(parent, entry, report, decision) {
@@ -1929,7 +1955,7 @@ function renderDecisionSummary(parent, entry, report, decision) {
     ];
     if(!reasons.length) reasons=[clean(final.headline===decision.opinion?"":final.headline),clean(decision.fullReason||decision.reason)]
         .filter((value,i,all)=>Boolean(value)&&all.indexOf(value)===i);
-    if (decision.updatedReason) reasons = [decision.updatedReason];
+    if (decision.updatedPoints?.length) reasons = decision.updatedPoints;
     if(reasons.length){
         const rationale=element(parent,"section");
         rationale.className="decision-rationale";
@@ -2471,7 +2497,9 @@ function showHome() {
         copy.className="recent-copy";
         const title=element(copy,"strong",cardText(report.metadata.get("종목명")) || entry.symbol);
         if(title.textContent!==entry.symbol) element(title,"small",entry.symbol);
-        const {headline}=summaryCopy(entry,decision);
+        const headline=decision.updatedPoints?.length
+            ? decision.updatedPoints.map(point => reportSentences(point)[0]).join(" ")
+            : summaryCopy(entry,decision).headline;
         if(headline) element(copy,"span",headline);
         if(decision.opinion) {
             const badge=element(link,"span",decision.opinion);
@@ -2527,8 +2555,21 @@ function showOverview() {
         }
         const details = element(card, "div");
         details.className = "card-lines";
-        const {headline}=summaryCopy(entry,decision);
-        if(headline) element(details,"p",headline).className="summary-headline";
+        const points = cardInvestmentPoints(decision);
+        const headline = decision.headline || !points.length ? summaryCopy(entry,decision).headline : "";
+        const watch = decision.updatedReview
+            ? reportSentences(decision.updatedReview).slice(0, 1) : cardBulletPoints(decision.next, true);
+        if (headline && headline !== "판단 이유 미확인" && !decision.updatedPoints?.length &&
+            !points.some(point => point.replace(/[.。]+$/, "") === headline.replace(/[.。]+$/, ""))) {
+            element(details,"p",headline).className="summary-headline";
+        }
+        for (const [label, items] of [["투자 포인트", points], ["다음 확인 지표", watch]]) {
+            if (!items.length) continue;
+            const section = element(details, "section");
+            element(section, "h3", label);
+            const list = element(section, "ul");
+            for (const item of items) element(list, "li", item);
+        }
 
         const button = element(card, "button", "보고서 보기 →");
         button.type = "button";
