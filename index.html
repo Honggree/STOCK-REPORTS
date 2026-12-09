@@ -1023,7 +1023,7 @@ function dailyRows(lines) {
         last = date;
         rows.push({date, close, volume});
     }
-    return rows.slice(-320);
+    return rows.slice(-1600);
 }
 
 function movingAverage(rows, days) {
@@ -1093,19 +1093,54 @@ function renderDailyTrend(parent, rows, averages, currency) {
     element(panel,"p","다음 확인 · "+chartValue(high,currency)+" 위 종가 유지 또는 "+chartValue(low,currency)+" 아래 종가 이탈.");
 }
 
+function dailyPeriodStart(lastDay, months) {
+    const end = new Date(lastDay + "T00:00:00Z");
+    const first = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - months, 1));
+    const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
+    first.setUTCDate(Math.min(end.getUTCDate(), last.getUTCDate()));
+    return first.toISOString().slice(0, 10);
+}
+
 function renderDaily(parent, allRows, currency = "", basis = null) {
+    if (!allRows.length) {
+        drawDailyPeriod(parent, allRows, currency, basis, 60);
+        return;
+    }
+    const controls = element(parent, "div");
+    controls.className = "band-periods";
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "주가 차트 조회 기간");
+    const chart = element(parent, "div");
+    const buttons = [[6, "6개월"], [12, "1년"], [36, "3년"], [60, "5년"]].map(([months, label]) => {
+        const button = element(controls, "button", label);
+        button.type = "button";
+        button.onclick = () => select(months);
+        return {months, button};
+    });
+    function select(months) {
+        buttons.forEach(({months: value, button}) => button.setAttribute("aria-pressed", String(value === months)));
+        chart.replaceChildren();
+        drawDailyPeriod(chart, allRows, currency, basis, months);
+    }
+    select(60);
+}
+
+function drawDailyPeriod(parent, allRows, currency, basis, months) {
     const periods=[20,60,120,200];
     const fullAverages=periods.map(days=>movingAverage(allRows,days));
     const fullBands=bollingerBands(allRows,fullAverages[0]);
-    const rows=allRows.slice(-120);
-    const averages=fullAverages.map(series=>series.slice(-120));
-    const bands=fullBands.slice(-120);
+    const cutoff=allRows.length ? dailyPeriodStart(allRows.at(-1).date, months) : "";
+    const start=allRows.findIndex(row=>row.date>=cutoff);
+    const rows=allRows.slice(start);
+    const averages=fullAverages.map(series=>series.slice(start));
+    const bands=fullBands.slice(start);
     if (!rows.some(row=>Number.isFinite(row.close))) {
         element(parent, "p", "차트 확인 필요 · 검증 가능한 일봉 종가·거래량 데이터 없음").className = "note";
         return;
     }
     const figure = element(parent, "figure");
     figure.className = "daily-chart";
+    element(figure,"p",`${rows[0].date} ~ ${rows.at(-1).date} · ${rows.length.toLocaleString("ko-KR")}거래일`).className="note";
     const graph = element(figure, "canvas", "일봉 종가·거래량 차트.");
     graph.width = 1040;
     graph.height = 405;
@@ -1248,6 +1283,7 @@ function renderReportOutline(headings) {
         const link = element(outline, "button", node.textContent);
         link.type = "button";
         link.onclick = () => {
+            if (node.parentElement?.tagName === "DETAILS") node.parentElement.open = true;
             node.tabIndex = -1;
             node.focus({preventScroll:true});
             node.scrollIntoView({block:"start"});
@@ -1425,7 +1461,8 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
             if (top && /최근\s*30일|^뉴스/.test(label)) {
                 parent=element(root,"details");
                 parent.className="report-disclosure";
-                element(parent,"summary",label);
+                const node = element(parent,"summary",`${headings.length + 1}. ${label}`);
+                headings.push({node});
                 list=null;
                 paragraph=null;
                 continue;
@@ -1975,7 +2012,10 @@ function calculateBand(data, id, years) {
     const result = {id, series, points, from:valid[0]?.date, to:valid.at(-1)?.date, priceDate:points.at(-1)?.date,
         current:points.at(-1)?.multiple, count:valid.length, distribution:multiples};
     if (valid.length < bandMinimum) {
-        return {...result, reason:"유효 배수 " + valid.length + "개 · 최소 " + bandMinimum + "개 미확보"};
+        const lastBaseline = baselines.filter(point => (point.effective || point.published) <= result.priceDate).at(-1);
+        const nonpositiveEPS = id !== "PBR" && !valid.length && lastBaseline && lastBaseline.value <= 0;
+        return {...result, reason:nonpositiveEPS ? "확보 구간의 EPS가 0 이하로 PER 밴드 산정 불가" :
+            "유효 배수 " + valid.length + "개 · 최소 " + bandMinimum + "개 미확보"};
     }
     return {...result, levels:bandPercentiles.map(p=>bandQuantile(multiples,p))};
 }
@@ -2091,7 +2131,7 @@ function renderBandView(parent, entry) {
         const model=kind==="PER"?choosePERBand(data,years):calculateBand(data,"PBR",years);
         heading.textContent="밸류에이션 밴드 · "+bandLabels[model.id];
         if(!model.levels){
-            element(content,"p","차트 데이터 미확인").className="note";
+            element(content,"p",model.reason || "차트 데이터 미확인").className="note";
             return;
         }
         const frame=element(content,"div");frame.className="band-frame";frame.tabIndex=0;
