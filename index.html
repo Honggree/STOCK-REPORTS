@@ -247,16 +247,18 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .research-brand:hover { color:var(--link) }
 .research-brand:focus-visible { outline:2px solid var(--violet); outline-offset:4px }
 .research-categories,.overseas-markets { display:flex; align-items:center; flex-wrap:wrap; gap:5px }
-.research-categories :is(a,button),.overseas-markets button { padding:6px 12px; border:1px solid transparent; background:transparent; color:var(--muted); font-size:.9rem; text-align:center; white-space:nowrap }
-.research-categories a { border-radius:9px; text-decoration:none }
-.research-categories :is(a,button):is(:hover,[aria-pressed=true],[aria-current=page]),.overseas-markets button:is(:hover,[aria-pressed=true]) { background:#312449; color:#efe4ff; border-color:#6c548e }
-.research-categories a:focus-visible,.research-page :is(a,.research-table-wrap):focus-visible { outline:2px solid var(--violet); outline-offset:2px }
+.research-categories :is(a,button),.overseas-markets :is(a,button) { padding:6px 12px; border:1px solid transparent; background:transparent; color:var(--muted); font-size:.9rem; text-align:center; white-space:nowrap }
+.research-categories a,.overseas-markets a { border-radius:9px; text-decoration:none }
+.research-categories :is(a,button):is(:hover,[aria-pressed=true],[aria-current=page]),.overseas-markets :is(a,button):is(:hover,[aria-pressed=true],[aria-current=page]) { background:#312449; color:#efe4ff; border-color:#6c548e }
+.research-categories a:focus-visible,.overseas-markets a:focus-visible,.research-page :is(a,.research-table-wrap):focus-visible { outline:2px solid var(--violet); outline-offset:2px }
 .overseas-markets { margin:0 0 17px }
+.industry-card .card-open { text-decoration:none }
 .card-grid .category-empty { grid-column:1/-1; margin:0; padding:32px 16px; text-align:center; border:1px dashed var(--line); border-radius:12px }
 @media(max-width:620px) {
     .research-header-inner { gap:6px 14px }
     .research-categories { flex-wrap:nowrap; max-width:100%; overflow-x:auto; padding:3px }
-    .research-categories :is(a,button),.overseas-markets button { padding:5px 9px }
+    .research-categories :is(a,button),.overseas-markets :is(a,button) { padding:5px 9px }
+    #industry-sectors { flex-wrap:nowrap; max-width:100%; overflow-x:auto; padding:3px }
 }
 .daily-trend { border-top:1px solid var(--line); margin-top:10px; padding-top:9px }
 .daily-trend strong { color:#8dd3f5 }
@@ -380,6 +382,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 </section>
 </section>
 <section id="semiconductors-view" class="research-page" aria-labelledby="semiconductors-view-title" hidden>
+<p class="research-related"><a href="#industry/sector/semiconductors">← 반도체 섹터</a></p>
 <h1 id="semiconductors-view-title">한국 반도체</h1>
 <p class="research-basis">2026년 11월 통관 잠정치 · <time datetime="2026-12-01">12월 1일 발표</time></p>
 <div class="research-metrics">
@@ -411,11 +414,11 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <p class="research-related"><a id="semiconductor-company-report" href="#005930" hidden>삼성전자 종목 보고서 →</a><span id="semiconductor-no-company" class="note" hidden>저장된 삼성전자 보고서가 없습니다.</span></p>
 </div>
 </section>
-<p id="industry-report-directory" class="research-related" hidden><a href="#industry/reports">저장된 산업 리포트 전체 →</a></p>
 </section>
 <section id="overview" aria-labelledby="overview-title">
 <header class="masthead"><h1 id="overview-title">종목 리서치</h1><time id="overview-time"></time></header>
 <nav id="overseas-markets" class="overseas-markets" aria-label="해외 시장" hidden></nav>
+<nav id="industry-sectors" class="overseas-markets" aria-label="산업 섹터" hidden></nav>
 <div id="cards" class="card-grid"></div>
 </section>
 <aside id="report-nav" aria-label="종목 선택" hidden>
@@ -1706,7 +1709,7 @@ function parseReport(markdown) {
             if (!body.some(value => value.trim())) continue;
         }
 
-        const field = plain.match(/^(종목명|티커|거래소|시장|분류|보고서 양식|기준 주가|기준일|판단 이유|분석 모드|완료 상태)\s*[:：]\s*(.+)$/);
+        const field = plain.match(/^(종목명|티커|거래소|시장|분류|섹터|업종|산업 분류|보고서 양식|기준 주가|기준일|판단 이유|분석 모드|완료 상태)\s*[:：]\s*(.+)$/);
         if (field && !metadata.has(field[1])) {
             metadata.set(field[1], field[2]);
             if (body.every(value => !value.trim())) continue;
@@ -2517,16 +2520,50 @@ function cardBulletPoints(value, watch) {
 
 const categoryNames={industry:"산업분석",overseas:"해외기업",korea:"한국기업"};
 const marketNames={all:"전체",us:"미국",tw:"대만",jp:"일본",cn:"중국"};
+const industrySectors={
+    semiconductors:["반도체",/반도체|semiconductor|\b(?:HBM|DRAM|NAND|foundry)\b/i],
+    electronics:["전기전자·디스플레이",/전기전자|전자\s*부품|디스플레이|가전|스마트폰|electronics|display|\bOLED\b/i],
+    batteries:["배터리",/배터리|이차전지|2차전지|양극재|음극재|분리막|전해액|battery|batteries|\bESS\b/i],
+    "autos-finance":["자동차·지주·금융",/자동차|완성차|지주|금융|은행|증권|보험|automotive|financial|banking|holdings/i],
+    "internet-media":["인터넷·게임·엔터·미디어",/인터넷|게임|엔터|미디어|콘텐츠|internet|gaming|entertainment|media/i],
+    "chemicals-steel":["정유·화학·철강",/정유|화학|철강|석유|refining|chemical|steel/i],
+    "utilities-renewables":["통신·유틸·건설·신재생",/통신|유틸|건설|신재생|재생에너지|풍력|태양광|발전|telecom|utilities|construction|renewable/i],
+    industrials:["방산·기계·조선·운송·로봇",/방산|기계|조선|운송|항공|물류|로봇|industrial|defense|defence|machinery|shipbuilding|transport|robot/i],
+    consumer:["화장품·의류·유통·음식료",/화장품|뷰티|의류|패션|유통|음식료|식품|음료|cosmetics|apparel|retail|food|beverage/i],
+    healthcare:["제약·바이오·의료기기",/제약|바이오|의료|헬스케어|pharma|biotech|medical|healthcare/i]
+};
 const researchPages={
     market:{label:"시장동향",hash:"#market/kr"},
     macro:{label:"매크로",hash:"#macro"},
-    semiconductors:{label:"산업분석",hash:"#industry/semiconductors"}
+    semiconductors:{hash:"#industry/semiconductors"}
 };
-let activeCategory="home", activeMarket="all";
+const industryHash="#industry";
+let activeCategory="home", activeMarket="all", activeIndustrySector="all";
+
+function sectorHash(sector) {
+    return sector==="all"?industryHash:industryHash+"/sector/"+sector;
+}
+
+function industrySector(symbol, report) {
+    const metadata=report.metadata;
+    const classification=cardText(metadata.get("분류")).replace(/^산업\s*분석\s*[:：·/|–-]?\s*/,"");
+    const title=metadata.get("종목명") || report.body.find(line=>/^#\s+/.test(line)) || symbol;
+    const sectors=Object.entries(industrySectors);
+    for(const text of [metadata.get("섹터"),metadata.get("산업 분류"),metadata.get("업종"),classification,title,symbol]) {
+        const value=cardText(text);
+        if(!value) continue;
+        const normalized=value.replace(/[\s·ㆍ/|,&+–-]/g,"").toLowerCase();
+        const match=sectors.find(([key,[label]])=>
+            normalized===key.replace(/-/g,"") || normalized===label.replace(/·/g,"")) ||
+            sectors.find(([, [,pattern]])=>pattern.test(value));
+        if(match) return match[0];
+    }
+    return "all";
+}
 
 function reportCategory(symbol, report) {
     const metadata=report.metadata;
-    if (/^산업\s*분석$/.test(cardText(metadata.get("분류")))) return "industry";
+    if (/^산업\s*분석(?:$|\s|[:：·/|–-])/.test(cardText(metadata.get("분류")))) return "industry";
     const exchange=[metadata.get("시장"),metadata.get("거래소")].map(cardText).join(" ");
     if (/한국|코스피|코스닥|코넥스|\b(?:KRX|KOSPI|KOSDAQ|XKRX)\b/i.test(exchange) || /\.(?:KS|KQ)$/i.test(symbol)) return "korea";
     if (/대만|타이완|타이베이|\b(?:TWSE|TPEX|XTAI|ROCO)\b/i.test(exchange) || /\.(?:TW|TWO)$/i.test(symbol)) return "tw";
@@ -2539,10 +2576,10 @@ function reportCategory(symbol, report) {
 function syncCategoryMenus(isDetail=false) {
     byId("research-home")?.setAttribute("aria-current",activeCategory==="home"?"page":"false");
     const primary=byId("research-categories");
-    const activePage=activeCategory==="industry"?"semiconductors":activeCategory;
+    const activeHash=["industry","semiconductors"].includes(activeCategory)?industryHash:researchPages[activeCategory]?.hash;
     if(primary) for(const control of primary.children) {
         if (control.localName==="a") {
-            control.setAttribute("aria-current",control.getAttribute("href")===researchPages[activePage]?.hash?"page":"false");
+            control.setAttribute("aria-current",control.getAttribute("href")===activeHash?"page":"false");
         } else {
             control.setAttribute("aria-pressed",String(control.value===activeCategory));
         }
@@ -2556,6 +2593,9 @@ function syncCategoryMenus(isDetail=false) {
         markets.hidden=isDetail||activeCategory!=="overseas";
         for(const button of markets.children) button.setAttribute("aria-pressed",String(button.value===activeMarket));
     }
+    const sectors=byId("industry-sectors");
+    sectors.hidden=isDetail||activeCategory!=="industry";
+    for(const link of sectors.children) link.setAttribute("aria-current",link.hash===sectorHash(activeIndustrySector)?"page":"false");
 }
 
 function setCategory(category, market="all") {
@@ -2581,9 +2621,12 @@ function initCategoryMenus(){
         };
     }
     const primary=byId("research-categories");
-    if(primary) for(const {label,hash} of Object.values(researchPages)){
+    if(primary) for(const {label,hash} of [researchPages.market,researchPages.macro,{label:categoryNames.industry,hash:industryHash}]){
         element(primary,"a",label).setAttribute("href",hash);
     }
+    const sectors=byId("industry-sectors");
+    element(sectors,"a","전체").href=industryHash;
+    for(const [key,[label]] of Object.entries(industrySectors)) element(sectors,"a",label).href=sectorHash(key);
     for(const [id,choices,action] of [
         ["research-categories",{overseas:categoryNames.overseas,korea:categoryNames.korea},category=>setCategory(category)],
         ["overseas-markets",marketNames,market=>setCategory("overseas",market)]
@@ -3030,8 +3073,6 @@ function renderSemiconductorPage() {
     const hasSamsung=bySymbol.has("005930");
     byId("semiconductor-company-report").hidden=!hasSamsung;
     byId("semiconductor-no-company").hidden=hasSamsung;
-    byId("industry-report-directory").hidden=![...bySymbol.values()].some(versions=>
-        reportCategory(versions[0].symbol,parseReport(versions[0].markdown))==="industry");
 }
 
 function showResearchPage(page) {
@@ -3050,10 +3091,41 @@ function showResearchPage(page) {
 
 function visibleReports() {
     return [...bySymbol].filter(([symbol,versions])=>{
-        const market=reportCategory(symbol,parseReport(versions[0].markdown));
+        const report=parseReport(versions[0].markdown);
+        const market=reportCategory(symbol,report);
+        if(activeCategory==="industry") return market==="industry" &&
+            (activeIndustrySector==="all" || activeIndustrySector===industrySector(symbol,report));
         return activeCategory==="overseas" ? !["industry","korea"].includes(market) && (activeMarket==="all"||activeMarket===market)
             : market===activeCategory;
     });
+}
+
+function renderIndustryCards(reports) {
+    function addCard(title, sector, href, summary, published) {
+        const card=element(cards,"article");
+        card.className="stock-card industry-card";
+        const top=element(card,"div");
+        element(top,"span",industrySectors[sector]?.[0] || "산업분석").className="card-ticker";
+        element(top,"h2",title);
+        if(summary) element(card,"p",summary).className="summary-headline";
+        if(published) element(card,"time",published).dateTime=published;
+        const link=element(card,"a","보고서 보기 →");
+        link.href=href;
+        link.className="card-open";
+        link.setAttribute("aria-label",title+" 보고서 보기");
+    }
+    if(activeIndustrySector==="all" || activeIndustrySector==="semiconductors") {
+        addCard("한국 반도체","semiconductors",researchPages.semiconductors.hash,
+            "반도체 수출 추이와 메모리 품목별 지표, 삼성전자 DS 실적 연결");
+    }
+    for(const [symbol,versions] of reports){
+        const entry=versions[0];
+        const report=parseReport(entry.markdown);
+        const title=cardText(report.metadata.get("종목명") || report.body.find(line=>/^#\s+/.test(line))?.replace(/^#\s+/,"")) || symbol;
+        addCard(title,industrySector(symbol,report),"#"+encodeURIComponent(symbol),
+            cardText(report.metadata.get("판단 이유")),entry.date.slice(0,10));
+    }
+    if(!cards.childElementCount) element(cards,"p","이 섹터에 등록된 산업분석 리포트가 없습니다.").className="note category-empty";
 }
 
 function showHome() {
@@ -3126,6 +3198,10 @@ function showOverview() {
     overviewTime.textContent=latest?"최근 보고서 "+latest.date.slice(0,10):"";
     overviewTime.dateTime=latest?.date||"";
     cards.replaceChildren();
+    if(activeCategory==="industry") {
+        renderIndustryCards(visible);
+        return;
+    }
     if(!visible.length) element(cards,"p","아직 표시할 보고서가 없습니다.").className="note category-empty";
     for (const [symbol, versions] of visible) {
         const entry = versions[0];
@@ -3242,9 +3318,15 @@ function choose(symbol, focus = false) {
     byId("content").hidden = false;
     byId("dashboard").classList.remove("view-home");
     const available = bySymbol.get(symbol);
-    const market=reportCategory(symbol,parseReport(available[0].markdown));
+    const report=parseReport(available[0].markdown);
+    const market=reportCategory(symbol,report);
     const category=["industry","korea"].includes(market)?market:"overseas";
     if(category!==activeCategory || activeMarket!=="all" && activeMarket!==market) activeMarket="all";
+    if(category==="industry") {
+        const sector=industrySector(symbol,report);
+        if(activeCategory!=="industry" || activeIndustrySector!=="all" && activeIndustrySector!==sector) activeIndustrySector=sector;
+    }
+    byId("go-home").textContent=category==="industry"?"← 산업분석":"← 전체 종목";
     activeCategory=category;
     syncCategoryMenus(true);
     nav.replaceChildren();
@@ -3273,19 +3355,22 @@ function choose(symbol, focus = false) {
 
 byId("go-home").onclick = () => {
     showOverview();
-    try { window.history.replaceState(null, "", window.location.href.split("#")[0]); } catch {}
+    const hash=activeCategory==="industry"?sectorHash(activeIndustrySector):"";
+    try { window.history.replaceState(null, "", window.location.href.split("#")[0]+hash); } catch {}
     byId("overview-title").tabIndex = -1;
     byId("overview-title").focus();
 };
 function route() {
     const hash=window.location.hash;
-    if(hash==="#industry/reports") {
+    const sector=hash.match(/^#industry\/sector\/([a-z-]+)$/)?.[1];
+    if(hash===industryHash || hash==="#industry/reports" || (sector && Object.hasOwn(industrySectors,sector))) {
         activeCategory="industry";
         activeMarket="all";
+        activeIndustrySector=sector || "all";
         showOverview();
         return;
     }
-    const aliases={"#market":"market","#industry":"semiconductors"};
+    const aliases={"#market":"market"};
     const page=aliases[hash]||Object.keys(researchPages).find(key=>researchPages[key].hash===hash);
     if(page) {
         showResearchPage(page);
