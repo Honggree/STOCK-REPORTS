@@ -1490,10 +1490,13 @@ function parseReport(markdown) {
     const metadata = new Map();
     let inSources = false;
     const normalize = line => line.trim().replace(/^[#>*-]+\s*/, "").replaceAll("**", "").replaceAll("`", "").replace(/^\[(?:확실|가능성 높음|추측)\]\s*/, "");
-    const verdictPattern = /^(Trading BUY|NOT BUY|Neutral|BUY)(?=$|[\s|—–:：,.])/i;
+    const verdictPattern = /^(Trading BUY|NOT BUY|Neutral|BUY|매수|대기|관망)(?=$|[\s|—–:：,.·])/i;
     let standalone;
     let summary;
     let final;
+    let finalAction;
+    let newPositionAction;
+    let summaryAction;
     for (const line of markdown.split(/\r?\n/)) {
         const plain = normalize(line);
         if (/^(?:Sources|출처(?: 목록)?|참고 자료)[:：]?$/i.test(plain)) {
@@ -1508,13 +1511,17 @@ function parseReport(markdown) {
             continue;
         }
 
-        const closing = plain.match(/^현재 가격의 매수 판단[^—–:：]*[—–:：]\s*(?:\[(?:확실|가능성 높음|추측)\]\s*)?(.*)$/);
+        const closing = plain.match(/^(?:현재 가격의 매수 판단[^—–:：]*|최종 (?:투자 |실행 )?판단)\s*[—–:：]\s*(.*)$/);
+        const newPosition = plain.match(/^신규 매수(?:자)?\s*[—–:：]\s*(.*)$/);
         const call = plain.match(/^(?:투자의견|투자 판단|최종 판단|매수 판단|판단|결론)(?:\s*[:：—–]\s*|\s+)(?:\[(?:확실|가능성 높음|추측)\]\s*)?(.*)$/);
+        if (closing) finalAction = executionOpinion(closing[1], true) || finalAction;
+        if (newPosition) newPositionAction = executionOpinion(newPosition[1], true) || newPositionAction;
+        if (/^매수 판단\s*[:：]/.test(plain)) summaryAction ??= executionOpinion(call?.[1], true);
         if (closing && verdictPattern.test(closing[1])) {
             final = closing[1].match(verdictPattern);
         } else if (call && verdictPattern.test(call[1])) {
             summary ??= call[1].match(verdictPattern);
-        } else if (/^(?:Trading BUY|NOT BUY|Neutral|BUY)$/i.test(plain)) {
+        } else if (verdictPattern.test(plain) && plain.match(verdictPattern)[0] === plain) {
             standalone ??= plain.match(verdictPattern);
             if (!body.some(value => value.trim())) continue;
         }
@@ -1527,9 +1534,9 @@ function parseReport(markdown) {
         body.push(line);
     }
     const call = final ?? standalone ?? summary;
-    const verdict = {"BUY": "BUY", "NOT BUY": "NOT BUY", "TRADING BUY": "Trading BUY", "NEUTRAL": "Neutral"}[call?.[1].toUpperCase()];
+    const verdict = call?.[1];
     const reason = metadata.get("판단 이유") || call?.input.slice(call[0].length).replace(/^[\s|:：—–,.]+/, "");
-    return {body, references, metadata, verdict, reason};
+    return {body, references, metadata, verdict, reason, finalAction, newPositionAction, summaryAction};
 }
 
 const reportSectionOrder = [
@@ -1717,18 +1724,33 @@ function decisionBlock(markdown, kind) {
     catch { return null; }
 }
 
-function displayOpinion(opinion, action, evidence = "") {
-    if (opinion === "NOT BUY" && (action === "대기" || action !== "매수 제외" &&
-        /^(?:신규\s*)?매수\s*(?:보류|대기)(?=$|[\s.,·—–:：|])/.test(evidence.trim()))) return "Neutral";
-    return opinion === "Trading BUY" ? "BUY" : opinion;
+function executionOpinion(value, allowActionAfterVerdict = false) {
+    if (typeof value !== "string") return undefined;
+    const text = value.replaceAll("**", "").replace(/\[(?:확실|가능성 높음|추측)\]/g, "").trim();
+    const boundary = "(?=$|[\\s.,·—–:：|])";
+    const action = input => {
+        const statement = input.replace(/^(?:(?:현(?:재)? (?:가격|주가)|[₩$]?[\d,.]+원?)에서(?:는)?\s+)?(?:신규\s+)?/, "");
+        const firstClause = statement.split(/[.,·—–|]/, 1)[0].trim();
+        if (/^(?:대기|관망|매수\s*(?:대기|보류))(?:\s*(?:유지|권고))?$/.test(firstClause)) return "대기";
+        if (/^(?:매수\s*제외|매수\s*회피|회피)$/.test(firstClause)) return "NOT BUY";
+        if (/^(?:매수(?:\s*(?:권고|유지))?|지금 산다)$/.test(firstClause)) return "매수";
+    };
+    const verdict = text.match(new RegExp(`^(Trading BUY|NOT BUY|BUY|Neutral)${boundary}`, "i"));
+    if (!verdict) return action(text);
+    if (allowActionAfterVerdict) {
+        const after = text.slice(verdict[0].length).match(/^\s*[|:：—–]\s*(.+)/)?.[1];
+        const explicit = after && action(after);
+        if (explicit) return explicit;
+    }
+    return {"TRADING BUY":"매수", "BUY":"매수", "NOT BUY":"NOT BUY", "NEUTRAL":"대기"}[verdict[1].toUpperCase()];
 }
 
 function scanDecision(entry, report) {
     const raw = decisionBlock(entry.markdown, "stock-decision") || {};
     const plain = entry.markdown.replaceAll("**", "");
-    const wait = cardText(cardLabel(report.body,"매수 판단") || report.reason);
-    const opinion = displayOpinion(report.verdict,raw.action,wait);
-    const action = raw.action || (opinion==="Neutral" ? "대기" : undefined);
+    const opinion = report.finalAction || report.newPositionAction || executionOpinion(raw.finalJudgment, true) ||
+        executionOpinion(raw.action) || report.summaryAction || executionOpinion(report.verdict) || "판단 미확인";
+    const action = {"매수":"지금 산다", "대기":"대기", "NOT BUY":"매수 제외"}[opinion];
 
     const legacyDate = plain.match(/(?:다음 (?:실적 )?발표 예정일|다음 실적 발표일)[^\n\d]{0,20}(\d{4}-\d{2}-\d{2})/)?.[1];
     const legacyNext = cardLabel(report.body, "다음 확인 지표");
@@ -1796,7 +1818,7 @@ function renderPreviousDecision(entry, decision) {
     }
     const values = element(prior, "dl");
     decisionLine(values, "발행일", String(earlier.date).slice(0,10));
-    decisionLine(values, "투자의견", displayOpinion(earlier.opinion,earlier.action));
+    decisionLine(values, "투자의견", executionOpinion(earlier.action) || executionOpinion(earlier.opinion) || "판단 미확인");
     decisionLine(values, "발행 기준 주가", earlier.price ? [cardPrice(earlier.price), earlier.priceDate].filter(Boolean).join(" · ") : "미확인");
     decisionLine(values, "핵심 가설", earlier.hypothesis || "미확인");
     decisionLine(values, "추정치", earlier.estimate || "미확인");
@@ -2375,7 +2397,7 @@ function showHome() {
         if(decision.opinion) {
             const badge=element(link,"span",decision.opinion);
             badge.className="card-verdict";
-            if(decision.opinion==="BUY") badge.setAttribute("data-tone","buy");
+            if(decision.opinion==="매수") badge.setAttribute("data-tone","buy");
         }
     }
 }
@@ -2411,7 +2433,7 @@ function showOverview() {
         inline(element(name, "h2"), company);
         const verdict = element(top, "span", decision.opinion || "투자의견 미확인");
         verdict.className = "card-verdict";
-        verdict.setAttribute("data-tone", decision.opinion === "BUY" ? "buy" : "hold");
+        verdict.setAttribute("data-tone", decision.opinion === "매수" ? "buy" : "hold");
         const metrics = element(card, "dl");
         metrics.className = "card-metrics";
         for (const [label, value] of [
