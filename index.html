@@ -1236,13 +1236,16 @@ function reportSentences(text) {
     return text.split(/(?<=[가-힣\d][.!?。])\s+/).filter(Boolean);
 }
 
+function unnumberedReportHeading(text) {
+    return text.replace(/^\d+(?:[-‑–]\d+)?(?:[.)]\s*|\s+)/, "");
+}
+
 function renderReportOutline(headings) {
     const outline = byId("report-outline");
     outline.replaceChildren();
     outline.hidden = !headings.length;
-    const order = label=>/^(?:실적|재무)/.test(label)?0:/밸류에이션/.test(label)?1:/촉매|^리스크/.test(label)?2:3;
-    for (const {node, label} of [...headings].sort((a,b)=>order(a.label)-order(b.label))) {
-        const link = element(outline, "button", label.replaceAll("**", ""));
+    for (const {node} of headings) {
+        const link = element(outline, "button", node.textContent);
         link.type = "button";
         link.onclick = () => {
             node.tabIndex = -1;
@@ -1417,7 +1420,7 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
             i = footer.end;
         } else if (heading) {
             const top = reportMode && heading[1].length<=2;
-            const label = heading[2].replace(/^\d+(?:-\d+)?[.)]\s*/,"");
+            const label = unnumberedReportHeading(heading[2].replaceAll("**", ""));
             if (top) parent=root;
             if (top && /최근\s*30일|^뉴스/.test(label)) {
                 parent=element(root,"details");
@@ -1428,8 +1431,8 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
                 continue;
             }
             const node = element(parent, "h" + Math.min(6, heading[1].length + 1));
-            inline(node, heading[2]);
-            if (top) headings.push({node, label});
+            inline(node, top ? `${headings.length + 1}. ${label}` : heading[2]);
+            if (top) headings.push({node});
             if (top && /^(?:차트|기술적)/.test(label)) {
                 let j=i+1;
                 while(j<lines.length && !/^#{1,2}\s/.test(lines[j].trim()) && !dailyStart.test(lines[j].trim())) j++;
@@ -1536,9 +1539,9 @@ const reportSectionOrder = [
     [/^(?:최근\s*30일|뉴스|공시와 거시)/, "최근 30일 뉴스·공시"],
     [/^(?:차트|기술적\s*분석)/, "차트·기술적 분석"],
     [/^(?:강세론|강세\s*대\s*약세)/, "강세론 vs 약세론"],
-    [/^컨콜\s*비교/, "컨콜 비교·가이던스 변화", "6-1"],
+    [/^컨콜\s*비교/, "컨콜 비교·가이던스 변화", true],
     [/^투자자\s*관점/, "투자자 관점"],
-    [/^(?:리스크|위험\s*및\s*확인)/, "촉매·리스크"]
+    [/^(?:촉매|리스크|위험\s*및\s*확인)/, "촉매·리스크"]
 ];
 
 const overseasSectionOrder = [
@@ -1548,7 +1551,7 @@ const overseasSectionOrder = [
     [/^(?:기업\s*요약|전분기\s*가설|기업\s*개요)/, "기업요약과 전분기 가설 검증"],
     [/^(?:차트|기술적\s*분석)/, "차트분석"],
     [/^(?:강세론|강세\s*대\s*약세)/, "강세론·약세론"],
-    [/^컨콜\s*비교/, "컨콜 비교·가이던스 변화", "6-1"],
+    [/^컨콜\s*비교/, "컨콜 비교·가이던스 변화", true],
     [/^투자자\s*관점/, "투자자 관점"]
 ];
 const overseasFormat = "해외기업 실적·컨콜";
@@ -1570,7 +1573,7 @@ function orderedReport(lines, reorderSections = true, overseas = false) {
         }
         const heading = line.match(/^#{1,2}\s+(.+)$/);
         if (heading) {
-            const title = heading[1].replaceAll("**", "").replace(/^\d+(?:[-‑–]\d+)?(?:[.)]\s*|\s+)/, "").trim();
+            const title = unnumberedReportHeading(heading[1].replaceAll("**", "")).trim();
             summary = /^(?:(?:화면|레포트|보고서)\s*요약|결론 및 투자의견)$/.test(title);
             if (summary) continue;
             const rank = sectionOrder.findIndex(([pattern]) => pattern.test(title));
@@ -1594,14 +1597,13 @@ function orderedReport(lines, reorderSections = true, overseas = false) {
             else known.set(section.rank, section);
         }
         if(overseas){
-            arranged=sectionOrder.flatMap(([, , subnumber],rank)=>known.has(rank)?[known.get(rank)]:subnumber?[]:[{rank,lines:["확인된 내용 없음."]}]);
+            arranged=sectionOrder.flatMap(([, , optional],rank)=>known.has(rank)?[known.get(rank)]:optional?[]:[{rank,lines:["확인된 내용 없음."]}]);
             for(const section of additional) arranged[3].lines.push("",section.header.replace(/^#{1,2}/,"###"),...section.lines);
         } else arranged = [...known.values()].sort((a,b) => a.rank - b.rank).concat(additional);
     }
-    let sectionNumber = 0;
     const report = arranged.flatMap(section => [
         reorderSections && section.rank >= 0
-            ? "## " + (sectionOrder[section.rank][2] || ++sectionNumber) + ". " + sectionOrder[section.rank][1]
+            ? "## " + sectionOrder[section.rank][1]
             : section.header,
         ...section.lines
     ]);
