@@ -243,7 +243,9 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 
 .research-header { border-bottom:1px solid var(--line); background:#161b2a }
 .research-header-inner { max-width:1190px; margin:auto; padding:10px clamp(16px,4vw,48px); display:flex; align-items:center; gap:clamp(12px,3vw,32px); flex-wrap:wrap }
-.research-brand { color:var(--text); font-weight:800; font-size:.94rem; letter-spacing:.08em; white-space:nowrap }
+.research-brand { color:var(--text); font-weight:800; font-size:.94rem; letter-spacing:.08em; white-space:nowrap; text-decoration:none; border-radius:4px }
+.research-brand:hover { color:var(--link) }
+.research-brand:focus-visible { outline:2px solid var(--violet); outline-offset:4px }
 .research-categories,.overseas-markets { display:flex; align-items:center; flex-wrap:wrap; gap:5px }
 .research-categories button,.overseas-markets button { padding:6px 12px; border:1px solid transparent; background:transparent; color:var(--muted); font-size:.9rem; text-align:center; white-space:nowrap }
 .research-categories button:is(:hover,[aria-pressed=true]),.overseas-markets button:is(:hover,[aria-pressed=true]) { background:#312449; color:#efe4ff; border-color:#6c548e }
@@ -253,9 +255,34 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .daily-trend { border-top:1px solid var(--line); margin-top:10px; padding-top:9px }
 .daily-trend strong { color:#8dd3f5 }
 .daily-trend p { margin:4px 0 }
+
+.research-brand[aria-current=page] { color:#dfcaff }
+.landing { max-width:970px; margin-inline:auto }
+.landing h1 { margin:3px 0 21px; font-size:clamp(29px,5vw,42px); letter-spacing:-.04em }
+.recent-reports { list-style:none; margin:0; padding:5px 0; background:var(--panel); border:1px solid var(--line); border-radius:16px }
+.recent-reports li+li { border-top:1px solid var(--line) }
+.recent-report { display:grid; grid-template-columns:minmax(94px,120px) minmax(0,1fr) auto; gap:clamp(8px,2vw,22px); align-items:center; padding:15px clamp(11px,2.6vw,23px); color:var(--text); text-decoration:none }
+.recent-report:hover { background:var(--raised) }
+.recent-report:focus-visible { outline:2px solid var(--violet); outline-offset:-3px }
+.recent-meta,.recent-copy { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere }
+.recent-meta { font-size:.8rem; color:var(--muted); font-variant-numeric:tabular-nums }
+.recent-copy strong { line-height:1.35 }
+.recent-copy small { margin-inline-start:7px; color:var(--muted); font-weight:600 }
+.recent-copy > span { font-size:.85rem; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+.recent-report .card-verdict { justify-self:end; white-space:nowrap }
+.recent-reports > .category-empty { margin:0; padding:25px; text-align:center }
+@media(max-width:540px) {
+    .recent-report { grid-template-columns:minmax(0,1fr) auto; gap:3px 8px }
+    .recent-meta { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px }
+    .recent-copy small { display:inline-block }
+}
 </style>
-<header class="research-header"><div class="research-header-inner"><span class="research-brand">STOCK REPORTS</span><nav id="research-categories" class="research-categories" aria-label="리서치 분류"></nav></div></header>
+<header class="research-header"><div class="research-header-inner"><a id="research-home" class="research-brand" href="" aria-label="STOCK REPORTS 홈">STOCK REPORTS</a><nav id="research-categories" class="research-categories" aria-label="리서치 분류"></nav></div></header>
 <main id="dashboard" class="dashboard view-home">
+<section id="landing" class="landing" aria-labelledby="landing-title" hidden>
+<h1 id="landing-title">최근 리포트</h1>
+<ul id="recent-reports" class="recent-reports"></ul>
+</section>
 <section id="overview" aria-labelledby="overview-title">
 <header class="masthead"><h1 id="overview-title">종목 리서치</h1><time id="overview-time"></time></header>
 <nav id="overseas-markets" class="overseas-markets" aria-label="해외 시장" hidden></nav>
@@ -2201,7 +2228,7 @@ function cardBulletPoints(value, watch) {
 
 const categoryNames={industry:"산업분석",overseas:"해외기업",korea:"한국기업"};
 const marketNames={all:"전체",us:"미국",tw:"대만",jp:"일본",cn:"중국"};
-let activeCategory="overseas", activeMarket="all";
+let activeCategory="home", activeMarket="all";
 
 function reportCategory(symbol, report) {
     const metadata=report.metadata;
@@ -2216,6 +2243,7 @@ function reportCategory(symbol, report) {
 }
 
 function syncCategoryMenus(isDetail=false) {
+    byId("research-home")?.setAttribute("aria-current",activeCategory==="home"?"page":"false");
     const primary=byId("research-categories");
     if(primary) for(const button of primary.children) {
         button.setAttribute("aria-pressed",String(button.value===activeCategory));
@@ -2231,10 +2259,24 @@ function setCategory(category, market="all") {
     activeCategory=category;
     activeMarket=market;
     try { window.history.replaceState(null,"",window.location.href.split("#")[0]); } catch {}
-    showOverview();
+    if(category==="home") showHome();
+    else showOverview();
 }
 
 function initCategoryMenus(){
+    const home=byId("research-home");
+    if(home){
+        home.href=window.location.href.split("#")[0];
+        home.onclick=event=>{
+            if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+            event.preventDefault();
+            setCategory("home");
+            const title=byId("landing-title") || byId("overview-title");
+            title.tabIndex=-1;
+            title.focus();
+            title.scrollIntoView({block:"start"});
+        };
+    }
     for(const [id,choices,action] of [
         ["research-categories",categoryNames,category=>setCategory(category)],
         ["overseas-markets",marketNames,market=>setCategory("overseas",market)]
@@ -2258,8 +2300,62 @@ function visibleReports() {
     });
 }
 
+function showHome() {
+    const panel=byId("landing");
+    if(!panel){setCategory("overseas");return;}
+    activeChartInspection?.close();
+    activeCategory="home";
+    activeMarket="all";
+    overview.hidden=true;
+    byId("report-nav").hidden=true;
+    byId("content").hidden=true;
+    byId("dashboard").classList.add("view-home");
+    panel.hidden=false;
+    syncCategoryMenus();
+    const feed=byId("recent-reports");
+    feed.replaceChildren();
+    const recent=[...bySymbol.values()].slice(0,10).map(versions=>versions[0]);
+    if(!recent.length) {
+        element(feed,"li","아직 올라온 리포트가 없습니다.").className="note category-empty";
+        return;
+    }
+    for(const entry of recent){
+        const report=parseReport(entry.markdown);
+        const decision=scanDecision(entry,report);
+        const section=reportCategory(entry.symbol,report);
+        const label=categoryNames[section] || marketNames[section] || "해외기업";
+        const listItem=element(feed,"li");
+        const link=element(listItem,"a");
+        link.className="recent-report";
+        link.href="#"+encodeURIComponent(entry.symbol);
+        link.onclick=event=>{
+            if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+            event.preventDefault();
+            choose(entry.symbol,true);
+        };
+        const meta=element(link,"div");
+        meta.className="recent-meta";
+        const time=element(meta,"time",entry.date.slice(0,10).replaceAll("-","."));
+        time.dateTime=entry.date.slice(0,10);
+        element(meta,"span",label);
+        const copy=element(link,"div");
+        copy.className="recent-copy";
+        const title=element(copy,"strong",cardText(report.metadata.get("종목명")) || entry.symbol);
+        if(title.textContent!==entry.symbol) element(title,"small",entry.symbol);
+        const {headline}=summaryCopy(entry,decision);
+        if(headline) element(copy,"span",headline);
+        if(decision.opinion) {
+            const badge=element(link,"span",decision.opinion);
+            badge.className="card-verdict";
+            if(decision.opinion==="BUY") badge.setAttribute("data-tone","buy");
+        }
+    }
+}
+
 function showOverview() {
     activeChartInspection?.close();
+    const landing=byId("landing");
+    if(landing) landing.hidden=true;
     overview.hidden = false;
     byId("report-nav").hidden = true;
     byId("content").hidden = true;
@@ -2360,6 +2456,8 @@ function renderHistory(available) {
 }
 
 function choose(symbol, focus = false) {
+    const landing=byId("landing");
+    if(landing) landing.hidden=true;
     overview.hidden = true;
     byId("report-nav").hidden = false;
     byId("content").hidden = false;
@@ -2400,7 +2498,7 @@ byId("go-home").onclick = () => {
 function route() {
     const saved = [...bySymbol.keys()].find(key => "#" + encodeURIComponent(key) === window.location.hash);
     if (saved) choose(saved);
-    else showOverview();
+    else showHome();
 }
 window.addEventListener("scroll",()=>activeChartInspection?.close(),true);
 window.addEventListener("resize",()=>activeChartInspection?.close());
