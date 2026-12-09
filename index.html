@@ -300,6 +300,7 @@ const entries = byId("payload").textContent.trim().split(/\r?\n/).filter(Boolean
     const [symbol, date, report] = line.split("\t");
     const ticker = decode(symbol);
     if (ticker.toUpperCase() === "ULTA-CLEAN") return [];
+    if (ticker.toUpperCase() === "FLNC" && date.slice(0,10) === "2026-12-08") return [];
     const markdown = decode(report);
     const mode = markdown.match(/^분석 모드: (빠른 요약|전체 보고서)\s*$/m)?.[1];
     return [{symbol: ticker, date, markdown, mode}];
