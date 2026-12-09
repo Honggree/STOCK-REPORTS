@@ -2111,7 +2111,7 @@ function reportCategory(symbol, report) {
     if (/일본|도쿄|\b(?:TSE|JPX|XTKS)\b/i.test(exchange) || /\.T$/i.test(symbol)) return "jp";
     if (/중국|상하이|선전|심천|베이징|홍콩|\b(?:SSE|SZSE|BSE|HKEX|XSHG|XSHE|XHKG)\b/i.test(exchange) || /\.(?:SS|SZ|HK|BJ)$/i.test(symbol)) return "cn";
     if (/미국|나스닥|뉴욕증권거래소|\b(?:NASDAQ|NYSE|AMEX|XNAS|XNYS|ARCX|XASE|OTC)\b/i.test(exchange)) return "us";
-    return "unknown";
+    return symbol==="005930" ? "korea" : "unknown";
 }
 
 function syncCategoryMenus(isDetail=false) {
@@ -2149,6 +2149,14 @@ function initCategoryMenus(){
     }
 }
 
+function visibleReports() {
+    return [...bySymbol].filter(([symbol,versions])=>{
+        const market=reportCategory(symbol,parseReport(versions[0].markdown));
+        return activeCategory==="overseas" ? !["industry","korea"].includes(market) && (activeMarket==="all"||activeMarket===market)
+            : market===activeCategory;
+    });
+}
+
 function showOverview() {
     activeChartInspection?.close();
     overview.hidden = false;
@@ -2156,11 +2164,7 @@ function showOverview() {
     byId("content").hidden = true;
     byId("dashboard").classList.add("view-home");
     syncCategoryMenus();
-    const visible=[...bySymbol].filter(([symbol,versions])=>{
-        const market=reportCategory(symbol,parseReport(versions[0].markdown));
-        return activeCategory==="overseas" ? !["industry","korea"].includes(market) && (activeMarket==="all"||activeMarket===market)
-            : market===activeCategory;
-    });
+    const visible=visibleReports();
     const latest=visible[0]?.[1][0];
     const heading=activeCategory==="overseas"&&activeMarket!=="all"?marketNames[activeMarket]+" 기업":categoryNames[activeCategory];
     byId("overview-title").textContent=heading;
@@ -2271,7 +2275,13 @@ function choose(symbol, focus = false) {
     if(category!==activeCategory || activeMarket!=="all" && activeMarket!==market) activeMarket="all";
     activeCategory=category;
     syncCategoryMenus(true);
-    for (const button of nav.children) button.setAttribute("aria-current", String(button.textContent === symbol));
+    nav.replaceChildren();
+    for (const [item] of visibleReports()) {
+        const button=element(nav,"button",item);
+        button.type="button";
+        button.setAttribute("aria-current",String(item===symbol));
+        button.onclick=()=>choose(item);
+    }
     renderHistory(available);
 
     if (focus) {
@@ -2286,11 +2296,6 @@ function choose(symbol, focus = false) {
     }
 }
 
-for (const symbol of bySymbol.keys()) {
-    const button = element(nav, "button", symbol);
-    button.type = "button";
-    button.onclick = () => choose(symbol);
-}
 byId("go-home").onclick = () => {
     showOverview();
     try { window.history.replaceState(null, "", window.location.href.split("#")[0]); } catch {}
