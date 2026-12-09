@@ -1745,6 +1745,10 @@ function executionOpinion(value, allowActionAfterVerdict = false) {
     return {"TRADING BUY":"매수", "BUY":"매수", "NOT BUY":"NOT BUY", "NEUTRAL":"대기"}[verdict[1].toUpperCase()];
 }
 
+function opinionLabel(opinion) {
+    return opinion === "대기" ? "Neutral" : opinion || "판단 미확인";
+}
+
 function scanDecision(entry, report) {
     const raw = decisionBlock(entry.markdown, "stock-decision") || {};
     const plain = entry.markdown.replaceAll("**", "");
@@ -1766,7 +1770,7 @@ function scanDecision(entry, report) {
     const legacyChange = cardLabel(report.body, "전분기 대비 핵심 변화");
     const legacyTarget = plain.match(/(?:분석자 )?목표가 산정 보류\s*[:：]\s*([^\n]+)/)?.[1];
     return {
-        opinion, action, events, headline:raw.headline, support:raw.support,
+        opinion:opinionLabel(opinion), action, events, headline:raw.headline, support:raw.support,
         reason: raw.reason || shortReportReason(report.reason), fullReason:report.reason,
         change: raw.change || legacyChange,
         next: raw.next || legacyNext,
@@ -1818,7 +1822,7 @@ function renderPreviousDecision(entry, decision) {
     }
     const values = element(prior, "dl");
     decisionLine(values, "발행일", String(earlier.date).slice(0,10));
-    decisionLine(values, "투자의견", executionOpinion(earlier.action) || executionOpinion(earlier.opinion) || "판단 미확인");
+    decisionLine(values, "투자의견", opinionLabel(executionOpinion(earlier.action) || executionOpinion(earlier.opinion)));
     decisionLine(values, "발행 기준 주가", earlier.price ? [cardPrice(earlier.price), earlier.priceDate].filter(Boolean).join(" · ") : "미확인");
     decisionLine(values, "핵심 가설", earlier.hypothesis || "미확인");
     decisionLine(values, "추정치", earlier.estimate || "미확인");
