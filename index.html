@@ -1878,6 +1878,20 @@ function renderPreviousDecision(entry, decision) {
     decisionLine(values, "다음 확인 조건", [earlier.next, earlier.nextWhen].filter(Boolean).join(" · ") || "미확인");
 }
 
+function latestSnapshotDecision(entry, report) {
+    const issued = scanDecision(entry, report);
+    const start = report.body.findIndex(line => /^###\s+시장 눈높이와 현재 가격\s*$/.test(line.trim()));
+    if (start < 0) return issued;
+    const end = report.body.findIndex((line, index) => index > start && /^#{1,3}\s/.test(line.trim()));
+    const section = report.body.slice(start + 1, end < 0 ? undefined : end);
+    const date = section.map(line => line.trim().match(/^보강 조회일\s+(\d{4}-\d{2}-\d{2})\b/)?.[1]).find(Boolean);
+    const judgment = section.map(line => line.trim().match(/^\*\*보강 판단\s*·\s*(매수|대기|NOT BUY)\.\*\*\s*(.+)$/)).find(Boolean);
+    if (!date || date < entry.date.slice(0, 10) || !judgment) return issued;
+    const [reason, ...conditions] = reportSentences(cardText(judgment[2].replace(/\[[^\]]+\]\([^)]+\)/g, "")));
+    return {...issued, opinion:opinionLabel(judgment[1]), headline:reason,
+        updatedReason:reason, updatedReview:conditions.join(" "), updatedDate:date};
+}
+
 function summaryCopy(entry, decision) {
     const clean = value => cardText(value).replaceAll("**","").replace(/현\s*주가/g,"분석 당시 주가");
     const teslaLegacy = entry.symbol==="TSLA" && !decision.headline &&
@@ -1915,6 +1929,7 @@ function renderDecisionSummary(parent, entry, report, decision) {
     ];
     if(!reasons.length) reasons=[clean(final.headline===decision.opinion?"":final.headline),clean(decision.fullReason||decision.reason)]
         .filter((value,i,all)=>Boolean(value)&&all.indexOf(value)===i);
+    if (decision.updatedReason) reasons = [decision.updatedReason];
     if(reasons.length){
         const rationale=element(parent,"section");
         rationale.className="decision-rationale";
@@ -1922,7 +1937,7 @@ function renderDecisionSummary(parent, entry, report, decision) {
         const list=element(rationale,"ul");
         for(const reason of reasons) element(list,"li",reason);
     }
-    const review=clean(raw.reviewCondition)||newPurchase||final.condition;
+    const review=decision.updatedReview||clean(raw.reviewCondition)||newPurchase||final.condition;
     const holding=clean(raw.holdingCondition)||held?.replace(/이번 (?:NOT BUY|Neutral|BUY)는 일괄 매도 의견이 아님\.\s*다만\s*/,"");
     for(const [label,value] of [["언제 다시 볼까?",review],["이미 보유 중이라면",holding]]){
         if(!value) continue;
@@ -2205,7 +2220,7 @@ function renderConsensus(parent, markdown) {
     }
 }
 
-function display(entry) {
+function display(entry, latest = false) {
     activeChartInspection?.close();
     const report = parseReport(entry.markdown);
     snapshot.replaceChildren();
@@ -2213,11 +2228,12 @@ function display(entry) {
     sourceList.replaceChildren();
     sources.open = false;
     byId("content").classList.remove("show-sources");
-    const decision = scanDecision(entry, report);
+    const decision = latest ? latestSnapshotDecision(entry, report) : scanDecision(entry, report);
     const fullName=cardText(report.metadata.get("종목명")) || entry.symbol;
     const name=fullName.replace(/\s*\([A-Za-z][^)]*\)\s*$/,"").trim();
     const title=element(snapshot,"h1",name===entry.symbol ? name : name+" "+entry.symbol);
     if(decision.opinion) element(title,"span"," · "+decision.opinion).className="report-heading-opinion";
+    if(decision.updatedDate) element(snapshot,"p","판단 보강일 " + decision.updatedDate).className="note";
     const quote=renderReportPrices(snapshot, entry, report);
     renderDecisionSummary(snapshot, entry, report, decision);
     renderNextEvent(snapshot,entry,decision);
@@ -2434,7 +2450,7 @@ function showHome() {
     }
     for(const entry of recent){
         const report=parseReport(entry.markdown);
-        const decision=scanDecision(entry,report);
+        const decision=latestSnapshotDecision(entry,report);
         const section=reportCategory(entry.symbol,report);
         const label=categoryNames[section] || marketNames[section] || "해외기업";
         const listItem=element(feed,"li");
@@ -2485,7 +2501,7 @@ function showOverview() {
     for (const [symbol, versions] of visible) {
         const entry = versions[0];
         const report = parseReport(entry.markdown);
-        const decision = scanDecision(entry, report);
+        const decision = latestSnapshotDecision(entry, report);
         const card = element(cards, "article");
         card.className = "stock-card";
         const top = element(card, "div");
@@ -2559,7 +2575,7 @@ function renderHistory(available) {
                 button.tabIndex=i===index?0:-1;
                 button.setAttribute("aria-current",String(i===index));
             });
-            display(available[index]);
+            display(available[index], index === 0);
         }
         const button=buttons[index];
         if(focus) button.focus({preventScroll:true});
