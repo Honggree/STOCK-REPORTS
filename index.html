@@ -2098,9 +2098,16 @@ function renderDecisionSummary(parent, entry, report, decision) {
         const list=element(rationale,"ul");
         for(const reason of reasons) element(list,"li",reason);
     }
-    const review=decision.updatedReview||clean(raw.reviewCondition)||newPurchase||final.condition;
+    const reviewCandidates=[decision.updatedReview,raw.reviewCondition,newPurchase,final.condition];
+    const legacyBuyConditions=decision.updatedDate?[decision.updatedReview]:[raw.decisionChange,final.condition,newPurchase];
+    const buyCondition=decision.opinion==="Neutral"
+        ? (!decision.updatedDate && clean(raw.buyCondition)) || legacyBuyConditions.map(clean)
+            .find(value=>/매수\s*(?:재검토|검토|로\s*전환)|진입\s*(?:재검토|검토)/.test(value))
+        : "";
+    if(buyCondition) reviewCandidates.push(decision.next);
+    const review=reviewCandidates.map(clean).find(value=>value&&value!==buyCondition);
     const holding=clean(raw.holdingCondition)||held?.replace(/이번 (?:NOT BUY|Neutral|BUY)는 일괄 매도 의견이 아님\.\s*다만\s*/,"");
-    for(const [label,value] of [["언제 다시 볼까?",review],["이미 보유 중이라면",holding]]){
+    for(const [label,value] of [["언제 다시 볼까?",review],["사고싶다면?",buyCondition],["이미 보유 중이라면",holding]]){
         if(!value) continue;
         const line=element(parent,"section");
         line.className="decision-condition";
