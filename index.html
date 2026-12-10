@@ -3514,11 +3514,11 @@ route();
 </script>
 <!-- STOCK-BACKTEST:BEGIN -->
 <style>
-.backtest-home { margin-top:30px }
-.backtest-home h2 { margin:0 0 12px }
+.backtest-home { margin:0 0 16px }
 .backtest-home a { display:block; padding:14px 22px; color:var(--text); text-decoration:none }
 .backtest-home a:hover,.backtest-home a:focus-visible { color:var(--link) }
 .backtest-home small { display:block; margin-top:3px; color:var(--muted) }
+.backtest-home .backtest-kind { display:inline-block; margin-inline-end:10px; color:var(--violet); font-size:.82rem; font-weight:650 }
 #public-backtest { max-width:1190px; margin:auto; padding:14px clamp(12px,4vw,32px) 20px }
 #public-backtest > a { display:inline-block; margin:0 0 8px }
 #public-backtest iframe { display:block; width:100%; height:84vh; height:84dvh; border:1px solid var(--line); border-radius:14px; background:var(--panel) }
@@ -3532,14 +3532,15 @@ route();
 <script>
 (() => {
     const route = "#backtest/066970/2026-09-10";
-    const landing = document.getElementById("landing");
+    const feed = document.getElementById("recent-reports");
     const panel = document.getElementById("public-backtest");
     const frame = panel.querySelector("iframe");
     const section = document.createElement("section");
     section.className = "backtest-home";
-    section.innerHTML = '<h2>백테스트</h2><ul class="recent-reports"><li><a href="' + route +
-        '"><strong>엘앤에프 066970</strong><small>2026.09.10 시점 재현 · 3분기 실적과 코스피 대비 수익률 검증</small></a></li></ul>';
-    landing.append(section);
+    section.setAttribute("aria-label", "백테스트");
+    section.innerHTML = '<ul class="recent-reports"><li><a href="' + route +
+        '"><span class="backtest-kind">백테스트</span><strong>엘앤에프 066970</strong><small>2026.09.10 시점 재현 · 3분기 실적과 코스피 대비 수익률 검증</small></a></li></ul>';
+    feed.before(section);
     function updateBacktest() {
         const active = location.hash === route;
         panel.hidden = !active;
