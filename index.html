@@ -844,7 +844,7 @@ function renderQuarterHistory(parent, history) {
 }
 
 const investmentPeriodPattern = /^FY(\d{4})(?: (Q[1-4]|H[12]))?$/;
-const investmentStates = {actual:"실적", plan:"계획", conditional:"조건부"};
+const investmentStates = {actual:"실적", plan:"계획", conditional:"조건부", estimate:"외부 추정"};
 
 function investmentPeriodOrder(period) {
     const [, year, span = "H2"] = period.match(investmentPeriodPattern);
@@ -868,7 +868,7 @@ function renderInvestment(parent, data) {
         const planned = row.status !== "actual";
         const point = {
             period: row.period, status:row.status, planned, published: row.published, source: row.source,
-            sourceLabel:text(row.sourceLabel) || "회사 IR·공시 원문",
+            sourceLabel:text(row.sourceLabel) || (row.status === "estimate" ? "공개 외부 전망" : "회사 IR·공시 원문"),
             capacity: capacityUnit && capacityBasis ? amount(row.capacity, planned) : null,
             utilization: utilizationBasis && finite(row.utilization) ? row.utilization : null,
             capex: capexUnit ? amount(row.capex, planned) : null
@@ -910,6 +910,7 @@ function drawInvestmentChart(parent, points, scope, title, barKey, barLabel, uni
     if (hasLine) element(legend,"span","가동률 (%)").style.color = lineColor;
     if (points.some(point=>point.status==="plan")) element(legend,"span","연한 막대 · 회사 발표 계획");
     if (points.some(point=>point.status==="conditional")) element(legend,"span","점선 테두리 · 조건부 증설");
+    if (points.some(point=>point.status==="estimate")) element(legend,"span","하늘색 · 공개 외부 추정").style.color="#8dd3f5";
     element(figure,"p",[basis, "공개값 없는 항목은 공백"].filter(Boolean).join(" · ")).className="note";
     const frame = element(figure,"div");
     frame.className = "quarter-plot";
@@ -919,7 +920,7 @@ function drawInvestmentChart(parent, points, scope, title, barKey, barLabel, uni
     canvas.width = Math.max(780, points.length*57+168);
     canvas.height = 285;
     canvas.setAttribute("role","img");
-    canvas.setAttribute("aria-label", title+" · "+scope+" · 실적과 회사 발표 계획");
+    canvas.setAttribute("aria-label", title+" · "+scope+" · "+[...new Set(points.map(point=>investmentStates[point.status]))].join(" · "));
     const sources = points.filter(point=>point[barKey]!==null || utilization && point.utilization!==null);
     const unique = [...new Map(sources.map(point=>[point.published+" "+point.source,point])).values()];
     renderAnnotations(figure,unique.map(point=>point.published+" · ["+point.sourceLabel+"]("+point.source+")"));
@@ -955,7 +956,7 @@ function drawInvestmentChart(parent, points, scope, title, barKey, barLabel, uni
             const [low,high]=Array.isArray(value)?value:[0,value];
             const yTop=y(high,barMax), height=Math.max(1,y(low,barMax)-yTop);
             ctx.globalAlpha=point.status==="conditional" ? .13 : point.planned ? .30 : 1;
-            ctx.fillStyle=actualColor;
+            ctx.fillStyle=point.status==="estimate" ? "#8dd3f5" : actualColor;
             ctx.fillRect(mid-barWidth/2,yTop,barWidth,height);
             ctx.globalAlpha=1;
             if (point.status==="conditional") {
@@ -988,7 +989,7 @@ function drawInvestmentChart(parent, points, scope, title, barKey, barLabel, uni
     });
     const shown = value => Array.isArray(value) ? chartValue(value[0],"")+"~"+chartValue(value[1],unit) : chartValue(value,unit);
     inspectChart(frame,canvas,points,x,{top,bottom},point=>({
-        label:point.period+" · "+({actual:"실적",plan:"회사 발표 계획",conditional:"조건부 증설 검토"}[point.status]),
+        label:point.period+" · "+({actual:"실적",plan:"회사 발표 계획",conditional:"조건부 증설 검토",estimate:"공개 외부 추정"}[point.status]),
         values:[[barLabel,shown(point[barKey])],...(utilization?[["가동률",point.utilization,"%"]]:[])],
         note:"공개일 "+point.published
     }));
