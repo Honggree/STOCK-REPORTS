@@ -606,35 +606,34 @@ function quarterHistory(headers, rows, quarters, scope = "") {
     const scopeColumn = headers.findIndex(label => /^(?:범위|구분|사업부)$/.test(compact(label)));
     const unitColumn = headers.findIndex(label => compact(label) === "단위");
     if (metricColumn < 0 || scopeColumn < 0 || unitColumn < 0) return null;
-    const total = rows.filter(row => scope ? compact(row[scopeColumn]) === compact(scope) : consolidatedQuarterScope(compact(row[scopeColumn])));
+    const total = rows.filter(row => {
+        const label=compact(row[scopeColumn]);
+        return scope ? label===compact(scope) : consolidatedQuarterScope(label) || /^(?:전사|연결)[·/]계산$/.test(label);
+    });
     const metric = pattern => total.find(row => pattern.test(compact(row[metricColumn])));
     const revenue = metric(/^(?:매출액?|총매출액?|REVENUE|NETSALES)$/);
     const operatingProfit = metric(/^(?:영업이익|영업손익|영업이익\(손실\)|OPERATINGINCOME|OPERATINGPROFIT)$/);
     const operatingMargin = metric(/^(?:영업이익률(?:\(OPM\))?|OPM|OPERATINGMARGIN)$/);
+    const categoryProfit = metric(/^(?:카테고리이익|CATEGORYPROFIT)$/);
+    const categoryMargin = metric(/^(?:카테고리이익률|CATEGORYMARGIN)$/);
     const grossProfit = metric(/^(?:매출총이익|매출총손익|GROSSPROFIT)$/);
     const grossMargin = metric(/^(?:매출총이익률(?:\(GPM\))?|GPM|GROSSMARGIN)$/);
-    const currentValue = (row, i) => {
-        const cell = (row?.[3 + i * 3] || "").replaceAll("*", "").trim();
-        const negative = /^\(.*\)$/.test(cell);
-        const raw = cell.replace(/^\((.*)\)$/, "$1").replaceAll("−", "-").replace(/%$/, "").trim();
-        if (!/^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/.test(raw)) return null;
-        const result = Number(raw.replaceAll(",", ""));
-        return Number.isFinite(result) ? (negative ? -Math.abs(result) : result) : null;
-    };
+    const currentValue = (row, i) => quarterlyNumber(cardText(row?.[3 + i * 3]));
     const has = row => quarters.some((_, i) => currentValue(row, i) !== null);
-    const useGross = Boolean(scope && !has(operatingProfit) && !has(operatingMargin) && (has(grossProfit) || has(grossMargin)));
-    const profit = useGross ? grossProfit : operatingProfit;
-    const margin = useGross ? grossMargin : operatingMargin;
+    const types = [[operatingProfit,operatingMargin,"영업이익","영업이익률"]];
+    if (scope) types.push([categoryProfit,categoryMargin,"카테고리 이익","카테고리 이익률"],
+        [grossProfit,grossMargin,"매출총이익","매출총이익률"]);
+    const [profit,margin,profitLabel,marginLabel] = types.find(([p,m])=>has(p)||has(m)) || types[0];
     const unit = row => row?.[unitColumn]?.replaceAll("*", "").split(/[·/]/)[0].trim();
     const monetaryUnit = unit(revenue) || unit(profit) || "";
     if (revenue && profit && compact(unit(revenue)) !== compact(unit(profit))) return null;
-    const items = quarters.map((quarter, i) => ({
-        quarter, revenue: currentValue(revenue, i), profit: currentValue(profit, i), margin: currentValue(margin, i)
-    })).reverse();
+    const items = quarters.map((quarter,i)=>{
+        const sales=currentValue(revenue,i), income=currentValue(profit,i);
+        const rate=currentValue(margin,i) ?? (sales>0 && income!==null ? Math.round(1000*income/sales)/10 : null);
+        return {quarter,revenue:sales,profit:income,margin:rate};
+    }).reverse();
     return items.some(item => item.revenue !== null || item.profit !== null || item.margin !== null)
-        ? {items, monetaryUnit, scope: scope || "전사",
-            profitLabel: useGross ? "매출총이익" : "영업이익",
-            marginLabel: useGross ? "매출총이익률" : "영업이익률"}
+        ? {items, monetaryUnit, scope: scope || "전사", profitLabel, marginLabel}
         : null;
 }
 
@@ -642,7 +641,7 @@ const chartNumber = new Intl.NumberFormat("ko-KR",{maximumFractionDigits:4});
 let activeChartInspection;
 
 function shortQuarter(quarter) {
-    const parts=quarter.match(/(?:FY\s*)?(\d{4})\s*[-/]?\s*Q([1-4])\b/i);
+    const parts=quarter.match(/(?:FY\s*)?(\d{4}|\d{2})\s*[-/]?\s*Q([1-4])\b/i);
     return parts ? parts[2]+"Q"+parts[1].slice(-2) : quarter;
 }
 
@@ -1036,7 +1035,7 @@ function fcfQuarterData(headers, allRows, quarters, fcfRow) {
         return choices.find(row=>fcfMetric(row[scope])===fcfMetric(fcfRow[scope])) || choices[0];
     };
     const ocf = linked(/^(?:영업현금흐름|영업활동현금흐름|OCF|OPERATINGCASHFLOW)$/);
-    const capex = linked(/^(?:CAPEX|설비투자|자본적지출)$/);
+    const capex = linked(/^(?:(?:현금)?CAPEX|설비투자|자본적지출)$/);
     const points = quarters.map((quarter,i)=>{
         const j = 3 + i*3;
         const capexValue = quarterlyNumber(capex?.[j]);
@@ -1211,7 +1210,7 @@ function renderQuarterScopes(parent, headers, rows, quarters, onSelect, report =
                 renderFCFFormula(detail);
             }
         } else {
-            const history = quarterHistory(headers, entry.rows, quarters, entry.chartScope);
+            const history = quarterHistory(headers, entry.chartScope ? entry.rows : rows, quarters, entry.chartScope);
             if (history) renderQuarterHistory(chart, history);
             else if (choices.length > 1) element(chart, "p", "이 범위는 차트에 표시할 지표가 없습니다.").className = "note";
         }
@@ -1953,25 +1952,26 @@ const reportSectionOrder = [
     [/^(?:재무|실적·추정치|분기별 실적|최근 8개 분기 실적)|실적[·/와 ]+가이던스/, "실적·추정치"],
     [/밸류에이션|^가치평가/, "밸류에이션"],
     [/^(?:기업\s*요약|전분기\s*가설|기업\s*개요)/, "기업 요약과 전분기 가설 검증"],
-    [/^(?:최근\s*30일|뉴스|공시와 거시)/, "최근 30일 뉴스·공시"],
     [/^(?:차트|기술적\s*분석)/, "차트·기술적 분석"],
     [/^(?:강세론|강세\s*대\s*약세)/, "강세론 vs 약세론"],
     [/^컨콜\s*비교/, "컨콜 비교·가이던스 변화", true],
     [/^향후\s*투자\s*계획/, "향후 투자 계획", true],
     [/^투자자\s*관점/, "투자자 관점"],
-    [/^(?:촉매|리스크|위험\s*및\s*확인)/, "촉매·리스크"]
+    [/^(?:촉매|리스크|위험\s*및\s*확인)/, "촉매·리스크"],
+    [/^(?:최근\s*30일|뉴스|공시와 거시)/, "최근 30일 주요 뉴스·공시"]
 ];
 
 const overseasSectionOrder = [
     [/^(?:실적|재무|분기별 실적)/, "실적·추정치"],
     [/밸류에이션|^가치평가/, "밸류에이션"],
-    [/^(?:촉매|리스크|위험|최근\s*30일|뉴스|공시와 거시)/, "촉매·리스크"],
     [/^(?:기업\s*요약|전분기\s*가설|기업\s*개요)/, "기업요약과 전분기 가설 검증"],
     [/^(?:차트|기술적\s*분석)/, "차트분석"],
     [/^(?:강세론|강세\s*대\s*약세)/, "강세론·약세론"],
     [/^컨콜\s*비교/, "컨콜 비교·가이던스 변화", true],
     [/^향후\s*투자\s*계획/, "향후 투자 계획", true],
-    [/^투자자\s*관점/, "투자자 관점"]
+    [/^투자자\s*관점/, "투자자 관점"],
+    [/^(?:촉매|리스크|위험)/, "촉매·리스크"],
+    [/^(?:최근\s*30일|뉴스|공시와 거시)/, "최근 30일 주요 뉴스·공시", true]
 ];
 const overseasFormat = "해외기업 실적·컨콜";
 
@@ -2017,8 +2017,12 @@ function orderedReport(lines, reorderSections = true, overseas = false) {
         }
         if(overseas){
             arranged=sectionOrder.flatMap(([, , optional],rank)=>known.has(rank)?[known.get(rank)]:optional?[]:[{rank,lines:["확인된 내용 없음."]}]);
-            for(const section of additional) arranged[3].lines.push("",section.header.replace(/^#{1,2}/,"###"),...section.lines);
-        } else arranged = [...known.values()].sort((a,b) => a.rank - b.rank).concat(additional);
+            for(const section of additional) arranged[2].lines.push("",section.header.replace(/^#{1,2}/,"###"),...section.lines);
+        } else {
+            const newsRank=sectionOrder.length-1;
+            arranged = [...known.values()].filter(section=>section.rank!==newsRank).sort((a,b) => a.rank-b.rank).concat(additional);
+            if (known.has(newsRank)) arranged.push(known.get(newsRank));
+        }
     }
     const report = arranged.flatMap(section => [
         reorderSections && section.rank >= 0
