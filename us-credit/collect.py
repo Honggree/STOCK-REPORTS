@@ -59,6 +59,22 @@ DOLLAR_URL = ("https://www.federalreserve.gov/datadownload/Output.aspx?rel=H10&s
               "&lastobs={n}&from=&to=&filetype=csv&label=include&layout=seriescolumn&type=package")
 DOLLAR_PAGE = "https://www.federalreserve.gov/releases/h10/"
 WEEKLY_KEEP = 60
+CPI_PAGE = "https://www.bls.gov/news.release/cpi.htm"
+# 미국 매크로 '월별 CPI' 소형 차트 · BLS 지수에서 전월비·전년비를 계산한다(소수 첫째 자리).
+CPI_DETAIL = [
+    ("headline", "헤드라인", "CUSR0000SA0", True), ("core", "근원", "CUSR0000SA0L1E", True),
+    ("shelter", "주거비", "CUSR0000SAH1", True), ("energy", "에너지", "CUSR0000SA0E", True),
+    ("gasoline", "휘발유", "CUSR0000SETB01", True), ("fuelOil", "연료유", "CUSR0000SEHE01", True),
+    ("itGoods", "IT 상품", "CUSR0000SEEEC", True), ("computers", "컴퓨터·주변기기·스마트홈", "CUUR0000SEEE01", False),
+]
+CPI_MONTHS = 7
+ISM_KEEP = 12
+ISM_LIST = "https://www.prnewswire.com/news/institute-for-supply-management/"
+MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august",
+               "september", "october", "november", "december")
+# ISM 'Manufacturing at a Glance' 표의 행 이름 → 저장 키
+ISM_ROWS = (("pmi", r"Manufacturing PMI\s*®?"), ("newOrders", r"New Orders"), ("inventories", r"(?<=\d )Inventories"),
+            ("customersInventories", r"Customers[’'] Inventories"), ("prices", r"Prices"))
 
 SERIES = {
     "ust2y": {"label": "미 국채 2년", "source": "미 재무부 Daily Treasury Par Yield Curve", "sourceUrl": TREASURY_PAGE,
@@ -243,6 +259,82 @@ def jobs(http: Http, now: datetime) -> dict[str, list]:
     return out
 
 
+def cpi_detail(http: Http, now: datetime) -> dict:
+    # 전월비는 계절조정 지수, 전년비는 BLS 발표 관행대로 비계절조정 지수로 계산한다.
+    unadjusted = lambda series_id: series_id.replace("CUSR", "CUUR", 1)
+    ids = sorted({row[2] for row in CPI_DETAIL} | {unadjusted(row[2]) for row in CPI_DETAIL})
+    body = {"seriesid": ids, "startyear": str(now.year - 2), "endyear": str(now.year)}
+    try:
+        result = json.loads(http.post_json(BLS_V1, body))
+    except ValueError as error:
+        raise SourceError("BLS API 응답 형식 오류") from error
+    if result.get("status") != "REQUEST_SUCCEEDED":
+        raise SourceError("BLS API · " + "; ".join(result.get("message") or ["요청 실패"]))
+    indexes: dict[str, dict[str, float]] = {}
+    for series in result.get("Results", {}).get("series", []):
+        values = {}
+        for row in series.get("data", []):
+            period, value = row.get("period", ""), number(row.get("value"))
+            if re.fullmatch(r"M(0[1-9]|1[0-2])", period) and value is not None:
+                values[f"{row['year']}-{period[1:]}"] = value
+        indexes[series.get("seriesID")] = values
+    out = []
+    for key, label, series_id, adjusted in CPI_DETAIL:
+        values = indexes.get(series_id) or {}
+        months = sorted(values)
+        mom = [[m, round((values[m] / values[p] - 1) * 100, 1)] for p, m in zip(months, months[1:])]
+        if len(mom) < 2:
+            raise SourceError(f"BLS {series_id} 관측치 부족")
+        last = months[-1]
+        year_ago = f"{int(last[:4]) - 1}{last[4:]}"
+        raw = indexes.get(unadjusted(series_id)) or {}
+        yoy = round((raw[last] / raw[year_ago] - 1) * 100, 1) if last in raw and year_ago in raw else None
+        out.append({"key": key, "label": label, "id": series_id, "seasonallyAdjusted": adjusted,
+                    "mom": mom[-CPI_MONTHS:], "yoy": yoy})
+    as_of = max(row["mom"][-1][0] for row in out)
+    return {"_cpiDetail": {"asOf": as_of, "source": "BLS 소비자물가 지수(전월비·전년비는 지수로 계산)", "sourceUrl": CPI_PAGE, "series": out}}
+
+
+def html_text(page: str) -> str:
+    page = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", page)
+    page = re.sub(r"<[^>]+>", " ", page).replace("&nbsp;", " ").replace("&amp;", "&").replace("&#174;", "®").replace("&#8217;", "’")
+    return re.sub(r"\s+", " ", page)
+
+
+def ism_report(text: str, period: str) -> dict:
+    title = f"MANUFACTURING AT A GLANCE {MONTH_NAMES[int(period[5:]) - 1].capitalize()} {period[:4]}"
+    at = text.find(title)
+    if at < 0:
+        raise SourceError(f"ISM 보고서 기준월 확인 실패 · {period}")
+    glance = text[at:text.find("OVERALL ECONOMY", at)]
+    values = {}
+    for key, label in ISM_ROWS:
+        match = re.search(label + r"\s+(\d{2}(?:\.\d)?)\s+\d{2}(?:\.\d)?\s+[+-]?\d", glance)
+        if not match:
+            raise SourceError(f"ISM 표 항목 파싱 실패 · {period} · {key}")
+        values[key] = float(match[1])
+    return values
+
+
+def ism_history(http: Http, previous: dict | None) -> dict:
+    """ISM이 PR Newswire로 배포한 월간 보고서 목록에서 아직 없는 달만 읽어 월별 이력을 만든다."""
+    old = (previous or {}).get("ismHistory") or {}
+    months = {month: dict(values) for month, values in (old.get("months") or {}).items()}
+    pattern = (r'href="(/news-releases/manufacturing-pmi-at-[0-9-]+-(' + "|".join(MONTH_NAMES) +
+               r')-(\d{4})-ism-manufacturing-pmi-report-\d+\.html)"')
+    links = {}
+    for link, month, year in re.findall(pattern, http.get_text(ISM_LIST), flags=re.I):
+        links.setdefault(f"{year}-{MONTH_NAMES.index(month.lower()) + 1:02d}", "https://www.prnewswire.com" + link)
+    if not links and not months:
+        raise SourceError("ISM 보고서 목록 파싱 실패")
+    for period in sorted(links)[-ISM_KEEP:]:
+        if period not in months:
+            months[period] = {**ism_report(html_text(http.get_text(links[period])), period), "url": links[period]}
+    return {"source": "ISM 제조업 보고서 'Manufacturing at a Glance' 표(PR Newswire 배포 원문)",
+            "sourceUrl": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/",
+            "months": dict(sorted(months.items())[-ISM_KEEP:])}
+
+
 def claims(http: Http) -> dict[str, list]:
     reader = csv.DictReader(io.StringIO(http.get_text(CLAIMS_URL)))
     if not reader.fieldnames or not {"st", "rptdate", "c3"} <= set(reader.fieldnames):
@@ -333,25 +425,43 @@ def collect(previous: dict | None, http: Http, now: datetime, macro_path: Path =
     loaders = ((lambda: treasury(http, now), ("ust2y", "ust10y")), (lambda: ebp(http), ("gz", "ebp")),
                (lambda: oil(http, now), ("wti", "brent")), (lambda: jobs(http, now), ("payrolls", "unrate")),
                (lambda: claims(http), ("claims",)), (lambda: real_yield(http, now), ("real10y",)),
-               (lambda: fsi(http), ("fsi",)), (lambda: dollar(http), ("dollar",)))
+               (lambda: fsi(http), ("fsi",)), (lambda: dollar(http), ("dollar",)), (lambda: cpi_detail(http, now), ()))
     fsi_parts = (previous or {}).get("fsiParts")
+    cpi = (previous or {}).get("cpiDetail")
+    if cpi:
+        cpi = {**cpi, "status": "delayed"}
     for loader, keys in loaders:
         try:
             try:
                 result = loader()
             except SourceError:
                 result = loader()  # 일시적 오류(빈 응답·점검 페이지)에 대비해 한 번 더 시도
-
             fsi_parts = result.pop("_fsiParts", fsi_parts)
+            if "_cpiDetail" in result:
+                fresh = result.pop("_cpiDetail")
+                # 이전 기준월 응답으로 더 최신 자료를 덮어쓰지 않는다.
+                if not cpi or fresh["asOf"] >= cpi.get("asOf", ""):
+                    cpi = {**fresh, "status": "updated", "checkedAt": at}
+                else:
+                    cpi = {**cpi, "status": "stale", "checkedAt": at}
             fetched.update(result)
         except (SourceError, KeyError, ValueError) as error:
             for key in keys:
                 fetched[key], errors[key] = None, str(error)[:300]
     series = {key: merge_series(key, old.get(key), fetched.get(key), errors.get(key), at) for key in SERIES}
     policy = policy_rate(macro_path) or (previous or {}).get("policy")
+    ism = (previous or {}).get("ismHistory")
+    try:
+        try:
+            ism = {**ism_history(http, previous), "status": "updated", "checkedAt": at}
+        except SourceError:
+            ism = {**ism_history(http, previous), "status": "updated", "checkedAt": at}
+    except (SourceError, KeyError, ValueError) as error:
+        ism = {**ism, "status": "delayed", "error": str(error)[:300]} if ism else None
     return {"schemaVersion": SCHEMA, "run": {"at": at, "succeeded": sum(s["status"] != "delayed" for s in series.values()),
                                              "failed": sum(s["status"] == "delayed" for s in series.values())},
-            "series": series, "policy": policy, "fsiParts": fsi_parts,
+            "series": series, "policy": policy, "fsiParts": fsi_parts, "cpiDetail": cpi,
+            "ismHistory": ism,
             "mortgage": {"status": "manual", "label": "수동 입력 · Freddie Mac 약관상 자동 수집 보류",
                          "sourceUrl": "https://www.freddiemac.com/pmms"},
             "notice": "공식 원자료 관측치. 해석·코멘트는 화면에서 별도 표시."}
@@ -381,6 +491,23 @@ def validate(data: dict, previous: dict | None = None, now: datetime | None = No
         url = row.get("sourceUrl", "")
         if not url.startswith(ALLOWED_HOSTS):
             problems.append(f"{key}: 허용되지 않은 출처 링크")
+    cpi = data.get("cpiDetail")
+    if cpi:
+        if cpi.get("asOf", "") > today[:7]:
+            problems.append("cpiDetail: 미래 기준월")
+        for row in cpi.get("series") or []:
+            months = [m for m, _ in row.get("mom") or []]
+            if months != sorted(set(months)) or any(not isinstance(v, (int, float)) or not -60 <= v <= 60 for _, v in row["mom"]):
+                problems.append(f"cpiDetail.{row.get('key')}: 월 순서 또는 값 범위 오류")
+        old_cpi = (previous or {}).get("cpiDetail") or {}
+        if old_cpi.get("asOf") and cpi.get("asOf", "") < old_cpi["asOf"]:
+            problems.append(f"cpiDetail: 기준월 역행 {old_cpi['asOf']} → {cpi.get('asOf')}")
+    for month, values in ((data.get("ismHistory") or {}).get("months") or {}).items():
+        numbers = [values.get(key) for key, _ in ISM_ROWS]
+        if (not re.fullmatch(r"\d{4}-\d{2}", month) or month > today[:7]
+                or any(not (isinstance(v, (int, float)) and 0 <= v <= 100) for v in numbers)
+                or not str(values.get("url", "")).startswith("https://www.prnewswire.com/news-releases/")):
+            problems.append(f"ismHistory.{month}: 형식 또는 값 범위 오류")
     return problems
 
 

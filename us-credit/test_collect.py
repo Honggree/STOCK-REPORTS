@@ -40,6 +40,36 @@ BLS_JSON = json.dumps({"status": "REQUEST_SUCCEEDED", "message": [], "Results": 
                                            (("M11", "159209"), ("M10", "159215"), ("M09", "159071"), ("M08", "158990"), ("M13", "1"))]},
     {"seriesID": "LNS14000000", "data": [{"year": "2026", "period": p, "value": v} for p, v in
                                          (("M11", "4.0"), ("M10", "4.1"), ("M09", "4.2"), ("M08", "4.2"))]}]}})
+def cpi_json(last_month=11):
+    # 지수 100에서 매달 1%씩 오르고, 2025년 같은 달은 90 · 휘발유만 마지막 달 −10%
+    series = []
+    ids = {row[2] for row in collect.CPI_DETAIL} | {row[2].replace("CUSR", "CUUR") for row in collect.CPI_DETAIL}
+    for series_id in sorted(ids):
+        data = [{"year": "2025", "period": f"M{last_month:02d}", "value": "90"}]
+        level = 100.0
+        for month in range(1, last_month + 1):
+            if series_id.endswith("SETB01") and month == last_month:
+                level *= 0.9
+            elif month > 1:
+                level *= 1.01
+            data.append({"year": "2026", "period": f"M{month:02d}", "value": f"{level:.3f}"})
+        data.append({"year": "2026", "period": "M13", "value": "1"})
+        series.append({"seriesID": series_id, "data": data})
+    return json.dumps({"status": "REQUEST_SUCCEEDED", "message": [], "Results": {"series": series}})
+
+
+CPI_JSON = cpi_json()
+
+
+def ism_html(month):
+    name = collect.MONTH_NAMES[month - 1].capitalize()
+    base = 40 + month
+    return (f"<p>MANUFACTURING AT A GLANCE {name} 2026</p><table><tr><td>Manufacturing PMI&#174;</td><td>{base}.4</td><td>50.0</td><td>+1.0</td></tr>"
+            f"<tr><td>New Orders</td><td>{base}.9</td><td>50.0</td><td>+1.0</td></tr>"
+            f"<tr><td>Production</td><td>50.0</td><td>50.0</td><td>0.0</td></tr>"
+            f"<tr><td>Inventories</td><td>51.0</td><td>50.0</td><td>+1.0</td></tr>"
+            f"<tr><td>Customers&#8217; Inventories</td><td>42.6</td><td>41.6</td><td>+1.0</td></tr>"
+            f"<tr><td>Prices</td><td>70.2</td><td>75.2</td><td>-5.0</td></tr></table><p>OVERALL ECONOMY</p>")
 STATES = [f"S{i:02d}" for i in range(52)]
 CLAIMS_CSV = ('"st","rptdate","c1","c2","c3"\n'
               + "".join(f'"{s}","2026-11-28",47,2026-11-21,4000\n' for s in STATES)
@@ -54,16 +84,20 @@ DOLLAR_CSV = ('"Series Description","Broad Dollar Index -- Nominal, Daily","Majo
 
 
 class FakeHttp(collect.Http):
-    def __init__(self, years=None, ebp=EBP_CSV, fail=(), oil=None, bls=BLS_JSON, claims=CLAIMS_CSV):
+    def __init__(self, years=None, ebp=EBP_CSV, fail=(), oil=None, bls=BLS_JSON, claims=CLAIMS_CSV, cpi=None):
+        cpi = cpi or CPI_JSON
         self.years = years or {2026: treasury_csv([("12/10/2026", 4.78, 4.93), ("12/09/2026", 4.78, 4.92), ("12/08/2026", 4.83, 5.01)])}
         self.ebp, self.fail, self.calls = ebp, set(fail), []
         self.oil = oil or OIL
-        self.bls, self.claims = bls, claims
+        self.bls, self.claims, self.cpi = bls, claims, cpi
+        self.ism_months = [(10, "october"), (11, "november")]
 
     def post_json(self, url, body):
         self.calls.append(url)
         if "bls" in self.fail:
             raise collect.SourceError("HTTP Error 429")
+        if "CUUR0000SA0" in body["seriesid"]:
+            return self.cpi
         return self.bls
 
     def get_text(self, url):
@@ -76,6 +110,14 @@ class FakeHttp(collect.Http):
             return FSI_CSV
         if "datadownload" in url:
             return DOLLAR_CSV
+        if "prnewswire" in url:
+            if "ism" in self.fail:
+                raise collect.SourceError("HTTP Error 403")
+            if url == collect.ISM_LIST:
+                return "".join(f'<a href="/news-releases/manufacturing-pmi-at-5{m}-{name}-2026-ism-manufacturing-pmi-report-{900 + m}.html">x</a>'
+                               for m, name in self.ism_months)
+            month = int(url.rsplit("-", 1)[1].split(".")[0]) - 900
+            return ism_html(month)
         if "eia.gov" in url:
             if "oil" in self.fail:
                 raise collect.SourceError("timed out")
@@ -224,6 +266,39 @@ class CreditTests(unittest.TestCase):
         self.assertEqual(data["fsiParts"]["date"], "2026-12-08")
         bad = self.run_collect(http=FakeHttp(claims='"a","b"\n1,2\n'))
         self.assertIn("형식", bad["series"]["claims"]["error"])
+
+    def test_cpi_detail_mom_yoy(self):
+        data = self.run_collect()
+        cpi = data["cpiDetail"]
+        self.assertEqual(cpi["asOf"], "2026-11")
+        head = next(row for row in cpi["series"] if row["key"] == "headline")
+        self.assertEqual(len(head["mom"]), 7)
+        self.assertEqual(head["mom"][-1], ["2026-11", 1.0])
+        gas = next(row for row in cpi["series"] if row["key"] == "gasoline")
+        self.assertEqual(gas["mom"][-1], ["2026-11", -10.0])
+        self.assertIsNotNone(head["yoy"])
+        self.assertFalse(next(r for r in cpi["series"] if r["key"] == "computers")["seasonallyAdjusted"])
+        # 이전 기준월 응답은 최신 자료를 덮어쓰지 않는다
+        older = self.run_collect(data, FakeHttp(cpi=cpi_json(10)))
+        self.assertEqual(older["cpiDetail"]["asOf"], "2026-11")
+        self.assertEqual(older["cpiDetail"]["status"], "stale")
+        failed = self.run_collect(data, FakeHttp(fail={"bls"}))
+        self.assertEqual(failed["cpiDetail"]["status"], "delayed")
+        self.assertEqual(collect.validate(data, now=NOW), [])
+
+    def test_ism_history_reads_only_new_reports(self):
+        data = self.run_collect()
+        months = data["ismHistory"]["months"]
+        self.assertEqual(list(months), ["2026-10", "2026-11"])
+        self.assertEqual(months["2026-11"]["pmi"], 51.4)
+        self.assertEqual(months["2026-11"]["customersInventories"], 42.6)
+        self.assertEqual(collect.validate(data, now=NOW), [])
+        http = FakeHttp()
+        self.run_collect(data, http)
+        self.assertEqual([url for url in http.calls if "prnewswire" in url], [collect.ISM_LIST])  # 이미 있는 달은 다시 받지 않음
+        failed = self.run_collect(data, FakeHttp(fail={"ism"}))
+        self.assertEqual(failed["ismHistory"]["status"], "delayed")
+        self.assertEqual(failed["ismHistory"]["months"], months)
 
     def test_main_dry_run_and_validate(self):
         out = Path(self.tmp.name) / "out.json"

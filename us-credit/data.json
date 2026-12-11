@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "run": {
-  "at": "2026-12-11T07:10:44Z",
+  "at": "2026-12-11T07:22:36Z",
   "succeeded": 12,
   "failed": 0
  },
@@ -14,9 +14,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T06:21:15Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-12-10",
    "points": [
     [
@@ -290,9 +290,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T06:21:15Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-12-10",
    "points": [
     [
@@ -566,9 +566,9 @@
    "unit": "%p",
    "license": "연준 공개 연구자료",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T06:21:15Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-10-01",
    "points": [
     [
@@ -678,9 +678,9 @@
    "unit": "%p",
    "license": "연준 공개 연구자료",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T06:21:15Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-10-01",
    "points": [
     [
@@ -790,9 +790,9 @@
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T06:42:59Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-12-08",
    "points": [
     [
@@ -1066,9 +1066,9 @@
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T06:42:59Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-12-08",
    "points": [
     [
@@ -1342,9 +1342,9 @@
    "unit": "천 명",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1454,9 +1454,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1566,9 +1566,9 @@
    "unit": "건",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-12-05",
    "points": [
     [
@@ -1822,9 +1822,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-12-10",
    "points": [
     [
@@ -2098,9 +2098,9 @@
    "unit": "지수(0=평균)",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-12-08",
    "points": [
     [
@@ -2367,16 +2367,16 @@
    "error": null
   },
   "dollar": {
-   "label": "새 관측치 반영",
+   "label": "새 관측치 없음",
    "source": "연준 H.10 · JRXWTFB_N.B",
    "sourceUrl": "https://www.federalreserve.gov/releases/h10/",
    "frequency": "일간",
    "unit": "지수(2006.1=100)",
    "license": "연준 공개 통계",
-   "status": "updated",
-   "checkedAt": "2026-12-11T07:10:44Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-11T07:22:36Z",
    "collectedAt": "2026-12-11T07:10:44Z",
-   "lastSuccessAt": "2026-12-11T07:10:44Z",
+   "lastSuccessAt": "2026-12-11T07:22:36Z",
    "asOf": "2026-12-04",
    "points": [
     [
@@ -2661,6 +2661,391 @@
   "Safe assets": -0.303,
   "Funding": -0.148,
   "Volatility": 0.038
+ },
+ "cpiDetail": {
+  "asOf": "2026-11",
+  "source": "BLS 소비자물가 지수(전월비·전년비는 지수로 계산)",
+  "sourceUrl": "https://www.bls.gov/news.release/cpi.htm",
+  "series": [
+   {
+    "key": "headline",
+    "label": "헤드라인",
+    "id": "CUSR0000SA0",
+    "seasonallyAdjusted": true,
+    "mom": [
+     [
+      "2026-05",
+      0.5
+     ],
+     [
+      "2026-06",
+      -0.4
+     ],
+     [
+      "2026-07",
+      0.1
+     ],
+     [
+      "2026-08",
+      0.4
+     ],
+     [
+      "2026-09",
+      0.6
+     ],
+     [
+      "2026-10",
+      0.4
+     ],
+     [
+      "2026-11",
+      -0.1
+     ]
+    ],
+    "yoy": 3.7
+   },
+   {
+    "key": "core",
+    "label": "근원",
+    "id": "CUSR0000SA0L1E",
+    "seasonallyAdjusted": true,
+    "mom": [
+     [
+      "2026-05",
+      0.2
+     ],
+     [
+      "2026-06",
+      -0.0
+     ],
+     [
+      "2026-07",
+      0.2
+     ],
+     [
+      "2026-08",
+      0.3
+     ],
+     [
+      "2026-09",
+      0.3
+     ],
+     [
+      "2026-10",
+      0.3
+     ],
+     [
+      "2026-11",
+      0.2
+     ]
+    ],
+    "yoy": 2.9
+   },
+   {
+    "key": "shelter",
+    "label": "주거비",
+    "id": "CUSR0000SAH1",
+    "seasonallyAdjusted": true,
+    "mom": [
+     [
+      "2026-05",
+      0.3
+     ],
+     [
+      "2026-06",
+      0.1
+     ],
+     [
+      "2026-07",
+      0.1
+     ],
+     [
+      "2026-08",
+      0.3
+     ],
+     [
+      "2026-09",
+      0.4
+     ],
+     [
+      "2026-10",
+      0.3
+     ],
+     [
+      "2026-11",
+      0.4
+     ]
+    ],
+    "yoy": 3.7
+   },
+   {
+    "key": "energy",
+    "label": "에너지",
+    "id": "CUSR0000SA0E",
+    "seasonallyAdjusted": true,
+    "mom": [
+     [
+      "2026-05",
+      3.9
+     ],
+     [
+      "2026-06",
+      -5.7
+     ],
+     [
+      "2026-07",
+      -1.5
+     ],
+     [
+      "2026-08",
+      2.1
+     ],
+     [
+      "2026-09",
+      5.2
+     ],
+     [
+      "2026-10",
+      0.7
+     ],
+     [
+      "2026-11",
+      -4.6
+     ]
+    ],
+    "yoy": 13.9
+   },
+   {
+    "key": "gasoline",
+    "label": "휘발유",
+    "id": "CUSR0000SETB01",
+    "seasonallyAdjusted": true,
+    "mom": [
+     [
+      "2026-05",
+      7.0
+     ],
+     [
+      "2026-06",
+      -9.7
+     ],
+     [
+      "2026-07",
+      -2.9
+     ],
+     [
+      "2026-08",
+      3.9
+     ],
+     [
+      "2026-09",
+      9.1
+     ],
+     [
+      "2026-10",
+      1.0
+     ],
+     [
+      "2026-11",
+      -8.6
+     ]
+    ],
+    "yoy": 22.2
+   },
+   {
+    "key": "fuelOil",
+    "label": "연료유",
+    "id": "CUSR0000SEHE01",
+    "seasonallyAdjusted": true,
+    "mom": [
+     [
+      "2026-05",
+      3.8
+     ],
+     [
+      "2026-06",
+      -9.2
+     ],
+     [
+      "2026-07",
+      -1.7
+     ],
+     [
+      "2026-08",
+      10.1
+     ],
+     [
+      "2026-09",
+      15.3
+     ],
+     [
+      "2026-10",
+      2.0
+     ],
+     [
+      "2026-11",
+      -12.0
+     ]
+    ],
+    "yoy": 51.9
+   },
+   {
+    "key": "itGoods",
+    "label": "IT 상품",
+    "id": "CUSR0000SEEEC",
+    "seasonallyAdjusted": true,
+    "mom": [
+     [
+      "2026-05",
+      -0.1
+     ],
+     [
+      "2026-06",
+      -0.9
+     ],
+     [
+      "2026-07",
+      1.4
+     ],
+     [
+      "2026-08",
+      0.1
+     ],
+     [
+      "2026-09",
+      0.9
+     ],
+     [
+      "2026-10",
+      0.4
+     ],
+     [
+      "2026-11",
+      -0.1
+     ]
+    ],
+    "yoy": -2.0
+   },
+   {
+    "key": "computers",
+    "label": "컴퓨터·주변기기·스마트홈",
+    "id": "CUUR0000SEEE01",
+    "seasonallyAdjusted": false,
+    "mom": [
+     [
+      "2026-05",
+      0.2
+     ],
+     [
+      "2026-06",
+      -0.7
+     ],
+     [
+      "2026-07",
+      3.5
+     ],
+     [
+      "2026-08",
+      3.8
+     ],
+     [
+      "2026-09",
+      1.4
+     ],
+     [
+      "2026-10",
+      0.5
+     ],
+     [
+      "2026-11",
+      -2.5
+     ]
+    ],
+    "yoy": 10.5
+   }
+  ],
+  "status": "updated",
+  "checkedAt": "2026-12-11T07:22:36Z"
+ },
+ "ismHistory": {
+  "source": "ISM 제조업 보고서 'Manufacturing at a Glance' 표(PR Newswire 배포 원문)",
+  "sourceUrl": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/",
+  "months": {
+   "2026-03": {
+    "pmi": 52.7,
+    "newOrders": 53.5,
+    "inventories": 47.1,
+    "customersInventories": 40.1,
+    "prices": 78.3,
+    "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-52-7-march-2026-ism-manufacturing-pmi-report-302730721.html"
+   },
+   "2026-04": {
+    "pmi": 52.7,
+    "newOrders": 54.1,
+    "inventories": 49.0,
+    "customersInventories": 39.1,
+    "prices": 84.6,
+    "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-52-7-april-2026-ism-manufacturing-pmi-report-302759226.html"
+   },
+   "2026-05": {
+    "pmi": 54.0,
+    "newOrders": 56.8,
+    "inventories": 49.9,
+    "customersInventories": 42.7,
+    "prices": 82.1,
+    "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-54-may-2026-ism-manufacturing-pmi-report-302786165.html"
+   },
+   "2026-06": {
+    "pmi": 53.3,
+    "newOrders": 56.0,
+    "inventories": 51.4,
+    "customersInventories": 42.3,
+    "prices": 73.0,
+    "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-53-3-june-2026-ism-manufacturing-pmi-report-302814991.html"
+   },
+   "2026-07": {
+    "pmi": 55.6,
+    "newOrders": 56.7,
+    "inventories": 51.2,
+    "customersInventories": 40.7,
+    "prices": 71.1,
+    "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-6-july-2026-ism-manufacturing-pmi-report-302840669.html"
+   },
+   "2026-08": {
+    "pmi": 54.6,
+    "newOrders": 53.7,
+    "inventories": 50.6,
+    "customersInventories": 42.8,
+    "prices": 71.1,
+    "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-54-6-august-2026-ism-manufacturing-pmi-report-302865127.html"
+   },
+   "2026-09": {
+    "pmi": 54.5,
+    "newOrders": 55.3,
+    "inventories": 48.6,
+    "customersInventories": 41.6,
+    "prices": 77.9,
+    "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-54-5-september-2026-ism-manufacturing-pmi-report-302894520.html"
+   },
+   "2026-10": {
+    "pmi": 55.5,
+    "newOrders": 55.5,
+    "inventories": 51.4,
+    "customersInventories": 41.6,
+    "prices": 75.2,
+    "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-5-october-2026-ism-manufacturing-pmi-report-302925617.html"
+   },
+   "2026-11": {
+    "pmi": 55.4,
+    "newOrders": 56.9,
+    "inventories": 51.0,
+    "customersInventories": 42.6,
+    "prices": 70.2,
+    "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html"
+   }
+  },
+  "status": "updated",
+  "checkedAt": "2026-12-11T07:22:36Z"
  },
  "mortgage": {
   "status": "manual",
