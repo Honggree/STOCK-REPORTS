@@ -437,6 +437,43 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .macro-chart text { fill:var(--muted); font:12px system-ui,sans-serif }
 .us-lens-verdict { margin:0 0 12px; padding:12px 16px; border:1px solid #6c548e; border-radius:12px; background:#2a2140; font-size:1.02rem; line-height:1.55 }
 .us-lens-verdict strong { color:#f3eaff }
+.bat-page { --bat-1:#338ced; --bat-2:#e76624; --bat-3:#00a888; --bat-other:#5d6a85 }
+.bat-tone { margin:0 }
+.bat-chip { display:inline-block; padding:2px 10px; border-radius:999px; font-weight:750; border:1px solid var(--line); background:var(--raised) }
+.bat-chip[data-tone="긍정"],.bat-status[data-view="개선"] { color:#8fe0c2 }
+.bat-chip[data-tone="부정"],.bat-status[data-status="병목"],.bat-status[data-view="악화"] { color:#ffb4bd }
+.bat-chip[data-tone="중립"],.bat-status[data-status="타이트"],.bat-status[data-status="혼재"] { color:#f5d78b }
+.bat-status[data-status="과잉"] { color:#9dbafe }
+.bat-status[data-status="균형"],.bat-status[data-status="미확인"],.bat-status[data-view="보합"] { color:var(--muted) }
+.bat-driver { font-size:1.05rem; font-weight:650 }
+.bat-chain { list-style:none; margin:12px 0 6px; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:10px; counter-reset:bat }
+.bat-chain > li { position:relative; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
+.bat-chain h3 { margin:0 0 4px; font-size:1rem }
+.bat-chain h3 small { display:block; color:var(--muted); font-weight:500; font-size:.78rem }
+.bat-chain p { margin:6px 0 0; font-size:.86rem; line-height:1.45 }
+.bat-chain .bat-status { float:right; font-size:.78rem; font-weight:750 }
+.bat-chain .bat-flow { display:block; color:var(--muted); font-size:.78rem }
+.bat-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:12px; margin-block:10px }
+.bat-figure { position:relative; margin:0; border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:12px 14px }
+.bat-figure h4 { margin:0 0 2px }
+.bat-figure svg { display:block; width:100%; overflow:visible }
+.bat-figure text { fill:var(--muted); font:13px system-ui,sans-serif }
+.bat-legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin:6px 0 0; padding:0; list-style:none; font-size:.82rem }
+.bat-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-inline-end:5px; vertical-align:-1px }
+.bat-bars { display:grid; gap:6px; margin:8px 0 0; padding:0; list-style:none; font-size:.85rem }
+.bat-bars li { display:grid; grid-template-columns:minmax(84px,8.5em) minmax(0,1fr) 4.2em; align-items:center; gap:8px }
+.bat-bars span:nth-child(2) { height:14px; border-radius:0 4px 4px 0; background:var(--bat-other) }
+.bat-bars li[data-korea] span:nth-child(2) { background:var(--bat-1) }
+.bat-bars b { text-align:end; font-variant-numeric:tabular-nums }
+.bat-table :is(th,td) { white-space:normal; text-align:start; vertical-align:top; line-height:1.45 }
+.bat-table { min-width:640px }
+.bat-table th[scope="row"] { white-space:nowrap }
+.bat-callout { border-inline-start:3px solid #f5a583; padding:8px 12px; background:var(--panel); border-radius:0 10px 10px 0 }
+.bat-issues { padding-inline-start:0; list-style:none; display:grid; gap:10px }
+.bat-issues li { display:grid; grid-template-columns:6.2em minmax(0,1fr); gap:10px }
+.bat-issues time { color:var(--muted); font-variant-numeric:tabular-nums }
+.bat-issues strong { display:block }
+.bat-sources { font-size:.84rem; line-height:1.5 }
 .us-lens-table td[data-impact] { font-weight:700; text-align:center; white-space:nowrap }
 .us-lens-table td[data-impact="지지"] { color:#8fe0c2 }
 .us-lens-table td[data-impact="부담"] { color:#ffb4bd }
@@ -715,6 +752,245 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <p class="research-related"><a id="semiconductor-company-report" href="#005930" hidden>삼성전자 종목 보고서 →</a><span id="semiconductor-no-company" class="note" hidden>저장된 삼성전자 보고서가 없습니다.</span></p>
 </div>
 </section>
+</section>
+<section id="batteries-view" class="research-page bat-page" aria-labelledby="batteries-view-title" hidden>
+<p class="research-related"><a href="#industry/sector/batteries">← 배터리 섹터</a></p>
+<h1 id="batteries-view-title">배터리 산업분석</h1>
+<p id="bat-basis" class="research-basis"></p>
+<section class="macro-signal bat-signal" aria-labelledby="bat-verdict">
+<p class="bat-tone"><span id="bat-tone" class="bat-chip"></span> <span id="bat-tone-note" class="note"></span></p>
+<h2 id="bat-verdict"></h2>
+<p id="bat-driver" class="bat-driver"></p>
+<ul id="bat-points"></ul>
+<div class="macro-scenarios">
+<section aria-labelledby="bat-positive-title"><h3 id="bat-positive-title">긍정 요인</h3><ul id="bat-positive"></ul></section>
+<section aria-labelledby="bat-negative-title"><h3 id="bat-negative-title">부정 요인</h3><ul id="bat-negative"></ul></section>
+</div>
+</section>
+<section aria-labelledby="bat-chain-title">
+<h2 id="bat-chain-title">1. 산업 밸류체인</h2>
+<p id="bat-chain-lead"></p>
+<ol id="bat-chain" class="bat-chain"></ol>
+<p class="note">상태 표시는 아래 2장의 수급 판단 · 병목 = 공급이 수요를 따라가지 못하거나 비중국 공급이 부족한 단계</p>
+</section>
+<section aria-labelledby="bat-supply-title">
+<h2 id="bat-supply-title">2. 수요·공급과 병목</h2>
+<p id="bat-supply-lead"></p>
+<div id="bat-supply-charts" class="bat-charts"></div>
+<h3>단계별 수급 판단</h3>
+<div class="research-table-wrap" tabindex="0" role="region" aria-label="단계별 수급 판단"><table class="research-table bat-table">
+<thead><tr><th scope="col">단계</th><th scope="col">수급</th><th scope="col">근거(수치·기준)</th><th scope="col">2027년 방향</th></tr></thead>
+<tbody id="bat-balance"></tbody></table></div>
+<p id="bat-bottleneck" class="bat-callout"></p>
+</section>
+<section aria-labelledby="bat-pqc-title">
+<h2 id="bat-pqc-title">3. 가격·물량·원가(P/Q/C) 전망</h2>
+<p id="bat-pqc-lead"></p>
+<div id="bat-price-charts" class="bat-charts"></div>
+<div class="research-table-wrap" tabindex="0" role="region" aria-label="P/Q/C 전망"><table class="research-table bat-table">
+<thead><tr><th scope="col">단계</th><th scope="col">P 가격</th><th scope="col">Q 물량</th><th scope="col">C 원가</th><th scope="col">이익 방향</th></tr></thead>
+<tbody id="bat-pqc"></tbody></table></div>
+<h3>최근 분기 실적</h3>
+<div class="research-table-wrap" tabindex="0" role="region" aria-label="최근 분기 실적"><table class="research-table bat-table">
+<thead id="bat-results-head"></thead><tbody id="bat-results"></tbody></table></div>
+<p id="bat-results-note" class="note"></p>
+</section>
+<section aria-labelledby="bat-competition-title">
+<h2 id="bat-competition-title">4. 경쟁강도</h2>
+<p id="bat-competition-lead"></p>
+<div id="bat-share" class="bat-charts"></div>
+<div class="research-table-wrap" tabindex="0" role="region" aria-label="단계별 경쟁강도"><table class="research-table bat-table">
+<thead><tr><th scope="col">단계</th><th scope="col">집중도·점유율</th><th scope="col">해자</th><th scope="col">한국 기업 위치</th></tr></thead>
+<tbody id="bat-moats"></tbody></table></div>
+</section>
+<section aria-labelledby="bat-issues-title">
+<h2 id="bat-issues-title">5. 최근 산업 이슈</h2>
+<ol id="bat-issues" class="bat-issues"></ol>
+</section>
+<section aria-labelledby="bat-sources-title">
+<h2 id="bat-sources-title">출처와 기준</h2>
+<p class="note">실제 관측치·회사 발표·외부 기관 전망·자체 판단을 구분해 표시합니다. 외부 전망은 발표 기관과 발표 시점 기준이며, 이 화면의 판단은 투자 권유가 아닙니다.</p>
+<ol id="bat-sources" class="bat-sources"></ol>
+</section>
+<script id="battery-data" type="application/json">
+{
+  "asOf": "2026-12-11",
+  "basis": "2026.12.11 작성 · 시장 자료 2026.12.10까지 · 회사 실적은 2026년 3분기 발표 · 외부 기관 전망과 자체 판단을 구분해 표시",
+  "verdict": {
+    "tone": "중립",
+    "toneNote": "셀(미국 ESS) 긍정 · 삼원계 소재 부정 · 업종 전체로는 중립",
+    "title": "미국에서 쓸 수 있는 비중국 ESS 셀이 병목, 중국 셀과 삼원계 소재는 공급 과잉",
+    "driver": "이 산업의 주가를 움직이는 요소는 미국 ESS 수주와 AMPC(미국 생산세액공제)다. 소재주는 여기에 리튬 가격이 더해진다.",
+    "points": [
+      "수요의 무게중심이 EV에서 ESS로 이동 · 2026년 상반기 ESS 배터리 출하 461GWh(전년 대비 +71%, SNE), BNEF는 글로벌 ESS 설치를 2026년 535GWh → 2027년 638GWh로 전망",
+      "병목은 '셀 전체'가 아니라 '미국 규정(FEOC)을 통과하는 셀' · 중국 셀은 과잉인데 미국 비중국 ESS 셀은 부족해 한국 셀 3사가 정책 프리미엄을 받는 구조",
+      "주가 흐름 · KRX 2차전지 TOP10 지수 연초 2,999.63 → 9.8 3,650.73(ESS 기대 고점) → 12.9 3,190.54 · 9월 이후 조정 뒤 12월 반등"
+    ],
+    "positive": [
+      "미국 비FEOC ESS 셀 부족 · 2026년 미국 ESS 셀 수요 58GWh 대비 미국 LFP ESS 셀 능력 37GWh(S&P) · LG에너지솔루션·삼성SDI는 2028년까지 물량 확보 언급",
+      "AMPC 유지 · 셀 $35/kWh, 2029년까지 전액, 2030년 75% → 2032년 25% 단계 축소(미 세법 45X) · 미국 생산 셀 이익의 핵심",
+      "한국 셀 3사의 대형 ESS 계약 · LG에너지솔루션–테슬라 43억 달러 LFP(2027.8부터), 삼성SDI 2026년 미국 ESS 수주 60GWh 이상",
+      "유럽 EV 회복 · 2026년 1~10월 유럽 EV 판매 +31%(Benchmark) · 삼원계 양극재 물량 일부 회복"
+    ],
+    "negative": [
+      "점유율 하락 · 중국 제외 EV 배터리 시장에서 한국 3사 25.5%(2026.1~10, 전년 37.3%) · 글로벌은 12.0%",
+      "리튬 하락에 따른 양극재 재고 손실 · 탄산리튬 12.10 86,650위안/t, 연초 대비 −26.9% · 엘앤에프 3분기 영업손실, 에코프로비엠 영업이익률 2.2%",
+      "미국 EV 부진 · 북미 EV 판매 2026년 1~10월 −21%(Benchmark) · 삼원계·EV 라인 가동률 부담",
+      "이익의 AMPC 의존 · LG에너지솔루션 3분기 영업이익 7,560억 중 AMPC 4,169억(55%) · 12월 사이버공격으로 전 공장 일시 중단"
+    ]
+  },
+  "chainLead": "원료(광산·정련) → 전구체 → 4대 소재와 동박 → 셀 → 수요처(EV·ESS) 순서입니다. 소재 단계로 갈수록 중국 비중이 높고(양극재 87%, 음극재 94% 이상), 한국은 셀과 하이니켈 양극재에 강합니다.",
+  "chain": [
+    {"stage": "원료", "role": "리튬·니켈·코발트·흑연 채굴·정련", "status": "혼재", "statusLabel": "코발트 병목·니켈 과잉",
+     "korea": [{"name": "POSCO홀딩스(리튬)"}], "global": "앨버말·SQM·Ganfeng·Tianqi(리튬), 인도네시아(니켈), 콩고민주공화국(코발트)",
+     "note": "리튬은 2026년 소폭 부족 → 2027년 과잉 전환 전망 우세", "next": "전구체"},
+    {"stage": "전구체", "role": "니켈·코발트·망간 수산화물(pCAM)", "status": "미확인",
+     "korea": [{"name": "에코프로머티리얼즈"}, {"name": "포스코퓨처엠"}], "global": "GEM·Huayou·Brunp·Zoomwe",
+     "note": "한국 NCM 전구체 수입의 약 90%가 중국산(SNE) · 수급 수치 미확인", "next": "양극재"},
+    {"stage": "양극재", "role": "셀 용량·원가를 좌우하는 핵심 소재", "status": "혼재", "statusLabel": "LFP 타이트·삼원계 과잉",
+     "korea": [{"name": "에코프로비엠"}, {"name": "포스코퓨처엠"}, {"name": "엘앤에프", "symbol": "066970"}, {"name": "LG화학"}],
+     "global": "후난위넝(LFP 1위)·Ronbay·Reshine·Dynanonic", "next": "셀"},
+    {"stage": "음극재", "role": "흑연(천연·인조)", "status": "병목", "statusLabel": "중국 밖 병목",
+     "korea": [{"name": "포스코퓨처엠"}, {"name": "대주전자재료"}], "global": "Shanshan·BTR", "note": "중국 수출 통제 유예 중(2027.1.10까지)", "next": "셀"},
+    {"stage": "분리막", "role": "양·음극 절연막", "status": "타이트",
+     "korea": [{"name": "SK아이이테크놀로지"}], "global": "SEMCORP·Asahi Kasei", "next": "셀"},
+    {"stage": "전해액", "role": "리튬염(LiPF6)·용매", "status": "균형", "statusLabel": "완화",
+     "korea": [{"name": "엔켐"}, {"name": "솔브레인"}], "global": "Tinci·Capchem", "next": "셀"},
+    {"stage": "동박", "role": "음극 집전체", "status": "타이트", "statusLabel": "2027년 병목 위험",
+     "korea": [{"name": "SK넥실리스"}, {"name": "롯데에너지머티리얼즈"}], "global": "중국 업체 다수", "next": "셀"},
+    {"stage": "셀", "role": "셀·모듈·팩 제조", "status": "혼재", "statusLabel": "중국 과잉·미국 ESS 병목",
+     "korea": [{"name": "LG에너지솔루션", "symbol": "373220"}, {"name": "삼성SDI"}, {"name": "SK온"}],
+     "global": "CATL·BYD·CALB·Gotion·EVE·Panasonic·Hithium", "next": "EV·ESS"},
+    {"stage": "수요처", "role": "EV(완성차)·ESS(전력망·데이터센터)·IT", "status": "타이트", "statusLabel": "ESS 고성장",
+     "korea": [{"name": "현대차그룹"}], "global": "테슬라·GM·포드·BMW, 미국 ESS 개발사(Jupiter Power 등)"}
+  ],
+  "supplyLead": "2025년 리튬이온 배터리 수요는 1.59TWh(+29%, Benchmark)로 EV가 75%였습니다. 2026년에는 EV가 둔화하고(EV 판매 1~10월 +5%: 중국 −11%, 유럽 +31%, 북미 −21%) ESS가 급증했습니다(상반기 출하 +71%). 공급은 중국 셀 생산능력이 수요를 크게 웃돌아 셀 전체로는 과잉이지만, 미국 규정을 통과하는 비중국 셀과 중국 밖 흑연은 부족합니다.",
+  "supplyCharts": [
+    {"title": "글로벌 ESS 신규 설치", "caption": "BNEF 2026.11 · 양수발전 제외 · 2026·2027년은 전망", "unit": "GWh",
+     "labels": ["2025", "2026E", "2027E"], "series": [{"name": "ESS 설치", "values": [307, 535, 638]}],
+     "pointNotes": ["실적", "상반기 전망 459GWh에서 상향", "BNEF 전망"],
+     "source": {"label": "BNEF(pv magazine 보도)", "url": "https://pv-magazine-usa.com/2026/11/13/bnef-forecasts-209-gw-of-new-batteries-in-2027/"}},
+    {"title": "글로벌 ESS 셀 · 공급 과잉", "caption": "SNE리서치 2025년 실적 · 공급능력이 수요의 1.5배", "unit": "GWh", "mode": "grouped", "totalLabels": false,
+     "labels": ["2025"], "series": [{"name": "수요", "values": [612]}, {"name": "공급능력", "values": [900]}],
+     "source": {"label": "SNE(Battery-Tech 보도)", "url": "https://battery-tech.net/battery-markets-news/energy-storage-systems-shipments-2026/"}},
+    {"title": "미국 LFP ESS 셀 · 공급 부족(병목)", "caption": "S&P Global 2026년 전망 · 미국 내 공급능력이 수요의 64%", "unit": "GWh", "mode": "grouped", "totalLabels": false, "digits": 1,
+     "labels": ["2026E"], "series": [{"name": "수요", "values": [58]}, {"name": "공급능력", "values": [37.25]}],
+     "source": {"label": "S&P Global", "url": "https://www.spglobal.com/market-intelligence/en/news-insights/articles/2025/12/us-renewables-battery-sectors-face-new-supply-chain-restrictions-in-2026-95772980"}}
+  ],
+  "balance": [
+    {"stage": "리튬", "status": "타이트", "evidence": "2026년 부족 79kt LCE(Cochilco) ~ 102kt(Mysteel) · 가격은 8월 이후 하락",
+     "outlook": "2027년 과잉 +42kt(Cochilco) vs 부족 84kt(Mysteel) · 엇갈림", "source": {"label": "Mysteel", "url": "https://www.mysteel.net/analysis/5150281-lithium-carbonate-in-2027-narrowing-deficit-meets-slowing-demand-growth"}},
+    {"stage": "니켈", "status": "과잉", "evidence": "2026년 공급과잉 약 19kt(INSG) · LME 11.21 $14,280/t(2020년 10월 이후 최저)",
+     "outlook": "2027년 과잉 +70kt(INSG) · 인도네시아 생산 쿼터가 변수", "source": {"label": "INSG(Kitco 보도)", "url": "https://www.kitco.com/news/off-the-wire/2026-10-13/global-nickel-market-set-surplus-year-and-next-insg-says"}},
+    {"stage": "코발트", "status": "병목", "evidence": "콩고민주공화국 수출 쿼터(2025.10~) · 2026.11.30부터 4개월 수출 중단 발표",
+     "outlook": "정책 의존형 부족 지속(S&P 2027년 9kt 부족)", "source": {"label": "Benchmark", "url": "https://source.benchmarkminerals.com/article/drc-announces-new-four-month-cobalt-export-ban"}},
+    {"stage": "전구체", "status": "미확인", "evidence": "공개 수급 수치 미확보 · 중국 상위 5사 집중", "outlook": "미확인"},
+    {"stage": "양극재(LFP)", "status": "타이트", "evidence": "2026.1~8 LFP 1.254Mt(+31.8%), 비중 65.4% · 가동률 85~90%(CRU)",
+     "outlook": "ESS 수요로 타이트 유지 · 한국사 LFP 진입(포스코퓨처엠 포항 전환, 엘앤에프 2027)", "source": {"label": "SNE(아시아경제 보도)", "url": "https://view.asiae.co.kr/en/article/2026101211350809589"}},
+    {"stage": "양극재(삼원계)", "status": "과잉", "evidence": "2026.1~8 삼원계 663kt(+6.4%) · 한국 점유율 9.0%(전년 12.0%) · 하이니켈 라인 LFP 전환",
+     "outlook": "유럽 회복 vs 미국 EV 부진 · 가동률 회복 제한적", "source": {"label": "SNE(아시아경제 보도)", "url": "https://view.asiae.co.kr/en/article/2026101211350809589"}},
+    {"stage": "음극재·흑연", "status": "병목", "evidence": "중국 2030년 음극재 능력 82% · 중국 인조흑연 대미 수출 1~10월 −81.2%",
+     "outlook": "중국 수출 통제 유예(2027.1.10까지) 종료 여부가 변수 · 미국 AD/CVD는 ITC 부결로 미부과", "source": {"label": "S&P Global", "url": "https://www.spglobal.com/energy/en/news-research/latest-news/metals/112526-china-extends-us-graphite-export-control-pause-trade-impact-seen-limited"}},
+    {"stage": "분리막", "status": "타이트", "evidence": "습식 7+2μm 가격 상반기 +7.9% · 5μm 원막 부족(SMM, 11월)",
+     "outlook": "ESS 수요로 타이트 지속 가능", "source": {"label": "SMM", "url": "https://news.metal.com/newscontent/104144356-november-separator-market-watch-rush-to-export-meets-tight-supply"}},
+    {"stage": "전해액", "status": "균형", "evidence": "LiPF6 2025년 하반기 급등 후 2026.11 가격 하락(SMM)",
+     "outlook": "원료 가격 하락으로 완화", "source": {"label": "SMM", "url": "https://news.metal.com/en/newscontent/7UIS23E3VREKITUXYJCF3JTK5JZF5AZDXQ3ZF7I-smm-analysis-weakening-cost-support-drove-down-electrolyte-prices-in-november"}},
+    {"stage": "동박", "status": "타이트", "evidence": "2026년 수요 1.37Mt vs 공급 1.35Mt · 약 2만t 부족(약 50GWh분)",
+     "outlook": "2027년 약 4만t 부족(약 100GWh분) · AI용 전자 동박과 설비 경쟁", "source": {"label": "SMM", "url": "https://news.metal.com/newscontent/104118130-smm-analysis-copper-foil-supply-short-term-relief-2027-bottleneck-risk"}},
+    {"stage": "셀(전체·중국)", "status": "과잉", "evidence": "글로벌 ESS 셀 능력 900GWh vs 수요 612GWh(2025, SNE) · 2026년 1~2월 중국 신규 ESS 능력 발표 600GWh 이상",
+     "outlook": "2030년 중국 능력 5.9~6.7TWh vs 세계 수요 4.0~5.1TWh(Carnegie) · 중국 정부 저가 경쟁 억제", "source": {"label": "ESS News", "url": "https://www.ess-news.com/2026/07/10/china-could-produce-more-batteries-than-global-demand-by-2030/"}},
+    {"stage": "셀(미국 비중국 ESS)", "status": "병목", "evidence": "2026년 수요 58GWh vs 미국 LFP ESS 셀 능력 37GWh(S&P) · 북미 비FEOC 능력 2027년 말 약 100GWh",
+     "outlook": "2027년에도 적격 수요 대비 공급 부족 전망(유안타) · 한국 셀 3사 수혜", "source": {"label": "Modo Energy", "url": "https://modoenergy.com/research/feoc-rules-bess-tax-credit-non-feoc-battery-supply"}}
+  ],
+  "bottleneck": "결론 · 지금의 병목은 ① 미국 규정을 통과하는 비중국 ESS 셀, ② 중국 밖 흑연·음극재, ③ 코발트(콩고 수출 중단)입니다. 2027년부터는 동박 부족 위험이 커집니다. 반대로 중국 셀 전체, 니켈, 삼원계 양극재는 공급 과잉입니다. 리튬은 2026년 소폭 부족에서 2027년 과잉 전환 전망이 우세하지만 기관마다 엇갈립니다(자체 판단).",
+  "pqcLead": "가격은 원료(리튬·니켈)가 하락하는 반면 셀은 미국·ESS에서 오르고 있습니다. BNEF 2026년 조사에서 글로벌 팩 평균 가격은 $117/kWh로 5% 올랐고(2010년 이후 두 번째 상승), 북미는 +16%, ESS 랙은 +23%였습니다. 원인은 원료비, 중국 수출 부가세 환급 축소, 미국 관세, ESS 수요로 인한 LFP 타이트입니다. BNEF는 2027년 팩 가격이 다시 하락할 것으로 봅니다(수치 미제시).",
+  "priceCharts": [],
+  "pqcCharts": [
+
+    {"title": "탄산리튬 현물 가격(중국, 배터리급)", "caption": "SMM 일간 · VAT 포함 · 표시 시점만 확인값 · 2026년 1~10월 고점(선물 약 17~18만 위안)은 출처 간 시점 불일치로 생략", "unit": "만 위안/t", "totalLabels": true, "digits": 2,
+     "labels": ["25.09말", "25.12.29", "26.11.02", "26.11.30", "26.12.10"], "series": [{"name": "탄산리튬", "values": [7.355, 11.8, 9.35, 8.525, 8.665]}],
+     "pointNotes": ["73,550위안", "118,000위안", "93,500위안", "85,250위안", "86,650위안 · 30일 −5.0%, 연초 대비 −26.9%"],
+     "source": {"label": "SMM", "url": "https://news.metal.com/newscontent/104193146"}},
+    {"title": "배터리 팩 가격 · 2026년 조사", "caption": "BNEF 2026.12.1 · 실질 달러 · 글로벌 평균 $117(2025년 $108)", "unit": "$/kWh", "totalLabels": true,
+     "labels": ["글로벌", "중국", "유럽", "북미", "ESS 랙", "LFP 셀"], "series": [{"name": "2026년 가격", "values": [117, 88, 130, 145, 89, 58]}],
+     "pointNotes": ["+5%", "+2%", "−4%", "+16% · 관세·현지화 비용", "+23% · LFP 타이트", "LFP 팩은 $88"],
+     "source": {"label": "BNEF", "url": "https://about.bnef.com/insights/clean-transport/battery-pack-prices-rise-5-to-117-per-kilowatt-hour-as-storage-demand-and-policy-changes-push-up-costs-bloombergnef/"}}
+  ],
+  "pqc": [
+    {"stage": "셀 · 미국 ESS", "p": "상승 · 북미 팩 +16%, ESS 랙 +23%(BNEF) · 비중국 셀 프리미엄", "q": "증가 · LG에너지솔루션 4분기 ESS 출하 약 +40% 가이던스, 삼성SDI 미국 ESS 수주 60GWh+", "c": "AMPC $35/kWh(2029년까지 전액) · 미국 생산 원가는 중국산의 약 절반 수준 추정(유안타 $37~47 vs $82/kWh)", "view": "개선"},
+    {"stage": "셀 · EV", "p": "하락 압력 · 중국 팩 $88/kWh, 중국 업체 해외 점유율 확대", "q": "북미 −21%, 유럽 +31%, 중국 −11%(2026.1~10 EV 판매) · 한국 3사 중국 제외 탑재량 −12.2%", "c": "EV 라인 가동률 저하로 고정비 부담 · 일부 라인 ESS 전환", "view": "보합"},
+    {"stage": "양극재 · 삼원계", "p": "하락 · 리튬 하락이 1~3개월 시차로 판가에 반영(시차는 업계 통념, 정량 미확인)", "q": "유럽 회복, 미국 부진 · 엘앤에프 2026년 NCM 출하 +40% 전망", "c": "고가 재고 손실 · 엘앤에프 3분기 영업손실 −265억, 에코프로비엠 영업이익률 2.2%", "view": "악화"},
+    {"stage": "양극재 · LFP", "p": "타이트 · 가동률 85~90%(CRU)", "q": "ESS 수요 급증 · 한국사는 2027년 전후 진입", "c": "중국 대비 원가 열위 · 미국 FEOC 규정이 비중국 LFP 수요를 보장", "view": "개선"},
+    {"stage": "원료 · 리튬", "p": "86,650위안/t(12.10) · 2027년 전망 $12,000(씨티) ~ $18,500(Cochilco)/t", "q": "2027년 공급 과잉 전환 전망 우세(CATL 광산 재가동 승인 등)", "c": "–", "view": "악화"},
+    {"stage": "분리막·동박", "p": "분리막 상반기 +7.9% · 동박 공급 부족으로 판가 우위", "q": "ESS·AI 전자 동박 수요", "c": "설비 증설 리드타임이 김", "view": "개선"}
+  ],
+  "results": {
+    "columns": ["회사", "매출", "영업이익(이익률)", "AMPC(영업이익 포함분)", "코멘트"],
+    "rows": [
+      ["LG에너지솔루션", "9.64조원", "7,560억원(7.8%)", "4,169억원 · 제외 시 3,391억원", "4분기 ESS 출하 약 +40%, 이익률은 하락 예상 · 북미 ESS 능력 2027년 말 70GWh 이상"],
+      ["삼성SDI", "4.69조원", "4,078억원(8.7%)", "미공시", "흑자 전환(전년 동기 −5,913억원) · 2026년 미국 ESS 수주 60GWh 이상"],
+      ["SK온", "미확인(보도 간 차이)", "−805억원", "미공시", "원가 절감·ESS 수주 · BlueOval SK 합작 해소"],
+      ["에코프로비엠", "5,579억원", "약 120억원(2.2%)", "–", "북미 EV 부진·유럽 재고조정 · 헝가리 공장 4분기 2개 라인 양산"],
+      ["포스코퓨처엠", "8,348억원", "821억원(9.8%)", "–", "포항 일부 라인 LFP 전환(10.5만t 목표)"],
+      ["엘앤에프", "8,744억원", "−265억원", "–", "리튬·환율 하락에 따른 재고 손실 · LFP 2027년 기여"]
+    ],
+    "note": "2026년 3분기 · 회사 발표와 보도(2026.10.29~11.5) 기준 · LG에너지솔루션은 AMPC를 매출에 포함하도록 재작성 · 삼성SDI·SK온 AMPC와 SK온 매출은 공시 원문 확인 전이라 미확인으로 둡니다."
+  },
+  "competitionLead": "EV 배터리는 CATL·BYD 두 회사가 글로벌 탑재량의 54%를 차지하고, 중국 제외 시장에서도 중국 업체 비중이 커지고 있습니다. 한국 3사의 해자는 기술보다 '미국 현지 생산 + FEOC 규정'이라는 정책 해자에 가깝고, 소재 단계에서는 중국 점유율이 87~94%로 압도적입니다.",
+  "competitionCharts": [
+    {"title": "한국 셀 3사 합산 EV 배터리 점유율", "caption": "SNE리서치 · 탑재량 기준 · 2026년은 1~10월 · 2025년 글로벌 합산은 회사별 값을 더한 계산값", "unit": "%", "mode": "grouped", "totalLabels": false, "digits": 1,
+     "labels": ["2023", "2024", "2025", "2026.1~10"], "series": [{"name": "중국 제외 시장", "values": [48.6, 43.5, 36.3, 25.5]}, {"name": "글로벌", "values": [23.1, 18.4, 15.3, 12.0]}],
+     "source": {"label": "SNE(ZDNet 보도)", "url": "https://zdnet.co.kr/view/?no=20261204100709"}},
+    {"title": "소재 단계별 국가 점유율", "caption": "SNE리서치 · 양극재 2026.1~8 탑재 기준, 음극재 2025.1~11, 분리막 2026년 1분기, 전해액 2025년 4분기", "unit": "%", "mode": "grouped", "totalLabels": false, "digits": 1,
+     "labels": ["양극재", "음극재", "분리막", "전해액"], "series": [{"name": "중국", "values": [87.3, 94, 89.7, 90.4]}, {"name": "한국", "values": [9.0, 3.2, 3.7, 5.8]}],
+     "pointNotes": ["한국 전년 12.0%", "중국 94% 이상", "중국 +3.1%p", "일본 3.8%"],
+     "source": {"label": "SNE(아시아경제 보도)", "url": "https://view.asiae.co.kr/en/article/2026071310550505041"}}
+  ],
+  "shares": [
+    {"title": "EV 배터리 탑재량 점유율 · 글로벌", "caption": "SNE리서치 2026.1~10 · 총 1,142.4GWh(+21.4%) · 삼성SDI는 16.8GWh로 계산한 값",
+     "items": [["CATL", 38.4], ["BYD", 15.6], ["LG에너지솔루션", 7.8, true], ["Gotion", 5.4], ["CALB", 5.1], ["EVE", 3.8], ["Panasonic", 3.5], ["SK온", 2.7, true], ["SVOLT", 2.6], ["삼성SDI", 1.5, true]],
+     "source": {"label": "CnEVPost", "url": "https://cnevpost.com/2026/12/02/global-ev-battery-market-share-jan-oct-2026/"}},
+    {"title": "ESS 배터리 출하 점유율", "caption": "SNE리서치 2026년 상반기 · 총 461.3GWh(+71%) · 기관마다 집계 방식이 달라 CATL 점유율이 20~30%로 차이",
+     "items": [["CATL", 27.1], ["EVE", 10.4], ["Hithium", 10.0], ["BYD", 7.7], ["CALB", 6.8], ["REPT", 6.8], ["Cornex", 6.5], ["LG에너지솔루션", 2.6, true], ["삼성SDI", 1.4, true]],
+     "source": {"label": "CnEVPost", "url": "https://cnevpost.com/2026/08/04/global-ess-battery-market-share-h1-2026"}}
+  ],
+  "moats": [
+    {"stage": "셀 · EV", "concentration": "CATL 38.4%·BYD 15.6%(글로벌) · 중국 제외 시장도 CATL 32.9%, 중국 6사 57.1%", "moat": "규모·LFP 원가 우위, 완성차 인증 · 해자는 중국 업체가 강함", "korea": "중국 제외 25.5%(전년 37.3%)로 하락 · LG에너지솔루션 46시리즈(애리조나 연말 양산 목표), 삼성SDI 전고체 2027년 하반기 양산 목표"},
+    {"stage": "셀 · ESS", "concentration": "CATL 27.1% · 상위권 대부분 중국 · 한국 합산 약 4%", "moat": "미국 FEOC·45X 규정이 비중국 셀에 정책 해자를 제공 · 장기 계약", "korea": "글로벌 점유율은 낮지만 미국 비중국 공급의 핵심 · LG에너지솔루션–테슬라 43억 달러, 삼성SDI 다수 계약·국내 중앙계약시장 63% 낙찰"},
+    {"stage": "양극재", "concentration": "중국 87.3% · LFP가 65.4%", "moat": "하이니켈 고객 공동개발·인증, 미국·유럽 현지 생산", "korea": "한국 9.0%(전년 12.0%) · 엘앤에프 삼원계 4위 · LFP·LMR·미드니켈 준비"},
+    {"stage": "음극재", "concentration": "중국 94% 이상 · Shanshan·BTR", "moat": "흑연 원료·가공 원가, 중국 수출 통제", "korea": "포스코퓨처엠·대주전자재료 3.2% · 비중국 대안이라는 희소성"},
+    {"stage": "분리막", "concentration": "중국 89.7% · SEMCORP 약 29%(2024)", "moat": "습식 설비·품질 · 설비 리드타임", "korea": "SKIET 3.7% · 1분기 출하 −13%"},
+    {"stage": "전해액", "concentration": "중국 90.4% · Tinci·Capchem", "moat": "낮음 · 배합 기술, 핵심 원료(LiPF6)는 중국", "korea": "엔켐·솔브레인 5.8%"}
+  ],
+  "issues": [
+    {"date": "2026-12-06", "title": "LG에너지솔루션 사이버공격으로 6개국 15개 공장 생산 중단", "impact": "관련 매출 약 7.66조원 공시 · 12.10 전후 전 공장 재가동 · AMPC 감소 여부 관찰", "source": {"label": "Korea Times", "url": "https://www.koreatimes.co.kr/business/companies/20261207/lg-energy-solution-suspends-global-production-after-cyberattack"}},
+    {"date": "2026-12-02", "title": "삼성SDI 미국산 LFP ESS 첫 출하", "impact": "인디애나 StarPlus 공장을 EV에서 ESS로 전환 · 10월부터 LFP 셀 생산", "source": {"label": "Korea Times", "url": "https://www.koreatimes.co.kr/business/companies/20261203/samsung-sdi-ships-1st-us-made-lfp-battery-storage-system"}},
+    {"date": "2026-12-01", "title": "BNEF 배터리 팩 가격 5% 상승($117/kWh)", "impact": "ESS 수요·중국 부가세 환급 축소·미국 관세가 원인 · 셀 가격 하락 사이클의 일시 반전", "source": {"label": "BNEF", "url": "https://about.bnef.com/insights/clean-transport/battery-pack-prices-rise-5-to-117-per-kilowatt-hour-as-storage-demand-and-policy-changes-push-up-costs-bloombergnef/"}},
+    {"date": "2026-11-30", "title": "콩고민주공화국 코발트 4개월 수출 중단 발표", "impact": "중국 코발트 선물 약 11% 급등 · 삼원계 원가 상승 요인", "source": {"label": "Benchmark", "url": "https://source.benchmarkminerals.com/article/drc-announces-new-four-month-cobalt-export-ban"}},
+    {"date": "2026-11-27", "title": "삼성SDI 국내 중앙계약시장 ESS 63% 낙찰, 미국 Jupiter Power 16GWh LFP 계약", "impact": "2026년 ESS 수주 60GWh 이상 · SK온도 443MW 낙찰", "source": {"label": "Korea JoongAng Daily", "url": "https://www.koreajoongangdaily.com/business/samsung-sdi-takes-nearly-twothirds-of-record-korean-ess-tender/12992879"}},
+    {"date": "2026-11-25", "title": "탄산리튬 선물 1년여 만의 최저", "impact": "광저우 선물 8만 위안대 · 씨티는 11월 초 리튬 전망을 40% 낮춤($12,000/t) · 양극재 판가·재고 평가에 부담", "source": {"label": "IndexBox", "url": "https://www.indexbox.io/blog/chinas-lithium-hydroxide-futures-fall-72-in-trading-debut-on-guangzhou-futures-exchange/"}},
+    {"date": "2026-11-09", "title": "중국, 배터리·음극재·양극재 기술 수출 통제 유예 연장", "impact": "2027.1.10까지 유예 · 미국 대상 흑연 조치도 2개월 추가 유예 · 종료 시 중국 밖 흑연 병목 심화 가능", "source": {"label": "Benchmark", "url": "https://source.benchmarkminerals.com/article/china-extends-pause-on-rare-earth-and-battery-export-controls-until-2027"}},
+    {"date": "2026-11-05", "title": "에코프로비엠·엘앤에프 3분기 부진", "impact": "에코프로비엠 영업이익 −76%, 엘앤에프 영업손실 · 리튬 하락과 미국 EV 부진이 삼원계 소재에 부담", "source": {"label": "머니투데이", "url": "https://www.mt.co.kr/en/industry/2026/11/05/2026110514072872520"}},
+    {"date": "2026-11-03", "title": "LG에너지솔루션 3분기 영업이익 7,560억원 · 시장 예상 크게 상회", "impact": "ESS 출하 증가 · 영업이익의 55%가 AMPC · 설비투자 40% 이상 축소", "source": {"label": "Korea Times", "url": "https://www.koreatimes.co.kr/business/companies/20261103/lg-energy-solution-posts-record-q3-sales-on-rising-ess-shipments"}},
+    {"date": "2026-10-29", "title": "삼성SDI 3분기 흑자 전환", "impact": "ESS·AI 데이터센터 수요 · 영업이익 4,078억원", "source": {"label": "Korea Herald", "url": "https://www.koreaherald.com/article/10919331"}},
+    {"date": "2026-10-12", "title": "미국 EV 판매, 세액공제 종료 1년 뒤에도 감소", "impact": "3분기 약 26만 대(전년 대비 약 −39%, 전분기 대비 증가) · EV용 라인의 ESS 전환 가속", "source": {"label": "Cox Automotive", "url": "https://www.coxautoinc.com/market-insights/q3-2026-ev-sales/"}},
+    {"date": "2026-10", "title": "중국 공업정보화부, ESS 배터리 저가 경쟁 억제 방침", "impact": "상반기 중국 ESS 배터리 생산 420GWh 이상(+110%) · 중국산 가격 하락 속도 둔화 요인", "source": {"label": "SMM", "url": "https://news.metal.com/newscontent/104164143-miit-h1-ess-battery-production-exceeded-420-gwh-resolutely-prevent-involution-style-competition"}},
+    {"date": "2026-04-01", "title": "중국 배터리 수출 부가세 환급 9% → 6%, 2027.1.1 폐지 예정", "impact": "중국산 셀 수출 가격 상승 요인 · 4분기 선수출 가능성", "source": {"label": "Benchmark", "url": "https://source.benchmarkminerals.com/article/how-will-chinas-vat-rebate-changes-affect-the-battery-market"}}
+  ],
+  "sources": [
+    {"label": "Benchmark · 2025년 리튬이온 배터리 수요", "url": "https://source.benchmarkminerals.com/article/global-lithium-ion-battery-demand-rose-29-in-2025", "note": "2026.1.15 · 실적"},
+    {"label": "Benchmark · 2026년 10월 EV 판매", "url": "https://www.evinfrastructurenews.com/emobility/global-ev-sales-up-to-2-million-october-2026", "note": "2026.11.12 · 실적"},
+    {"label": "SNE리서치 · 2026년 1~10월 EV 배터리 점유율", "url": "https://cnevpost.com/2026/12/02/global-ev-battery-market-share-jan-oct-2026/", "note": "2026.12.2 · 보도 인용"},
+    {"label": "BNEF · 2027년 ESS 설치 전망", "url": "https://pv-magazine-usa.com/2026/11/13/bnef-forecasts-209-gw-of-new-batteries-in-2027/", "note": "2026.11.13 · 전망"},
+    {"label": "BNEF · 2026년 배터리 팩 가격 조사", "url": "https://about.bnef.com/insights/clean-transport/battery-pack-prices-rise-5-to-117-per-kilowatt-hour-as-storage-demand-and-policy-changes-push-up-costs-bloombergnef/", "note": "2026.12.1 · 실적"},
+    {"label": "Carnegie(ESS News 보도) · 2030년 중국 배터리 생산능력", "url": "https://www.ess-news.com/2026/07/10/china-could-produce-more-batteries-than-global-demand-by-2030/", "note": "2026.7.10 · 전망"},
+    {"label": "미 세법 45X(AMPC) 조문", "url": "https://uscode.house.gov/us/usc/t26/s45X/", "note": "단계 축소·외국 우려 기관 규정"},
+    {"label": "유안타증권 · 2027, 왜 다시 2차전지인가(보도)", "url": "https://theviewers.co.kr/View.aspx?No=4298388", "note": "2026.11.5 · 증권사 전망"},
+    {"label": "KRX 2차전지 TOP10 지수 동향(매일신문)", "url": "https://www.imaeil.com/page/view/2026121009464235462", "note": "2026.12.10 · 지수 값"},
+    {"label": "KRX 2차전지 TOP10 지수 9월 고점(뉴시스)", "url": "https://www.newsis.com/view/NISX20260908_0003780165", "note": "2026.9.8"}
+  ]
+}
+</script>
 </section>
 <section id="overview" aria-labelledby="overview-title">
 <header class="masthead"><h1 id="overview-title">종목 리서치</h1><time id="overview-time"></time></header>
@@ -3312,7 +3588,8 @@ const researchPages={
     market:{label:"시장동향",hash:"#market/kr"},
     macro:{label:"매크로",hash:"#macro"},
     usmacro:{hash:"#macro/us"},
-    semiconductors:{hash:"#industry/semiconductors"}
+    semiconductors:{hash:"#industry/semiconductors"},
+    batteries:{hash:"#industry/batteries"}
 };
 const industryHash="#industry";
 let activeCategory="home", activeMarket="all", activeIndustrySector="all";
@@ -3354,7 +3631,7 @@ function syncCategoryMenus(isDetail=false) {
     byId("research-home")?.setAttribute("aria-current",activeCategory==="home"?"page":"false");
     const primary=byId("research-categories");
     const activePage=activeCategory==="usmacro"?"macro":activeCategory;
-    const activeHash=["industry","semiconductors"].includes(activePage)?industryHash:researchPages[activePage]?.hash;
+    const activeHash=["industry","semiconductors","batteries"].includes(activePage)?industryHash:researchPages[activePage]?.hash;
     if(primary) for(const control of primary.children) {
         if (control.localName==="a") {
             control.setAttribute("aria-current",control.getAttribute("href")===activeHash?"page":"false");
@@ -3851,6 +4128,217 @@ function renderSemiconductorPage() {
     const hasSamsung=bySymbol.has("005930");
     byId("semiconductor-company-report").hidden=!hasSamsung;
     byId("semiconductor-no-company").hidden=hasSamsung;
+}
+
+// 배터리 산업분석(#industry/batteries) · 화면 아래 battery-data 블록(출처·기준일 포함)으로 그린다.
+function batteryData() {
+    try { const data = JSON.parse(byId("battery-data")?.textContent || "{}"); return data.verdict ? data : null; }
+    catch { return null; }
+}
+
+// 연도별 막대(누적 또는 묶음) · 한 축 · 시리즈 3개까지 고정 색 순서 · 전망 연도는 옅게 + 'E'
+function batteryColumns(parent, chart) {
+    const fig = element(parent, "figure");
+    fig.className = "bat-figure";
+    element(fig, "h4", chart.title);
+    const caption = element(fig, "figcaption", chart.caption);
+    caption.className = "note";
+    if (chart.source?.url) { caption.append(" · "); element(caption, "a", chart.source.label || "출처").href = chart.source.url; }
+    const labels = chart.labels, series = chart.series, stacked = chart.mode !== "grouped";
+    const num = value => value.toLocaleString("ko-KR", {maximumFractionDigits:chart.digits ?? 0});
+    const totals = labels.map((_, i) => stacked ? series.reduce((sum, s) => sum + (s.values[i] || 0), 0) : Math.max(...series.map(s => s.values[i] || 0)));
+    const top = Math.max(...totals) * 1.08 || 1;
+    const W = 480, H = 250, left = 46, right = 470, base = 204, plotTop = 22;
+    const band = (right - left) / labels.length, barW = Math.min(56, band * .62);
+    const y = value => base - (value / top) * (base - plotTop);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", chart.title + " · " + labels.map((label, i) => label + " " + series.map(s => `${s.name} ${s.values[i] ?? "미확인"}`).join(", ")).join(" / "));
+    const draw = (type, attrs, text) => {
+        const node = document.createElementNS(svg.namespaceURI, type);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        if (text !== undefined) node.textContent = text;
+        svg.append(node);
+        return node;
+    };
+    const step = Math.pow(10, Math.floor(Math.log10(top / 4)));
+    const tick = [1, 2, 2.5, 5, 10].map(m => m * step).find(m => top / m <= 5) || step * 10;
+    for (let v = 0; v <= top; v += tick) {
+        draw("line", {x1:left, x2:right, y1:y(v), y2:y(v), stroke:"#33425e", "stroke-width":1});
+        draw("text", {x:left - 6, y:y(v) + 4, "text-anchor":"end"}, v.toLocaleString("ko-KR"));
+    }
+    const forecastAt = labels.findIndex(label => /E$/.test(label));
+    if (forecastAt > 0) {
+        const fx = left + band * forecastAt;
+        draw("line", {x1:fx, x2:fx, y1:plotTop - 6, y2:base, stroke:"#8192b6", "stroke-dasharray":"4 4"});
+        draw("text", {x:fx + 5, y:plotTop + 2}, "전망 →");
+    }
+    labels.forEach((label, i) => {
+        const cx = left + band * (i + .5);
+        let stackBase = 0;
+        series.forEach((s, k) => {
+            const value = s.values[i];
+            if (!Number.isFinite(value)) return;
+            const w = stacked ? barW : barW / series.length;
+            const x = stacked ? cx - w / 2 : cx - barW / 2 + k * w;
+            const y0 = stacked ? y(stackBase) : base, y1 = stacked ? y(stackBase + value) : y(value);
+            const h = Math.max(0, y0 - y1 - (stacked && stackBase > 0 ? 2 : 0));
+            draw("rect", {x:x + (stacked ? 0 : 1), y:y1, width:Math.max(1, w - (stacked ? 0 : 2)), height:h, rx:stacked && k < series.length - 1 ? 0 : 3,
+                fill:`var(--bat-${k + 1})`, "fill-opacity":i >= forecastAt && forecastAt >= 0 ? .62 : 1});
+            if (stacked) stackBase += value;
+            else draw("text", {x:x + w / 2, y:y1 - 5, "text-anchor":"middle", fill:"#f1f3fa"}, num(value));
+        });
+        draw("text", {x:cx, y:base + 18, "text-anchor":"middle"}, label);
+        if (chart.totalLabels !== false) draw("text", {x:cx, y:y(totals[i]) - 6, "text-anchor":"middle", fill:"#f1f3fa"}, num(totals[i]));
+    });
+    draw("line", {x1:left, x2:right, y1:base, y2:base, stroke:"#8192b6"});
+    fig.append(svg);
+    const legend = series.length > 1 ? element(fig, "ul") : null;
+    if (legend) legend.className = "bat-legend";
+    if (legend) series.forEach((s, k) => { const li = element(legend, "li"); element(li, "i").style.background = `var(--bat-${k + 1})`; li.append(s.name); });
+    inspectChart(fig, svg, labels, i => left + band * (i + .5), {top:plotTop, bottom:base}, (label, i) => ({
+        label: label + (i >= forecastAt && forecastAt >= 0 ? " · 전망" : " · 실적"),
+        values: [...series.map(s => [s.name, Number.isFinite(s.values[i]) ? s.values[i].toLocaleString("ko-KR", {maximumFractionDigits:3}) + " " + chart.unit : "미확인", ""]),
+                 ...(stacked && series.length > 1 ? [["합계", num(totals[i]) + " " + chart.unit, ""]] : [])],
+        note: chart.pointNotes?.[i],
+    }));
+}
+
+function renderBatteryPage() {
+    const data = batteryData();
+    if (!data) return;
+    const fill = (id, items, build) => { const node = byId(id); node.replaceChildren(); items.forEach(item => build(node, item)); return node; };
+    const linkTo = (parent, source) => { if (!source?.url) return; parent.append(" "); const a = element(parent, "a", source.label || "출처"); a.href = source.url; };
+    byId("bat-basis").textContent = data.basis;
+    const tone = byId("bat-tone");
+    tone.textContent = data.verdict.tone;
+    tone.dataset.tone = data.verdict.tone;
+    byId("bat-tone-note").textContent = data.verdict.toneNote;
+    byId("bat-verdict").textContent = data.verdict.title;
+    byId("bat-driver").textContent = data.verdict.driver;
+    fill("bat-points", data.verdict.points, (ul, text) => element(ul, "li", text));
+    fill("bat-positive", data.verdict.positive, (ul, text) => element(ul, "li", text));
+    fill("bat-negative", data.verdict.negative, (ul, text) => element(ul, "li", text));
+
+    // 1. 밸류체인
+    byId("bat-chain-lead").textContent = data.chainLead;
+    const status = Object.fromEntries(data.balance.map(row => [row.stage, row.status]));
+    fill("bat-chain", data.chain, (ol, stage) => {
+        const li = element(ol, "li");
+        const state = stage.status || status[stage.stage];
+        if (state) { const chip = element(li, "span", stage.statusLabel || state); chip.className = "bat-status"; chip.dataset.status = state; }
+        const h = element(li, "h3", stage.stage);
+        element(h, "small", stage.role);
+        const korea = element(li, "p");
+        element(korea, "strong", "한국 ");
+        stage.korea.forEach((company, index) => {
+            if (index) korea.append(", ");
+            if (company.symbol && bySymbol.has(company.symbol)) element(korea, "a", company.name).href = "#" + encodeURIComponent(company.symbol);
+            else korea.append(company.name);
+        });
+        const global = element(li, "p");
+        element(global, "strong", "글로벌 ");
+        global.append(stage.global);
+        if (stage.note) element(li, "p", stage.note).className = "note";
+        if (stage.next) element(li, "span", "↳ " + stage.next).className = "bat-flow";
+    });
+
+    // 2. 수요·공급
+    byId("bat-supply-lead").textContent = data.supplyLead;
+    const supply = byId("bat-supply-charts");
+    supply.replaceChildren();
+    for (const chart of data.supplyCharts) batteryColumns(supply, chart);
+    fill("bat-balance", data.balance, (tbody, row) => {
+        const tr = element(tbody, "tr");
+        element(tr, "th", row.stage).scope = "row";
+        const chip = element(element(tr, "td"), "strong", row.status);
+        chip.className = "bat-status";
+        chip.dataset.status = row.status;
+        const evidence = element(tr, "td", row.evidence);
+        linkTo(evidence, row.source);
+        element(tr, "td", row.outlook);
+    });
+    byId("bat-bottleneck").textContent = data.bottleneck;
+
+    // 3. P/Q/C
+    byId("bat-pqc-lead").textContent = data.pqcLead;
+    const prices = byId("bat-price-charts");
+    prices.replaceChildren();
+    renderSeriesCharts(prices, data.priceCharts.map(chart => ({
+        metric:chart.title, provider:chart.provider, basis:chart.basis, unit:chart.unit, period:chart.period, source:chart.source?.url,
+        points:chart.points.map(([date, value]) => ({date, value})),
+    })), date => date.slice(0, 7).replace("-", "."), date => date.slice(2, 7).replace("-", "."));
+    for (const chart of data.pqcCharts || []) batteryColumns(prices, chart);
+    fill("bat-pqc", data.pqc, (tbody, row) => {
+        const tr = element(tbody, "tr");
+        element(tr, "th", row.stage).scope = "row";
+        for (const key of ["p", "q", "c"]) element(tr, "td", row[key]);
+        const view = element(element(tr, "td"), "strong", row.view);
+        view.className = "bat-status";
+        view.dataset.view = row.view;
+    });
+    const head = byId("bat-results-head");
+    head.replaceChildren();
+    const headRow = element(head, "tr");
+    for (const label of data.results.columns) element(headRow, "th", label).scope = "col";
+    fill("bat-results", data.results.rows, (tbody, row) => {
+        const tr = element(tbody, "tr");
+        row.forEach((cell, index) => { if (index) element(tr, "td", cell); else element(tr, "th", cell).scope = "row"; });
+    });
+    const resultsNote = byId("bat-results-note");
+    resultsNote.textContent = data.results.note;
+
+    // 4. 경쟁강도
+    byId("bat-competition-lead").textContent = data.competitionLead;
+    const share = byId("bat-share");
+    share.replaceChildren();
+    for (const chart of data.competitionCharts || []) batteryColumns(share, chart);
+    for (const block of data.shares) {
+        const fig = element(share, "figure");
+        fig.className = "bat-figure";
+        element(fig, "h4", block.title);
+        const caption = element(fig, "figcaption", block.caption);
+        caption.className = "note";
+        linkTo(caption, block.source);
+        const max = Math.max(...block.items.map(item => item[1]));
+        const list = element(fig, "ul");
+        list.className = "bat-bars";
+        list.setAttribute("aria-label", block.title);
+        for (const [name, value, korea] of block.items) {
+            const li = element(list, "li");
+            if (korea) li.dataset.korea = "";
+            element(li, "span", name);
+            element(li, "span").style.width = (value / max * 100).toFixed(1) + "%";
+            element(li, "b", value.toFixed(1) + "%");
+        }
+        const legend = element(fig, "ul");
+        legend.className = "bat-legend";
+        for (const [label, color] of [["한국 기업", "var(--bat-1)"], ["해외 기업", "var(--bat-other)"]]) { const li = element(legend, "li"); element(li, "i").style.background = color; li.append(label); }
+    }
+    fill("bat-moats", data.moats, (tbody, row) => {
+        const tr = element(tbody, "tr");
+        element(tr, "th", row.stage).scope = "row";
+        element(tr, "td", row.concentration);
+        element(tr, "td", row.moat);
+        element(tr, "td", row.korea);
+    });
+
+    // 5. 이슈
+    fill("bat-issues", data.issues, (ol, issue) => {
+        const li = element(ol, "li");
+        const time = element(li, "time", issue.date.replaceAll("-", "."));
+        time.dateTime = issue.date;
+        const body = element(li, "div");
+        element(body, "strong", issue.title);
+        const text = element(body, "span", issue.impact);
+        linkTo(text, issue.source);
+    });
+    fill("bat-sources", data.sources, (ol, source) => {
+        const li = element(ol, "li");
+        element(li, "a", source.label).href = source.url;
+        if (source.note) li.append(" · " + source.note);
+    });
 }
 
 function loadUsCredit() {
@@ -5471,6 +5959,7 @@ function showResearchPage(page) {
     syncCategoryMenus();
     if(page==="market") renderMarketDashboard();
     if(page==="semiconductors") renderSemiconductorPage();
+    if(page==="batteries") renderBatteryPage();
     if(page==="usmacro") { renderUsMacroCharts(); renderUsMacro(); loadUsMacro(); renderUsCredit(); }
     const heading=byId(page+"-view-title");
     heading.tabIndex=-1;
@@ -5505,6 +5994,11 @@ function renderIndustryCards(reports) {
     if(activeIndustrySector==="all" || activeIndustrySector==="semiconductors") {
         addCard("한국 반도체","semiconductors",researchPages.semiconductors.hash,
             "반도체 수출 추이와 메모리 품목별 지표, 삼성전자 DS 실적 연결");
+    }
+    const battery=batteryData();
+    if(battery?.verdict && (activeIndustrySector==="all" || activeIndustrySector==="batteries")) {
+        addCard("배터리 밸류체인·수급","batteries",researchPages.batteries.hash,
+            `${battery.verdict.tone} · ${battery.verdict.title}`,battery.asOf);
     }
     for(const [symbol,versions] of reports){
         const entry=versions[0];
