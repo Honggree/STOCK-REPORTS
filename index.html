@@ -211,6 +211,45 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .price-comparison strong { font-size:1.13rem }
 .price-label,.price-date,.price-arrow { font-size:.86rem; color:var(--muted) }
 .price-return { color:#dfccff; font-size:.88rem; font-weight:700 }
+.price-delayed { color:#ffb4bd }
+.sr-chip { display:inline-block; padding:1px 8px; border:1px solid var(--line); border-radius:999px; font-size:.74rem; font-weight:600; white-space:nowrap; color:var(--muted) }
+.sr-chip[data-state=met],.sr-chip[data-state=buy] { border-color:#3f7f69; color:#8fe0c2 }
+.sr-chip[data-state=unmet],.sr-chip[data-state=fail] { border-color:#8a4b55; color:#ffb4bd }
+.sr-chip[data-state=missing],.sr-chip[data-state=unapproved],.sr-chip[data-state=hold] { border-color:#8a7440; color:#f5d78b }
+.buy-basis { margin-top:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
+.buy-basis > summary { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; cursor:pointer }
+.buy-basis > summary strong { color:#8DD3F5; font-size:.92rem }
+.sr-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:8px; margin:10px 0 }
+.sr-facts div { min-width:0; padding:7px 9px; border-radius:9px; background:var(--raised) }
+.sr-facts dt { color:var(--muted); font-size:.76rem }
+.sr-facts dd { margin:2px 0 0; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.sr-checks { list-style:none; margin:0; padding:0; display:grid; gap:7px; font-size:.88rem; line-height:1.45 }
+.sr-checks li { display:grid; grid-template-columns:76px minmax(0,1fr); gap:8px; align-items:start }
+.sr-checks .sr-chip { text-align:center }
+.short-report { margin:0 0 26px; padding:16px clamp(14px,2.5vw,22px); border:1px solid #6c548e; border-radius:16px; background:linear-gradient(180deg,#221b36,var(--panel)) }
+.short-report > h2 { margin:0 0 4px }
+.short-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px; margin-top:12px }
+.short-grid article { min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--raised); font-size:.92rem; line-height:1.55 }
+.short-grid header { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px }
+.short-grid h3 { margin:0; font-size:.95rem; color:#8DD3F5 }
+.short-grid ul { margin:0; padding-inline-start:1.1rem }
+.short-grid p { margin:0 0 4px }
+.short-link { flex:none; border:0; background:none; color:var(--link); font:inherit; font-size:.8rem; cursor:pointer; padding:0 }
+.short-link:hover { text-decoration:underline }
+.short-verdict strong { font-size:1.1rem; margin-right:4px }
+.short-metrics { display:grid; gap:4px; margin:0 }
+.short-metrics div { display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); padding:2px 0 }
+.short-metrics dt { color:var(--muted); font-size:.82rem }
+.short-metrics dd { margin:0; text-align:right; font-weight:650; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.site-panel { margin:8px 0 18px }
+.site-panel h4 { margin:16px 0 6px; font-size:.92rem; color:#8DD3F5 }
+.sr-table-wrap { overflow-x:auto; margin:6px 0 }
+.sr-table { width:100%; min-width:0; border-collapse:collapse; font-size:.88rem; font-variant-numeric:tabular-nums }
+.sr-table thead { position:static }
+.sr-table :is(th,td) { min-width:0; max-width:none; padding:6px 8px; border-right:0; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; overflow-wrap:normal }
+.sr-table thead th { background:#282451; color:#f4eeff; font-size:.78rem; text-align:right }
+.sr-table :is(th:first-child,td:first-child) { text-align:left; white-space:normal; min-width:120px }
+.sr-table tbody th { font-weight:600 }
 .decision-rationale,.decision-condition { margin-top:7px }
 .decision-rationale > h2,.decision-condition > h2 { color:#8DD3F5; font-size:.92rem; font-weight:625; line-height:1.35; margin:0 0 2px; letter-spacing:normal }
 .decision-rationale ul { padding-inline-start:1.15rem; margin:0 }
@@ -562,6 +601,8 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <noscript>보고서를 표시하려면 JavaScript를 켜 주세요.</noscript>
 </main>
 <script id="quote-data" type="application/octet-stream">eyIwMDU5MzAiOnsicHJpY2UiOjE4MjQwMC4wLCJjdXJyZW5jeSI6IktSVyIsImRheSI6IjIwMjYtMTItMDkiLCJ6b25lIjoiQXNpYS9TZW91bCIsImJhc2lzIjoicmVndWxhci1jbG9zZSIsInNvdXJjZVN5bWJvbCI6IjAwNTkzMC5LUyJ9LCIzNzMyMjAiOnsicHJpY2UiOjMzMjUwMC4wLCJjdXJyZW5jeSI6IktSVyIsImRheSI6IjIwMjYtMTItMDkiLCJ6b25lIjoiQXNpYS9TZW91bCIsImJhc2lzIjoicmVndWxhci1jbG9zZSIsInNvdXJjZVN5bWJvbCI6IjM3MzIyMC5LUyJ9LCJBVkdPIjp7InByaWNlIjozMTYuMzcsImN1cnJlbmN5IjoiVVNEIiwiZGF5IjoiMjAyNi0xMi0wOSIsInpvbmUiOiJBbWVyaWNhL05ld19Zb3JrIiwiYmFzaXMiOiJyZWd1bGFyLWNsb3NlIiwic291cmNlU3ltYm9sIjoiQVZHTyJ9LCJGTE5DIjp7InByaWNlIjo1LjQ3LCJjdXJyZW5jeSI6IlVTRCIsImRheSI6IjIwMjYtMTItMDkiLCJ6b25lIjoiQW1lcmljYS9OZXdfWW9yayIsImJhc2lzIjoicmVndWxhci1jbG9zZSIsInNvdXJjZVN5bWJvbCI6IkZMTkMifSwiTlZEQSI6eyJwcmljZSI6MTMyLjgyLCJjdXJyZW5jeSI6IlVTRCIsImRheSI6IjIwMjYtMTItMDkiLCJ6b25lIjoiQW1lcmljYS9OZXdfWW9yayIsImJhc2lzIjoicmVndWxhci1jbG9zZSIsInNvdXJjZVN5bWJvbCI6Ik5WREEifSwiVFNMQSI6eyJwcmljZSI6MzQ5LjAyLCJjdXJyZW5jeSI6IlVTRCIsImRheSI6IjIwMjYtMTItMDkiLCJ6b25lIjoiQW1lcmljYS9OZXdfWW9yayIsImJhc2lzIjoicmVndWxhci1jbG9zZSIsInNvdXJjZVN5bWJvbCI6IlRTTEEifSwiVUxUQSI6eyJwcmljZSI6NjU3Ljk2LCJjdXJyZW5jeSI6IlVTRCIsImRheSI6IjIwMjYtMTItMDkiLCJ6b25lIjoiQW1lcmljYS9OZXdfWW9yayIsImJhc2lzIjoicmVndWxhci1jbG9zZSIsInNvdXJjZVN5bWJvbCI6IlVMVEEifX0=</script>
+<script id="buy-policy-seed" type="application/json">{"schemaVersion":1,"status":"proposed","statusLabel":"제안안 · 사용자 승인 전(어떤 종목에도 BUY를 부여하지 않음)","approvedAt":null,"approvedBy":null,"asOf":"2026-12-11","scope":"STOCK REPORTS 공개 페이지의 BUY 표시 규칙. 분석 보고서가 '매수'로 작성돼도 아래 조건을 모두 충족해야 BUY로 표시한다.","decision":{"buy":"status가 approved이고 모든 조건이 '충족'일 때만 BUY 조건 충족","hold":"정책 미승인, 필수 자료 누락, 종가·판단 자료가 기준보다 오래된 경우 '판단 보류'","fail":"자료는 갖췄지만 기대수익률 미달 또는 무효화 조건 해당이면 'BUY 조건 미충족'","recalculation":"적용 종가(공통 종가 prices/data.json)나 목표가가 바뀌면 화면에서 기대수익률과 조건 판정을 다시 계산"},"thresholds":{"minExpectedReturnPct":{"label":"최소 기대수익률 (목표가 ÷ 적용 종가 − 1)","unit":"%","approved":null,"proposal":null,"note":"사용자 승인 필요. 값이 승인되기 전에는 판정하지 않는다."},"maxPriceAgeTradingDays":{"label":"적용 종가의 최대 경과 거래일","unit":"거래일","approved":null,"proposal":null,"note":"사용자 승인 필요. 휴장일은 평일 기준으로 계산되므로 연휴 직후에는 여유 있게 정한다."},"maxReportAgeDays":{"label":"판단 기준일(보고서 발행일)의 최대 경과일","unit":"일","approved":null,"proposal":null,"note":"사용자 승인 필요. 분기 실적 주기를 고려해 정한다."}},"requiredEvidence":[{"id":"price","label":"검증된 최신 종가","source":"prices/data.json (거래소 직전 완료 정규장 종가)"},{"id":"target","label":"산출 근거가 있는 목표가","source":"보고서 stock-decision.targetPrice {value, currency, method, asOf}"},{"id":"return","label":"기대수익률이 기준 이상","source":"목표가와 적용 종가로 화면에서 계산"},{"id":"thesis","label":"기업별 투자 근거와 확인 지표","source":"stock-decision.hypothesis + metrics"},{"id":"invalidation","label":"무효화 조건 미해당","source":"stock-decision.invalidation(없으면 decisionChange), invalidationTriggered"},{"id":"downside","label":"하방 시나리오와 핵심 리스크 명시","source":"stock-decision.downside + risks"},{"id":"fresh","label":"판단 자료 최신성","source":"보고서 발행일과 maxReportAgeDays"}],"approval":"thresholds의 approved 값을 채우고 status를 approved, approvedAt·approvedBy를 기록한 뒤 화면을 다시 게시한다(outputs/sync-site-seeds.py → stock --deploy-ui)."}</script>
+<script id="consensus-seed" type="application/json">{"schemaVersion":1,"asOf":"2026-12-11","status":"unconnected","statusLabel":"데이터 미연결 · 공개 게시 조건이 확인된 컨센서스 공급원 없음","providers":{"tauric":{"markets":["US"],"status":"license-check","label":"확인 대기 · 애널리스트 추정치 원 제공자와 공개 웹 게시 허용 여부 확인 필요","provides":"다음 분기 EPS·매출 추정치, 12M 선행 EPS, 목표가 애널리스트 수, 갱신 시각(refreshed_at). 과거 시점 조회는 미확인","url":"https://tauric.ai/terms"},"fnguide":{"markets":["KR"],"status":"contract-required","label":"계약 필요 · 공개 재게시 조건과 비용 문의 전","url":"https://www.fnguide.com/"},"wisefn":{"markets":["KR"],"status":"contract-required","label":"계약 필요 · 제공 범위와 재게시 조건 미확인","url":"https://www.wisefn.com/"},"quantiwise":{"markets":["KR"],"status":"contract-required","label":"계약 필요 · 제공 범위와 재게시 조건 미확인","url":"http://www.quantiwise.com/"},"collectedReports":{"markets":["KR","US","JP"],"status":"not-authorized","label":"회사 메일 리포트 · 공개 자동화 연결 권한 미확인으로 접근·수집하지 않음"}},"rules":{"surprise":"발표 실적과 비교하는 컨센서스는 발표 시각 이전에 저장된 마지막 스냅샷만 사용한다. 당시 스냅샷이 없으면 미확인.","matching":"기간(분기·연간), 범위(연결·별도), 회계 기준(GAAP·조정·K-IFRS), 통화·단위가 실적과 같을 때만 차이를 계산한다.","collectedSample":"이용 조건이 확인된 수집 리포트로 자체 집계할 때는 증권사별 최신 추정치 1건만 쓰고, 평균·중앙값·참여 증권사 수·집계 기준일을 함께 표시하며 '수집 리포트 표본 평균'으로 표기한다."},"snapshots":{},"releases":{}}</script>
 <script id="kr-market-data" type="application/octet-stream">PUBLIC</script>
 <script id="us-credit-data" type="application/octet-stream">eyJzZXJpZXMiOnsiY29ycG9yYXRlIjpbWyIyMDE2LTA5LTMwIiw1NDAwNTIzXSxbIjIwMTYtMTItMzEiLDUzOTI4MDddLFsiMjAxNy0wMy0zMSIsNTUyMDU1NV0sWyIyMDE3LTA2LTMwIiw1NjAxMTQxXSxbIjIwMTctMDktMzAiLDU2ODEwNThdLFsiMjAxNy0xMi0zMSIsNTcyNjM3OV0sWyIyMDE4LTAzLTMxIiw1Nzk1Mjc0XSxbIjIwMTgtMDYtMzAiLDU4MDIwNjNdLFsiMjAxOC0wOS0zMCIsNTg3MTkwNl0sWyIyMDE4LTEyLTMxIiw1OTA3MzM4XSxbIjIwMTktMDMtMzEiLDYwMDMxNDNdLFsiMjAxOS0wNi0zMCIsNjA5MTMxNF0sWyIyMDE5LTA5LTMwIiw2MjAxMTcwXSxbIjIwMTktMTItMzEiLDYyMTQxMDNdLFsiMjAyMC0wMy0zMSIsNjQwNzk1NV0sWyIyMDIwLTA2LTMwIiw2ODkxNDgzXSxbIjIwMjAtMDktMzAiLDY5NjU5MTNdLFsiMjAyMC0xMi0zMSIsNjk4OTc0NF0sWyIyMDIxLTAzLTMxIiw3MTI5NzcyXSxbIjIwMjEtMDYtMzAiLDcxODE3NThdLFsiMjAyMS0wOS0zMCIsNzI3MDAxNF0sWyIyMDIxLTEyLTMxIiw3MjUwMzkxXSxbIjIwMjItMDMtMzEiLDczMDMyOTFdLFsiMjAyMi0wNi0zMCIsNzI2MzkwNV0sWyIyMDIyLTA5LTMwIiw3MjcwMjc1XSxbIjIwMjItMTItMzEiLDcyODUyMTRdLFsiMjAyMy0wMy0zMSIsNzQ0MjI5Nl0sWyIyMDIzLTA2LTMwIiw3NDc4NDgyXSxbIjIwMjMtMDktMzAiLDc0OTkyODldLFsiMjAyMy0xMi0zMSIsNzUxMjk3Ml0sWyIyMDI0LTAzLTMxIiw3NjI1MzQ3XSxbIjIwMjQtMDYtMzAiLDc2OTY1MTBdLFsiMjAyNC0wOS0zMCIsNzgxODIzMV0sWyIyMDI0LTEyLTMxIiw3ODA1MzEwXSxbIjIwMjUtMDMtMzEiLDc5MjgzOThdLFsiMjAyNS0wNi0zMCIsNzkxNjUxNV0sWyIyMDI1LTA5LTMwIiw4MDIwOTQ4XSxbIjIwMjUtMTItMzEiLDgwNzUzMjBdLFsiMjAyNi0wMy0zMSIsODE5NjI0Ml0sWyIyMDI2LTA2LTMwIiw4Mjc3OTkyXV0sIm1vcnRnYWdlUG9vbHMiOltbIjIwMTYtMDktMzAiLDE4ODUzMjldLFsiMjAxNi0xMi0zMSIsMTkzMjk1OF0sWyIyMDE3LTAzLTMxIiwxOTc3MTExXSxbIjIwMTctMDYtMzAiLDIwMjI3ODBdLFsiMjAxNy0wOS0zMCIsMjA3NjM5OF0sWyIyMDE3LTEyLTMxIiwyMTI2NDU5XSxbIjIwMTgtMDMtMzEiLDIxNjE0ODBdLFsiMjAxOC0wNi0zMCIsMjIwMDIwMl0sWyIyMDE4LTA5LTMwIiwyMjQ1MjQ1XSxbIjIwMTgtMTItMzEiLDIyOTIyNzRdLFsiMjAxOS0wMy0zMSIsMjMxNDk3OV0sWyIyMDE5LTA2LTMwIiwyMzQwMjMzXSxbIjIwMTktMDktMzAiLDIzNjkwOTBdLFsiMjAxOS0xMi0zMSIsMjQwNjA0M10sWyIyMDIwLTAzLTMxIiwyNDI5ODE5XSxbIjIwMjAtMDYtMzAiLDI0MTc1NzJdLFsiMjAyMC0wOS0zMCIsMjQyODM3Nl0sWyIyMDIwLTEyLTMxIiwyNDI4MzI2XSxbIjIwMjEtMDMtMzEiLDI0MzEzODhdLFsiMjAyMS0wNi0zMCIsMjQ1OTU4Nl0sWyIyMDIxLTA5LTMwIiwyNDc0NjUxXSxbIjIwMjEtMTItMzEiLDI1MDE4MTJdLFsiMjAyMi0wMy0zMSIsMjUzNDc4M10sWyIyMDIyLTA2LTMwIiwyNTgzODcxXSxbIjIwMjItMDktMzAiLDI2MzczODddLFsiMjAyMi0xMi0zMSIsMjY4NzkzOF0sWyIyMDIzLTAzLTMxIiwyNzE3ODc1XSxbIjIwMjMtMDYtMzAiLDI3NjUwMDRdLFsiMjAyMy0wOS0zMCIsMjgyMDg4MV0sWyIyMDIzLTEyLTMxIiwyODcwNjgxXSxbIjIwMjQtMDMtMzEiLDI5MDYyMDBdLFsiMjAyNC0wNi0zMCIsMjk1MDc2N10sWyIyMDI0LTA5LTMwIiwyOTk0MzY2XSxbIjIwMjQtMTItMzEiLDMwNDQ1ODddLFsiMjAyNS0wMy0zMSIsMzA3Nzk2OF0sWyIyMDI1LTA2LTMwIiwzMTI3MDUyXSxbIjIwMjUtMDktMzAiLDMxNzI3MDhdLFsiMjAyNS0xMi0zMSIsMzIwOTg3OF0sWyIyMDI2LTAzLTMxIiwzMjMxMzQ4XSxbIjIwMjYtMDYtMzAiLDMyODE5MzRdXSwibmV0SXNzdWFuY2UiOltbIjIwMTYtMDktMzAiLDgyNTc1XSxbIjIwMTYtMTItMzEiLC03NzE2XSxbIjIwMTctMDMtMzEiLDEyNzc0OF0sWyIyMDE3LTA2LTMwIiw4MDU4Nl0sWyIyMDE3LTA5LTMwIiw3OTkxN10sWyIyMDE3LTEyLTMxIiw0NTMyMV0sWyIyMDE4LTAzLTMxIiw2ODg5NV0sWyIyMDE4LTA2LTMwIiw2Nzg5XSxbIjIwMTgtMDktMzAiLDY5ODQzXSxbIjIwMTgtMTItMzEiLDM1NDMyXSxbIjIwMTktMDMtMzEiLDk1ODA1XSxbIjIwMTktMDYtMzAiLDg4MTcxXSxbIjIwMTktMDktMzAiLDEwOTg1Nl0sWyIyMDE5LTEyLTMxIiwxMjkzM10sWyIyMDIwLTAzLTMxIiwxOTM4NTJdLFsiMjAyMC0wNi0zMCIsNDgzNTI4XSxbIjIwMjAtMDktMzAiLDc0NDMwXSxbIjIwMjAtMTItMzEiLDIzODMxXSxbIjIwMjEtMDMtMzEiLDE0MDAyOF0sWyIyMDIxLTA2LTMwIiw1MTk4Nl0sWyIyMDIxLTA5LTMwIiw5MjM0NV0sWyIyMDIxLTEyLTMxIiwtMTk2MjNdLFsiMjAyMi0wMy0zMSIsNTI5MDBdLFsiMjAyMi0wNi0zMCIsLTM5Mzg2XSxbIjIwMjItMDktMzAiLDYzNzBdLFsiMjAyMi0xMi0zMSIsMTQ5MzldLFsiMjAyMy0wMy0zMSIsMTU3MDgyXSxbIjIwMjMtMDYtMzAiLDM2MTg2XSxbIjIwMjMtMDktMzAiLDIwODA3XSxbIjIwMjMtMTItMzEiLDEzNjgzXSxbIjIwMjQtMDMtMzEiLDExMjM3NV0sWyIyMDI0LTA2LTMwIiw3MjAzNV0sWyIyMDI0LTA5LTMwIiwxMjE3MjFdLFsiMjAyNC0xMi0zMSIsLTEyOTIxXSxbIjIwMjUtMDMtMzEiLDEyMzA4OF0sWyIyMDI1LTA2LTMwIiwtMTE4ODNdLFsiMjAyNS0wOS0zMCIsMTA0NDMzXSxbIjIwMjUtMTItMzEiLDU0MzcyXSxbIjIwMjYtMDMtMzEiLDEyMDkyMl0sWyIyMDI2LTA2LTMwIiw4MTc1MF1dfSwidXBkYXRlZEF0IjoiMjAyNi0xMi0xMCIsImNoZWNrZWRBdCI6IjIwMjYtMTItMTAiLCJzdGF0dXMiOiJvayJ9Cg==</script>
 <script id="us-macro-seed" type="application/json">{"schemaVersion":1,"checkedAt":null,"lastNewRelease":{"id":"cpi:2026-11","releasedAt":"2026-12-10T08:30:00-05:00","collectedAt":"2026-12-11T04:26:26Z","kind":"cpi"},"judgment":{"asOf":"2026-12-11","macro":"반등 초기 신호","price":"전환 미확인","basis":"근원 CPI가 둔화하고 ISM 신규 주문이 개선됐지만, 연준은 금리를 인상했다","priceBasis":"초기 가격 자료는 2026-12-09 종가까지 확인. 12월 10일 CPI 발표 이후 주가 반응은 자동 수집 전까지 미확인. 가격 추세 판정 규칙은 합의 전이므로 '전환 미확인'을 유지한다.","rule":null,"decidedAt":"2026-12-11T04:26:26Z"},"sources":{"calendar":{"lastAttemptAt":null,"status":"waiting","label":"확인 대기","message":"초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전","lastSuccessAt":null},"cpi":{"lastAttemptAt":null,"status":"waiting","label":"확인 대기","message":"초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전","lastSuccessAt":null},"ism":{"lastAttemptAt":null,"status":"waiting","label":"확인 대기","message":"초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전","lastSuccessAt":null},"fomc":{"lastAttemptAt":null,"status":"waiting","label":"확인 대기","message":"초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전","lastSuccessAt":null},"speeches":{"lastAttemptAt":null,"status":"waiting","label":"확인 대기","message":"초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전","lastSuccessAt":null},"prices":{"lastAttemptAt":null,"status":"waiting","label":"확인 대기","message":"초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전","lastSuccessAt":null}},"current":{"cpi":"cpi:2026-11","ism":"ism:2026-11","fomc":"fomc:2026-12-09"},"releases":[{"id":"cpi:2026-11","kind":"cpi","period":"2026-11","releasedAt":"2026-12-10T08:30:00-05:00","url":"https://www.bls.gov/news.release/archives/cpi_12102026.htm","sourceUrl":"https://www.bls.gov/news.release/archives/cpi_12102026.htm","dataUrl":"https://data.bls.gov/timeseries/CUSR0000SA0L1E","values":{"headlineMoM":-0.1,"headlineMoMPrev":0.4,"headlineYoY":3.7,"coreMoM":0.2,"coreMoMPrev":0.3,"coreYoY":2.9,"shelterMoM":0.4,"shelterMoMPrev":0.3,"energyMoM":-4.6,"energyMoMPrev":0.7},"basis":"BLS 공개 API 계절조정 지수로 전월비, 원계열 지수로 전년비 산출(소수 첫째 자리 반올림) · 2026-12-11 원문 대조 초기 자료","notes":[],"collectedAt":"2026-12-11T04:26:26Z","revision":0,"comment":"근원은 둔화했지만 헤드라인 하락은 휘발유의 영향이 컸고, 주거비는 가속했다."},{"id":"fomc:2026-12-09","kind":"fomc","period":"2026-12-09","releasedAt":"2026-12-09T14:00:00-05:00","url":"https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm","sourceUrl":"https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm","pressConferenceUrl":"https://www.federalreserve.gov/monetarypolicy/fomcpresconf20261209.htm","projectionsUrl":"https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm","values":{"action":"raise","changeBp":25,"range":[4.0,4.25],"previousRange":[3.75,4.0],"vote":"12-0","inflationSentence":"Inflation remains elevated.","fedFundsMedians":{"2026":4.1,"2027":4.6,"2028":4.1,"2029":3.6,"longerRun":3.4}},"basis":"연준 FOMC 성명의 금리 결정 문장. 기자회견·연설 해석은 별도 '검토 필요'로 분리 · 2026-12-11 원문 대조 초기 자료","notes":[],"collectedAt":"2026-12-11T04:26:26Z","revision":0,"interpretation":[{"source":"statement","label":"금리 결정","text":"정책금리 목표 범위를 25bp 올려 4.00~4.25%로 결정(12-0). 성명: 'Inflation remains elevated.'","status":"원문 확인","url":"https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"},{"source":"pressConference","label":"기자회견 발언","text":"워시 의장은 물가가 여전히 높다고 평가했다.","status":"원문 확인 · 해석","url":"https://www.federalreserve.gov/monetarypolicy/fomcpresconf20261209.htm"},{"source":"projections","label":"경제전망","text":"2027년 말 정책금리 전망 중간값 4.6%","status":"원문 확인","url":"https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm"},{"source":"followUp","label":"후속 발언","text":"회의가 11월 CPI 발표 하루 전에 열렸으므로, 후속 발언에서 물가 둔화에 대한 평가를 확인한다.","status":"검토 필요","url":null}],"comment":"회의가 11월 CPI 발표 하루 전에 열렸으므로, 후속 발언에서 물가 둔화에 대한 평가를 확인한다."},{"id":"ism:2026-11","kind":"ism","period":"2026-11","releasedAt":"2026-12-01T10:00:00-05:00","url":"https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/pmi/november/","sourceUrl":"https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html","values":{"pmi":55.4,"pmiPrev":55.5,"newOrders":56.9,"newOrdersPrev":55.5,"inventories":51.0,"inventoriesPrev":51.4,"customersInventories":42.6,"customersInventoriesPrev":41.6,"prices":70.2,"pricesPrev":75.2,"customersInventoriesTooHigh":["Miscellaneous Manufacturing","Computer \u0026 Electronic Products"]},"basis":"ISM이 PR Newswire로 배포한 보고서 원문의 'Manufacturing at a Glance' 표 · 2026-12-11 원문 대조 초기 자료","notes":[],"collectedAt":"2026-12-11T04:26:26Z","revision":0,"comment":"신규 주문이 개선되고 전체 고객 재고는 낮지만, 컴퓨터·전자 업종에서는 고객 재고가 높다는 응답이 있었다."}],"speeches":[],"prices":{"asOf":"2026-12-09","series":{"^IXIC":{"name":"나스닥 종합지수","closes":[["2026-09-16",25978.43],["2026-09-17",26418.3],["2026-09-18",26522.54],["2026-09-21",27122.09],["2026-09-22",27244.28],["2026-09-23",26936.04],["2026-09-24",26939.37],["2026-09-25",27068.72],["2026-09-28",26820.38],["2026-09-29",26797.54],["2026-09-30",26861.06],["2026-10-01",26871.6],["2026-10-02",27190.86],["2026-10-05",27477.31],["2026-10-06",27599.79],["2026-10-07",27538.69],["2026-10-08",27193.34],["2026-10-09",27366.17],["2026-10-12",27245.9],["2026-10-13",27204.38],["2026-10-14",26692.87],["2026-10-15",26713.03],["2026-10-16",26140.03],["2026-10-19",26430.89],["2026-10-20",26424.82],["2026-10-21",26702.86],["2026-10-22",26008.86],["2026-10-23",25955.34],["2026-10-26",26169.38],["2026-10-27",26477.81],["2026-10-28",26549.85],["2026-10-29",26184.72],["2026-10-30",25437.0],["2026-11-02",25164.31],["2026-11-03",25372.01],["2026-11-04",25736.51],["2026-11-05",24315.0],["2026-11-06",24579.43],["2026-11-09",25253.14],["2026-11-10",25065.87],["2026-11-11",25466.19],["2026-11-12",25366.09],["2026-11-13",25136.27],["2026-11-16",24509.76],["2026-11-17",24328.38],["2026-11-18",24429.88],["2026-11-19",23879.2],["2026-11-20",22617.73],["2026-11-23",24089.56],["2026-11-24",23733.54],["2026-11-25",23585.8],["2026-11-27",24129.5],["2026-11-30",24479.21],["2026-12-01",24800.05],["2026-12-02",24689.01],["2026-12-03",24773.02],["2026-12-04",24186.78],["2026-12-07",23826.04],["2026-12-08",24026.11],["2026-12-09",24063.38]],"zone":"America/New_York","source":"https://finance.yahoo.com/quote/%5EIXIC/history/"},"^SOX":{"name":"필라델피아 반도체지수","closes":[["2026-09-16",11246.11],["2026-09-17",11599.49],["2026-09-18",11921.69],["2026-09-21",12433.17],["2026-09-22",12689.82],["2026-09-23",12534.28],["2026-09-24",12492.54],["2026-09-25",12668.93],["2026-09-28",12465.24],["2026-09-29",12629.16],["2026-09-30",12628.62],["2026-10-01",12829.0],["2026-10-02",13136.67],["2026-10-05",13172.74],["2026-10-06",13217.82],["2026-10-07",13066.15],["2026-10-08",12623.71],["2026-10-09",12572.42],["2026-10-12",12236.79],["2026-10-13",12208.79],["2026-10-14",11684.38],["2026-10-15",11581.21],["2026-10-16",11137.29],["2026-10-19",11316.34],["2026-10-20",11283.81],["2026-10-21",11505.56],["2026-10-22",10731.98],["2026-10-23",10779.46],["2026-10-26",11083.47],["2026-10-27",11482.5],["2026-10-28",11684.0],["2026-10-29",11518.2],["2026-10-30",10688.8],["2026-11-02",10328.33],["2026-11-03",10600.4],["2026-11-04",10268.65],["2026-11-05",9011.14],["2026-11-06",9390.25],["2026-11-09",10033.93],["2026-11-10",9998.33],["2026-11-11",10564.11],["2026-11-12",10506.67],["2026-11-13",10146.32],["2026-11-16",9610.65],["2026-11-17",9642.88],["2026-11-18",9652.8],["2026-11-19",9419.72],["2026-11-20",8408.59],["2026-11-23",9588.05],["2026-11-24",8832.5],["2026-11-25",8774.86],["2026-11-27",9186.71],["2026-11-30",9438.71],["2026-12-01",9883.19],["2026-12-02",9626.8],["2026-12-03",10002.29],["2026-12-04",9362.48],["2026-12-07",8991.85],["2026-12-08",8933.82],["2026-12-09",9228.14]],"zone":"America/New_York","source":"https://finance.yahoo.com/quote/%5ESOX/history/"}},"reaction":{"releaseId":"cpi:2026-11","day":"2026-12-10","series":{"^IXIC":{"status":"미확인","change":null},"^SOX":{"status":"미확인","change":null}}},"note":"초기 가격 자료는 2026-12-09 종가까지 확인. 12월 10일 CPI 발표 이후 반응은 자동 수집 전까지 미확인."},"upcoming":[{"id":"ism:2026-12","kind":"ism","period":"2026-12","title":"12월 ISM 제조업","at":"2027-01-05T10:00:00-05:00","timeKnown":true,"timezone":"America/New_York","verified":false,"source":"https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/","status":"예정","conditions":["ism-new-orders-above-50","ism-prices-lower","ism-customer-inventories"]},{"id":"cpi:2026-12","kind":"cpi","period":"2026-12","title":"12월 CPI","at":"2027-01-13T08:30:00-05:00","timeKnown":true,"timezone":"America/New_York","verified":true,"source":"https://www.bls.gov/schedule/news_release/cpi.htm","status":"예정","conditions":["cpi-core-le-0.2","cpi-shelter-slower","cpi-core-ge-0.3"]},{"id":"fomc:2027-01-27","kind":"fomc","period":"2027-01-27","title":"FOMC","start":"2027-01-26","end":"2027-01-27","timeKnown":false,"timezone":"America/New_York","verified":true,"source":"https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm","status":"예정","conditions":["fomc-no-further-hike","fomc-broad-disinflation"]}],"conditions":[{"id":"ism-new-orders-above-50","kind":"check","source":"ism","period":"2026-12","meeting":null,"text":"ISM 신규 주문 50 위 유지","evaluatedAt":"2026-12-11T04:26:26Z","status":"pending","label":"발표 대기","detail":null,"releaseId":null},{"id":"ism-prices-lower","kind":"check","source":"ism","period":"2026-12","meeting":null,"text":"ISM 투입가격이 직전 70.2보다 하락","evaluatedAt":"2026-12-11T04:26:26Z","status":"pending","label":"발표 대기","detail":null,"releaseId":null},{"id":"ism-customer-inventories","kind":"check","source":"ism","period":"2026-12","meeting":null,"text":"전체 고객 재고와 컴퓨터·전자 업종 고객 재고 코멘트 확인","evaluatedAt":"2026-12-11T04:26:26Z","status":"pending","label":"발표 대기","detail":null,"releaseId":null},{"id":"cpi-core-le-0.2","kind":"check","source":"cpi","period":"2026-12","meeting":null,"text":"근원 CPI 전월비 +0.2% 이하 유지","evaluatedAt":"2026-12-11T04:26:26Z","status":"pending","label":"발표 대기","detail":null,"releaseId":null},{"id":"cpi-shelter-slower","kind":"check","source":"cpi","period":"2026-12","meeting":null,"text":"주거비 전월비가 직전 +0.4%보다 둔화","evaluatedAt":"2026-12-11T04:26:26Z","status":"pending","label":"발표 대기","detail":null,"releaseId":null},{"id":"cpi-core-ge-0.3","kind":"trigger","source":"cpi","period":"2026-12","meeting":null,"text":"근원 CPI 전월비 +0.3% 이상이면 둔화 판단 재검토","evaluatedAt":"2026-12-11T04:26:26Z","status":"pending","label":"발표 대기","detail":null,"releaseId":null},{"id":"fomc-no-further-hike","kind":"check","source":"fomc","period":null,"meeting":"2027-01-27","text":"FOMC 금리 결정에서 추가 인상 없음","evaluatedAt":"2026-12-11T04:26:26Z","status":"pending","label":"발표 대기","detail":null,"releaseId":null},{"id":"fomc-broad-disinflation","kind":"check","source":"fomc","period":null,"meeting":"2027-01-27","text":"성명·기자회견에서 물가 둔화가 여러 품목으로 퍼졌다고 평가하는지 확인","evaluatedAt":"2026-12-11T04:26:26Z","status":"pending","label":"발표 대기","detail":null,"releaseId":null}],"history":[{"key":"initial:2026-12-11","at":"2026-12-11T04:26:26Z","date":"2026-12-11","type":"initial","summary":"초기 판단 · 매크로 반등 초기 신호 · 가격 추세 전환 미확인","basis":"근원 CPI가 둔화하고 ISM 신규 주문이 개선됐지만, 연준은 금리를 인상했다","releases":["cpi:2026-11","fomc:2026-12-09","ism:2026-11"],"judgment":{"macro":"반등 초기 신호","price":"전환 미확인"}}],"run":{"at":"2026-12-11T04:26:26Z","mode":"seed","due":[],"succeeded":0,"calendar":null},"fomcMeetings":[{"start":"2026-01-27","end":"2026-01-28"},{"start":"2026-03-17","end":"2026-03-18"},{"start":"2026-04-28","end":"2026-04-29"},{"start":"2026-06-16","end":"2026-06-17"},{"start":"2026-07-28","end":"2026-07-29"},{"start":"2026-09-15","end":"2026-09-16"},{"start":"2026-10-27","end":"2026-10-28"},{"start":"2026-12-08","end":"2026-12-09"},{"start":"2027-01-26","end":"2027-01-27"},{"start":"2027-03-16","end":"2027-03-17"},{"start":"2027-04-27","end":"2027-04-28"},{"start":"2027-06-08","end":"2027-06-09"},{"start":"2027-07-27","end":"2027-07-28"},{"start":"2027-09-14","end":"2027-09-15"},{"start":"2027-10-26","end":"2027-10-27"},{"start":"2027-11-16","end":"2027-11-17"}]}</script>
@@ -1835,6 +1876,18 @@ function renderMarkdown(parent, lines, reportMode = false, entry = null) {
     }
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
+        const site = reportMode && entry ? line.match(/^\x60{3}(site-returns|site-surprise|site-multiples)\s*$/)?.[1] : null;
+        if (site) {
+            if (/^\s*\x60{3}\s*$/.test(lines[i+1] || "")) i++;
+            const panel = element(parent, "div");
+            panel.className = "site-panel";
+            if (site === "site-returns") renderShareholderReturns(panel, entry);
+            else if (site === "site-surprise") renderSurprise(panel, entry);
+            else renderMultiples(panel, entry);
+            list = null;
+            paragraph = null;
+            continue;
+        }
         const structured = line.match(/^\x60{3}(stock-consensus|stock-investment)\s*$/i)?.[1]?.toLowerCase();
         if (structured) {
             const block = [line];
@@ -2187,10 +2240,15 @@ function quoteDay(quote) {
     return quote.day;
 }
 
+function zoneToday(zone) {
+    try { return new Intl.DateTimeFormat("en-CA",{timeZone:zone||"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+    catch { return new Date(Date.now()+9*3600000).toISOString().slice(0,10); }
+}
+
+// 공통 종가: 수집기가 정규장 종료와 반영 여유를 확인한 '직전 완료 거래일 종가'만 저장하므로 거래소 현지 날짜 기준으로 받는다.
 function previousClose(symbol) {
     const quote=Object.hasOwn(quotes,symbol)?quotes[symbol]:null;
-    const yesterday=new Date(Date.now()+9*3600000-86400000).toISOString().slice(0,10);
-    if(quote?.basis==="regular-close" && validBandDate(quote.day) && quote.day<=yesterday &&
+    if(quote?.basis==="regular-close" && validBandDate(quote.day) && quote.day<=zoneToday(quote.zone) &&
         Number.isFinite(quote.price) && quote.price>0 && /^[A-Z]{3}$/.test(quote.currency)) return quote;
 }
 
@@ -2239,7 +2297,22 @@ function renderReportPrices(parent, entry, report) {
         change.className="price-return";
         change.setAttribute("aria-label","분석 기준가 대비 "+change.textContent);
     }
+    if(quote?.status==="delayed") element(latest,"span","갱신 지연 · 마지막 검증 종가").className="price-date price-delayed";
     return quote;
+}
+
+function quotePriceText(quote) {
+    if(!quote) return "미확인";
+    const number=new Intl.NumberFormat("ko-KR",{minimumFractionDigits:/^(?:KRW|JPY)$/.test(quote.currency)?0:2,maximumFractionDigits:4});
+    return quote.currency==="KRW" ? number.format(quote.price)+"원" : quote.currency+" "+number.format(quote.price);
+}
+
+function quoteBasisText(quote) {
+    if(!quote) return "공통 종가 자료 없음";
+    const collected=quote.collectedAt||quote.checkedAt;
+    return [quote.exchange, "현지 거래일 "+quote.day+" 정규장 종가",
+        collected ? "마지막 수집 "+usMacroTime(collected) : "",
+        quote.status==="delayed" ? "갱신 지연 · 마지막 검증 종가 유지" : ""].filter(Boolean).join(" · ");
 }
 
 function isDataBasisLine(line){
@@ -2256,10 +2329,12 @@ function renderDataBasis(parent, report, quote) {
     if(priceBasis) element(detail,"p","분석 기준가 · "+priceBasis).className="note";
     if(basis) element(detail,"p",basis).className="note";
     if(quote){
-        const note=element(detail,"p","현지 거래일 "+quote.day+" 정규장 종가 · 한국시간 기준 전일까지 · ");
+        const note=element(detail,"p","최신 종가 · "+quoteBasisText(quote)+" · ");
         note.className="note";
-        const link=element(note,"a","Yahoo Finance");
-        link.href="https://finance.yahoo.com/quote/"+encodeURIComponent(quote.sourceSymbol)+"/history/";
+        const link=element(note,"a",quote.source||"Yahoo Finance");
+        link.href=quote.sourceUrl||"https://finance.yahoo.com/quote/"+encodeURIComponent(quote.sourceSymbol)+"/history/";
+        if(quote.license) element(detail,"p","종가 이용 조건 · "+quote.license.label).className="note";
+        if(quote.adjustedClose) element(detail,"p","수정주가(배당·분할 조정) "+quote.adjustedClose+" · 수익률 차트용 참고값이며 현재가·목표가 비교에는 쓰지 않음").className="note";
     }
 }
 
@@ -2375,7 +2450,12 @@ function renderPreviousDecision(entry, decision) {
     decisionLine(values, "다음 확인 조건", [earlier.next, earlier.nextWhen].filter(Boolean).join(" · ") || "미확인");
 }
 
+// 최신 판단(카드·홈·상세 상단)에는 BUY 정책을 적용한다. 발행 당시 판단은 이력(scanDecision)에 그대로 남긴다.
 function latestSnapshotDecision(entry, report) {
+    return withBuyPolicy(entry, report, latestSnapshotDecisionRaw(entry, report));
+}
+
+function latestSnapshotDecisionRaw(entry, report) {
     const issued = scanDecision(entry, report);
     const start = report.body.findIndex(line => /^###\s+시장 눈높이와 현재 가격\s*$/.test(line.trim()));
     if (start < 0) return issued;
@@ -2933,6 +3013,8 @@ function display(entry, latest = false) {
     const quote=renderReportPrices(snapshot, entry, report);
     renderDecisionSummary(snapshot, entry, report, decision);
     renderNextEvent(snapshot,entry,decision);
+    const evaluation=latest ? renderBuyBasis(snapshot,entry,report,decision) : null;
+    if(!latest) element(snapshot,"p","발행 당시 판단 표시 · BUY 판정 근거는 최신 보고서에서 현재 종가로 계산").className="note";
     renderDataBasis(snapshot,report,quote);
     renderPreviousDecision(entry,decision);
 
@@ -2944,7 +3026,12 @@ function display(entry, latest = false) {
     const lines=orderedReport(report.body.filter(line=>!isDataBasisLine(line)).map(cleanDetailText),entry.mode!=="빠른 요약",overseas);
     const supplemental=latest ? consensusSnapshots[entry.symbol] : null;
     const currentEntry=latest ? {...entry,forwardValuation:supplementalForwardValuation(entry)} : entry;
-    renderReportOutline(renderMarkdown(article,withConsensusSection(lines,supplemental?.issued===entry.date?supplemental:null),true,currentEntry));
+    activeReport={entry,report,quarter:quarterlySummaryTable(lines)};
+    const short=latest ? renderShortReport(article,entry,report,decision,evaluation) : null;
+    const withConsensus=withConsensusSection(lines,supplemental?.issued===entry.date?supplemental:null);
+    const headings=renderMarkdown(article,latest?withSiteSections(withConsensus):withConsensus,true,currentEntry);
+    if(short) wireShortReport(short,headings);
+    renderReportOutline(short ? [{node:short.heading},...headings] : headings);
     if(entry.review) renderHistoricalReview(article,entry.review);
     if (report.references.some(line => line.trim())) {
         renderMarkdown(sourceList, report.references);
@@ -3589,7 +3676,7 @@ function renderMarketReports(context = new Map()) {
         const latestDay=quote?.currency==="KRW" ? quoteDay(quote) : "";
         const price=cardPrice(report.metadata.get("기준 주가"));
         if (latestDay && (!analyzedDay || latestDay>=analyzedDay)) {
-            element(info,"span",`최근 조회 종가 ${number.format(quote.price)}원 · ${latestDay}`).className="research-price";
+            element(info,"span",`최신 종가 ${number.format(quote.price)}원 · ${latestDay}${quote.status==="delayed"?" · 갱신 지연":""}`).className="research-price";
         } else if(price!=="미확인") {
             element(info,"span",["분석 기준가 "+price,analyzedDay].filter(Boolean).join(" · ")).className="research-price";
         }
@@ -3999,6 +4086,501 @@ function renderUsMacro() {
     renderUsMacroHistory(byId("usmacro-history"), data);
 }
 
+// ───────── 공통 사이트 자료: 종가(prices) · 공시 확정 실적·주주환원(fundamentals) · 컨센서스(consensus) · BUY 정책(policy)
+function embeddedJson(id) {
+    const text=byId(id)?.textContent.trim();
+    if(!text || text.startsWith("@@")) return null;
+    try { return JSON.parse(text); } catch { return null; }
+}
+const siteData={prices:null,fundamentals:null,consensus:embeddedJson("consensus-seed"),policy:embeddedJson("buy-policy-seed"),loaded:false};
+let activeReport=null;
+
+function applyPriceData(data) {
+    for(const [symbol,row] of Object.entries(data?.quotes||{})) {
+        if(!(row?.price>0) || row.basis!=="regular-close" || !validBandDate(row.day)) continue;
+        const old=quotes[symbol];
+        // 저장된 더 최신 종가를 이전 거래일 자료로 덮어쓰지 않는다.
+        if(!old || row.day>=old.day) quotes[symbol]={...row};
+    }
+}
+
+async function loadSiteData() {
+    const get=async path=>{
+        try {
+            const response=await fetch(new URL(path,location.href),{cache:"no-store"});
+            return response.ok ? await response.json() : null;
+        } catch { return null; }
+    };
+    const [prices,fundamentals,consensus,policy]=await Promise.all(
+        ["prices/data.json","fundamentals/data.json","consensus/data.json","policy/buy-policy.json"].map(get));
+    if(prices?.schemaVersion===1) { siteData.prices=prices; applyPriceData(prices); }
+    if(fundamentals?.schemaVersion===1) siteData.fundamentals=fundamentals;
+    if(consensus?.schemaVersion===1) siteData.consensus=consensus;
+    if(policy?.schemaVersion===1) siteData.policy=policy;
+    siteData.loaded=true;
+    // 자료를 못 읽어도 '불러오는 중'을 '미연결'로 바꾸기 위해 다시 그린다(내장 종가·정책으로 표시).
+    const y=window.scrollY;
+    route();
+    window.scrollTo(0,y);
+}
+
+const srNumber=new Intl.NumberFormat("ko-KR",{maximumFractionDigits:2});
+function srMoney(value, currency, unit="") {
+    if(!Number.isFinite(value)) return "미확인";
+    if(unit==="백만원") return srNumber.format(value/100)+"억원";
+    if(currency==="KRW") return Math.abs(value)>=1e8 ? srNumber.format(value/1e8)+"억원" : srNumber.format(value)+"원";
+    if(currency==="USD") return Math.abs(value)>=1e8 ? srNumber.format(value/1e8)+"억 달러" : "$"+srNumber.format(value);
+    return srNumber.format(value)+" "+currency;
+}
+function srShares(value) {
+    if(!Number.isFinite(value)) return "미확인";
+    return value>=1e8 ? srNumber.format(value/1e8)+"억 주" : value>=1e4 ? srNumber.format(value/1e4)+"만 주" : srNumber.format(value)+"주";
+}
+function srChip(parent, state, text) {
+    const chip=element(parent,"span",text);
+    chip.className="sr-chip";
+    chip.dataset.state=state;
+    return chip;
+}
+function srLink(parent, href, label) {
+    if(!href) return;
+    const link=element(parent,"a",label);
+    link.href=href;
+    link.target="_blank";
+    link.rel="noopener";
+}
+function srTable(parent, headers, rows, caption="") {
+    const wrap=element(parent,"div");
+    wrap.className="sr-table-wrap";
+    const table=element(wrap,"table");
+    table.className="sr-table";
+    if(caption) element(table,"caption",caption);
+    const head=element(element(table,"thead"),"tr");
+    headers.forEach(label=>{ element(head,"th",label).scope="col"; });
+    const body=element(table,"tbody");
+    for(const row of rows) {
+        const line=element(body,"tr");
+        row.forEach((cell,index)=>{
+            const node=element(line,index?"td":"th");
+            if(!index) node.scope="row";
+            if(cell instanceof Node) node.append(cell);
+            else node.textContent=cell ?? "미확인";
+        });
+    }
+    return table;
+}
+function srLinkCell(href, label) {
+    const span=document.createElement("span");
+    if(href) srLink(span,href,label); else span.textContent=label||"—";
+    return span;
+}
+
+// ───────── BUY 판정: policy/buy-policy.json의 승인된 임계값과 필수 근거가 모두 있어야 BUY
+function businessDaysBetween(from, to) {
+    let count=0;
+    const day=new Date(from+"T00:00:00Z"), end=new Date(to+"T00:00:00Z");
+    while(day<end) { day.setUTCDate(day.getUTCDate()+1); const week=day.getUTCDay(); if(week && week!==6) count++; }
+    return count;
+}
+function policyThreshold(policy, key) {
+    const value=policy?.thresholds?.[key]?.approved;
+    return policy?.status==="approved" && Number.isFinite(value) ? value : null;
+}
+const buyStateLabels={met:"충족",unmet:"미충족",missing:"자료 없음",unapproved:"기준 미승인"};
+
+function evaluateBuy(entry, report, decision) {
+    const raw=decisionBlock(entry.markdown,"stock-decision") || {};
+    const policy=siteData.policy;
+    const quote=previousClose(entry.symbol);
+    const today=zoneToday(quote?.zone);
+    const checks=[];
+    const add=(id,label,state,detail)=>checks.push({id,label,state,detail});
+    const maxPriceAge=policyThreshold(policy,"maxPriceAgeTradingDays");
+    if(!quote) add("price","검증된 최신 종가","missing","공통 종가 자료 없음");
+    else {
+        const age=businessDaysBetween(quote.day,today);
+        add("price","검증된 최신 종가", quote.status==="delayed" ? "missing" : maxPriceAge===null ? "unapproved" : age<=maxPriceAge ? "met" : "missing",
+            `${quotePriceText(quote)} · ${quote.day} · ${age}거래일 경과${quote.status==="delayed"?" · 갱신 지연":""}`);
+    }
+    const target=raw.targetPrice;
+    const method=cardText(target?.method || target?.basis || "");
+    const targetValue=Number(target?.value);
+    const hasTarget=targetValue>0 && /^[A-Z]{3}$/.test(target?.currency||"") && Boolean(method);
+    add("target","산출 근거가 있는 목표가", hasTarget?"met":"missing",
+        hasTarget ? `${target.currency} ${srNumber.format(targetValue)} · ${method}${target.asOf?" · "+target.asOf:""}`
+            : "목표가 산정 보류"+(decision.targetHold?" · "+cardText(decision.targetHold):""));
+    const expected=hasTarget && quote && quote.currency===target.currency ? (targetValue/quote.price-1)*100 : null;
+    const minReturn=policyThreshold(policy,"minExpectedReturnPct");
+    add("return","기대수익률 기준", expected===null ? "missing" : minReturn===null ? "unapproved" : expected>=minReturn ? "met" : "unmet",
+        expected===null ? (hasTarget&&quote ? "목표가와 종가의 통화 불일치" : "목표가 또는 종가 없음")
+            : `(목표가 ÷ 적용 종가) − 1 = ${expected>=0?"+":""}${expected.toFixed(1)}%`+(minReturn===null?" · 기준값 미승인":` · 기준 ${minReturn}% 이상`));
+    const metrics=Array.isArray(raw.metrics) ? raw.metrics.filter(item=>item?.label && item?.value) : [];
+    const thesis=cardText(raw.hypothesis);
+    add("thesis","투자 근거와 확인 지표", thesis && metrics.length ? "met" : "missing",
+        thesis ? thesis+(metrics.length ? " · 확인 지표 "+metrics.map(item=>cardText(item.label)).join(", ") : " · 확인 지표 없음") : "핵심 투자 가설 없음");
+    const invalidation=cardText(raw.invalidation || raw.decisionChange);
+    add("invalidation","무효화 조건 미해당", !invalidation ? "missing" : raw.invalidationTriggered===true ? "unmet" : "met",
+        invalidation ? (raw.invalidationTriggered===true ? "해당 · " : "")+invalidation : "무효화 조건 없음");
+    const downside=cardText(raw.downside);
+    const risks=Array.isArray(raw.risks) ? raw.risks.map(cardText).filter(Boolean) : [];
+    add("downside","하방 시나리오와 핵심 리스크", downside && risks.length ? "met" : "missing",
+        [downside && "하방 · "+downside, risks.length && "리스크 · "+risks.join(", ")].filter(Boolean).join(" / ") || "하방 시나리오·핵심 리스크 미기재");
+    const maxReportAge=policyThreshold(policy,"maxReportAgeDays");
+    const reportAge=Math.round((Date.parse(zoneToday("Asia/Seoul"))-Date.parse(entry.date.slice(0,10)))/86400000);
+    add("fresh","판단 자료 최신성", maxReportAge===null ? "unapproved" : reportAge<=maxReportAge ? "met" : "missing",
+        `판단 기준일 ${entry.date.slice(0,10)} · ${reportAge}일 경과`);
+    const approved=policy?.status==="approved";
+    const result=!policy ? {state:"hold",label:"판단 보류 · BUY 정책 미연결"}
+        : !approved ? {state:"hold",label:"판단 보류 · BUY 기준 미승인"}
+        : checks.some(check=>check.state==="missing"||check.state==="unapproved") ? {state:"hold",label:"판단 보류 · 필수 자료 누락 또는 오래됨"}
+        : checks.every(check=>check.state==="met") ? {state:"buy",label:"BUY 조건 충족"} : {state:"fail",label:"BUY 조건 미충족"};
+    return {checks,result,quote,target:hasTarget?target:null,expected,invalidation,policy,analyst:decision.analystOpinion||decision.opinion};
+}
+
+function withBuyPolicy(entry, report, decision) {
+    if(decision.opinion!=="매수") return decision;
+    const evaluation=evaluateBuy(entry,report,decision);
+    return evaluation.result.state==="buy" ? decision : {...decision,opinion:"판단 보류",analystOpinion:"매수",buyHeld:evaluation.result.label};
+}
+
+function renderBuyBasis(parent, entry, report, decision) {
+    const evaluation=evaluateBuy(entry,report,decision);
+    const panel=element(parent,"details");
+    panel.className="buy-basis";
+    panel.id="buy-basis";
+    const summary=element(panel,"summary");
+    element(summary,"strong","BUY 판정 근거");
+    srChip(summary,evaluation.result.state,evaluation.result.label);
+    const facts=element(panel,"dl");
+    facts.className="sr-facts";
+    const fact=(term,value)=>{ const box=element(facts,"div"); element(box,"dt",term); element(box,"dd",value); };
+    fact("판단 기준일",entry.date.slice(0,10));
+    fact("분석 의견",evaluation.analyst||"판단 미확인");
+    fact("적용 종가",evaluation.quote ? quotePriceText(evaluation.quote)+" · "+evaluation.quote.day : "미확인");
+    fact("목표가",evaluation.target ? evaluation.target.currency+" "+srNumber.format(Number(evaluation.target.value)) : "산정 보류");
+    fact("기대수익률",evaluation.expected===null ? "산출 불가" : (evaluation.expected>=0?"+":"")+evaluation.expected.toFixed(1)+"%");
+    const list=element(panel,"ul");
+    list.className="sr-checks";
+    for(const check of evaluation.checks) {
+        const row=element(list,"li");
+        srChip(row,check.state,buyStateLabels[check.state]);
+        const text=element(row,"span");
+        element(text,"strong",check.label+" ");
+        text.append(check.detail);
+    }
+    element(panel,"p","무효화 조건 · "+(evaluation.invalidation||"미기재")).className="note";
+    const policy=evaluation.policy;
+    const note=element(panel,"p",policy ? `정책 ${policy.status==="approved"?"승인 "+(policy.approvedAt||""):"제안안 · 승인 전"} · policy/buy-policy.json · 종가나 목표가가 바뀌면 화면에서 다시 계산` : "BUY 정책 파일 미연결");
+    note.className="note";
+    return evaluation;
+}
+
+// ───────── 현재 가격 기준 배수(실적 기준) · 추정치 기준은 컨센서스 연결 전까지 '데이터 미연결'
+function marketOf(entry) {
+    return siteData.fundamentals?.companies?.[entry.symbol]?.market ||
+        (/^\d{6}$/.test(entry.symbol) ? "KR" : /^[A-Z]{1,5}(?:\.[A-Z])?$/.test(entry.symbol) ? "US" : "OTHER");
+}
+function consensusState(market) {
+    const providers=Object.values(siteData.consensus?.providers||{}).filter(item=>item.markets?.includes(market));
+    const connected=providers.find(item=>item.status==="connected");
+    return connected ? {connected:true,label:connected.label} : {connected:false,label:"데이터 미연결"};
+}
+function currentMultiples(entry) {
+    const company=siteData.fundamentals?.companies?.[entry.symbol];
+    const quote=previousClose(entry.symbol);
+    const market=marketOf(entry);
+    const rows=[];
+    const priceText=quote ? `${quotePriceText(quote)} (${quote.day})` : "미확인";
+    const licenseHold=market==="KR" && quote && quote.license?.confirmed!==true;
+    const sourceCell=company?.source ? srLinkCell(company.sourceUrl,company.source) : "—";
+    const unavailable=!company || company.status==="unconnected";
+    const multiple=(label, item, kind)=>{
+        let value;
+        if(unavailable) value=company?.label || "데이터 미연결";
+        else if(!quote) value="종가 미확인";
+        else if(licenseHold) value="종가 이용 조건 미확인 · 산출 보류";
+        else if(!item || item.value===null || item.value===undefined) value=item?.missing || "공시 자료 미확보";
+        else if(company.currency!==quote.currency) value="통화 불일치 · 산출 보류";
+        else if(item.value<=0) value="산출 불가 ("+kind+" 0 이하)";
+        else value=(quote.price/item.value).toFixed(1)+"배";
+        const basis=item?.periodEnd ? `${item.periodEnd} 분기까지 · 공시 ${item.asOf||"미확인"}` :
+            item?.equityEnd ? `${item.equityEnd} 분기말 · 공시 ${item.asOf||"미확인"}` : item?.asOf ? "공시 "+item.asOf : "—";
+        rows.push([label, value, priceText, basis, [company?.scope, company?.accounting, item?.basis].filter(Boolean).join(" · ") || "—", sourceCell]);
+    };
+    multiple("TTM PER (실적 기준)", company?.ttmEps, "EPS");
+    multiple("PBR (실적 기준)", company?.bps, "BPS");
+    const forward=consensusState(market);
+    rows.push(["12M Forward PER (추정치 기준)", forward.connected ? "공급원 연결됨 · 스냅샷 없음" : forward.label, priceText, "—", "시장 컨센서스", "—"]);
+    return {rows,quote,company,forward,licenseHold};
+}
+
+function renderMultiples(parent, entry) {
+    const view=currentMultiples(entry);
+    srTable(parent,["배수","값","현재 적용 가격","실적·추정 기준 시점","범위·회계 기준","출처"],view.rows);
+    const notes=["실적 기준 배수는 공시 확정 실적과 공통 종가로 화면에서 계산합니다. EPS가 0 이하이면 PER은 '산출 불가'입니다."];
+    if(view.company?.ttmEps?.note) notes.push(view.company.ttmEps.note+".");
+    if(view.quote?.license && !view.quote.license.confirmed) notes.push("적용 종가 · "+view.quote.license.label+".");
+    if(view.licenseHold) notes.push("한국 종목은 이용 조건이 확인된 종가(공공데이터포털 금융위원회 주식시세정보)가 연결된 뒤 PER·PBR을 표시합니다.");
+    notes.push("추정치 기준 배수 · "+(view.forward.connected ? view.forward.label : "공개 게시 조건이 확인된 컨센서스 공급원이 없어 데이터 미연결."));
+    for(const text of notes) element(parent,"p",text).className="note";
+}
+
+// ───────── 발표 실적과 발표 직전 컨센서스
+function normalizedQuarter(label) {
+    const found=cardText(label).match(/(?:FY\s*)?(\d{4})\s*(?:년\s*)?[-/ ]?\s*(?:Q([1-4])|([1-4])\s*분기)/i);
+    return found ? `${found[1]} Q${found[2]||found[3]}` : cardText(label);
+}
+function renderSurprise(parent, entry) {
+    const table=activeReport?.quarter;
+    const market=marketOf(entry);
+    const state=consensusState(market);
+    const snapshots=siteData.consensus?.snapshots?.[entry.symbol] || [];
+    const releases=siteData.consensus?.releases?.[entry.symbol] || [];
+    if(!table?.headers?.length) {
+        element(parent,"p","실적표에서 비교할 분기 실적을 찾지 못함 · 발표 직전 컨센서스 "+state.label).className="note";
+        return;
+    }
+    const compact=text=>(text||"").replaceAll("*","").replace(/\s/g,"").toUpperCase();
+    const headers=table.headers;
+    const metricColumn=headers.findIndex(label=>compact(label)==="지표");
+    const scopeColumn=headers.findIndex(label=>/^(?:범위|구분|사업부)$/.test(compact(label)));
+    const unitColumn=headers.findIndex(label=>compact(label)==="단위");
+    const wanted=[["매출",/^(?:매출액?|총매출액?|REVENUE|NETSALES)$/],["영업이익",/^(?:영업이익|영업손익|OPERATINGINCOME)$/],["EPS",/^(?:EPS|희석EPS|EPS\(희석\)|주당순이익|DILUTEDEPS)/]];
+    const quarters=[];
+    for(let i=3;i<headers.length;i+=3) quarters.push({label:headers[i].replace(/\s*실적$/,""),column:i});
+    const recent=quarters.slice(0,4);
+    const rows=[];
+    for(const [name,pattern] of wanted) {
+        const row=table.rows.find(cells=>pattern.test(compact(cells[metricColumn])) && consolidatedQuarterScope(compact(cells[scopeColumn])));
+        if(!row) continue;
+        for(const quarter of recent) {
+            const actualText=cardText(row[quarter.column]).replaceAll("**","").trim();
+            const actual=quarterlyNumber(actualText);
+            if(actual===null) continue;
+            const period=normalizedQuarter(quarter.label);
+            const release=releases.find(item=>item.period===period);
+            const matching=snapshots.filter(item=>item.metric===name && item.period===period && item.periodType==="quarter" && item.scope==="연결");
+            const before=release ? matching.filter(item=>item.capturedAt<release.releasedAt).sort((a,b)=>a.capturedAt.localeCompare(b.capturedAt)).at(-1) : null;
+            const unit=cardText(row[unitColumn]);
+            let consensus="미확인", gap="미확인", basis=state.connected ? "당시 스냅샷 없음" : state.label;
+            if(before) {
+                consensus=srNumber.format(before.value)+" "+before.unit;
+                basis=`${before.asOf} · ${before.estimateCount??"표본 수 미확인"}${before.estimateCount?"명":""} · ${before.kind==="collected-sample"?"수집 리포트 표본 평균":before.provider}`;
+                if(before.unit===unit) {
+                    const diff=actual-before.value;
+                    gap=(diff>=0?"+":"")+srNumber.format(diff)+(before.value>0?` (${(diff/before.value*100).toFixed(1)}%)`:"");
+                } else gap="단위 불일치";
+            }
+            rows.push([`${quarter.label} · ${name}`,"분기 · 연결 · 실제 실적",actualText+(unit?" "+unit:""),consensus,gap,basis]);
+        }
+    }
+    if(!rows.length) {
+        element(parent,"p","실적표에 연결 기준 매출·영업이익·EPS 행이 없어 비교 생략 · 발표 직전 컨센서스 "+state.label).className="note";
+        return;
+    }
+    srTable(parent,["분기·지표","구분","발표 실적","발표 직전 시장 컨센서스","차이","컨센서스 기준일·표본"],rows);
+    element(parent,"p","발표 직전 컨센서스는 발표 시각 이전에 저장된 동일 기간·범위·회계 기준 스냅샷만 사용합니다. 당시 스냅샷이 없으면 '미확인'입니다. 연간 실적과 별도 기준 비교는 해당 스냅샷이 연결되면 같은 표에 추가됩니다.").className="note";
+    if(!state.connected) element(parent,"p","컨센서스 공급원 · "+state.label+" (공개 재게시 조건 확인 전)").className="note";
+}
+
+// ───────── 주주환원
+function renderShareholderReturns(parent, entry) {
+    const company=siteData.fundamentals?.companies?.[entry.symbol];
+    const returns=company?.returns;
+    if(!company || company.status==="unconnected" || !returns) {
+        element(parent,"p",(company?.label || (siteData.loaded ? "데이터 미연결" : "공시 자료 불러오는 중"))+" · 배당·자사주 공시 원값은 출처가 연결되면 표시합니다.").className="note";
+        return;
+    }
+    const meta=element(parent,"p",`${company.source} · ${company.scope||""} ${company.accounting||""} · 확인 ${company.lastSuccessAt ? usMacroTime(company.lastSuccessAt) : "미확인"}`+(company.status==="delayed"?" · 갱신 지연(마지막 확인 자료 유지)":""));
+    meta.className="note";
+    if(company.market==="US") {
+        element(parent,"h4","배당 정책과 최근 배당");
+        if(returns.dividends?.length) srTable(parent,["기간","주당 배당(선언)","배당 지급액","순이익","배당성향","공시"],returns.dividends.map(row=>[
+            row.period, Number.isFinite(row.dps)?"$"+row.dps:"미확인", srMoney(row.paid,"USD"), srMoney(row.netIncome,"USD"),
+            Number.isFinite(row.payoutRatio)?row.payoutRatio+"%":"미확인", srLinkCell(row.url,row.form+" · "+row.filed)]));
+        else element(parent,"p","공시된 배당 지급 없음 또는 미확인").className="note";
+        element(parent,"h4","자사주 매입 · 실제 집행");
+        if(returns.buybackExecuted?.length) srTable(parent,["기간","매입 지급액(현금흐름표)","공시"],returns.buybackExecuted.map(row=>[
+            row.period, srMoney(row.amount,"USD"), srLinkCell(row.url,row.form+" · "+row.filed)]));
+        else element(parent,"p","공시된 자사주 매입 지급 없음 또는 미확인").className="note";
+        element(parent,"h4","자사주 소각");
+        if(returns.buybackRetired?.length) srTable(parent,["기간","매입 후 소각 주식수","소각 금액","공시"],returns.buybackRetired.map(row=>[
+            row.period, srShares(row.shares), srMoney(row.value,"USD"), srLinkCell(row.url,row.form+" · "+row.filed)]));
+        else element(parent,"p","'매입 후 소각'으로 공시된 수량 없음 · 매입분의 소각 여부 미확인").className="note";
+        element(parent,"h4","향후 계획 · 발표(이사회 승인)");
+        if(returns.plan) {
+            const line=element(parent,"p",`잔여 자사주 매입 승인 한도 ${srMoney(returns.plan.remaining,"USD")} · ${returns.plan.asOf} 분기말 · `);
+            srLink(line,returns.plan.url,"공시 "+returns.plan.filed);
+        } else element(parent,"p","공시된 잔여 승인 한도 없음 또는 미확인").className="note";
+    } else if(company.market==="KR") {
+        const byYear=new Map();
+        for(const row of returns.dividends||[]) {
+            const item=byYear.get(row.year)||{};
+            item[row.field]=row; byYear.set(row.year,item);
+        }
+        element(parent,"h4","배당 정책과 최근 배당");
+        if(byYear.size) srTable(parent,["사업연도","주당 현금배당(보통주)","현금배당성향","현금배당 총액","공시"],[...byYear].sort((a,b)=>b[0]-a[0]).map(([year,item])=>[
+            String(year), item.dps?.value!=null?srNumber.format(item.dps.value)+"원":"미확인",
+            item.payoutRatio?.value!=null?item.payoutRatio.value+"% ("+item.payoutRatio.basis+")":"미확인",
+            item.paid?.value!=null?srMoney(item.paid.value,"KRW","백만원"):"미확인",
+            srLinkCell(item.dps?.rceptNo&&"https://dart.fss.or.kr/dsaf001/main.do?rcpNo="+item.dps.rceptNo,"사업보고서")]));
+        else element(parent,"p","배당 공시 미확인").className="note";
+        element(parent,"h4","자기주식 취득·소각 · 실제 집행");
+        if(returns.treasury?.length) srTable(parent,["사업연도","기초","취득","처분","소각","기말","공시"],returns.treasury.map(row=>[
+            String(row.year), srShares(row.begin), srShares(row.acquired), srShares(row.disposed), srShares(row.retired), srShares(row.end),
+            srLinkCell(row.rceptNo&&"https://dart.fss.or.kr/dsaf001/main.do?rcpNo="+row.rceptNo,"사업보고서")]));
+        else element(parent,"p","자기주식 변동 공시 미확인").className="note";
+        element(parent,"h4","향후 계획 · 발표(이사회 결정)");
+        if(returns.plans?.length) srTable(parent,["결정일","구분","예정 수량","예정 금액","기간","목적","공시"],returns.plans.map(row=>[
+            row.decided||"미확인", row.kind, srShares(row.shares), srMoney(row.amount,"KRW"), [row.from,row.to].filter(Boolean).join("~")||"미확인",
+            row.purpose||"미확인", srLinkCell(row.url,"주요사항보고서")]));
+        else element(parent,"p","최근 1년 자기주식 취득 결정 공시 없음").className="note";
+        if(returns.disclosures?.length) {
+            const list=element(parent,"ul");
+            for(const item of returns.disclosures) { const li=element(list,"li",item.date+" · "); srLink(li,item.url,item.title); }
+        }
+    }
+    for(const note of returns.notes||[]) element(parent,"p",note).className="note";
+}
+
+// ───────── 숏 리포트: 상단 카드와 같은 stock-decision·공통 자료를 쓰고, 항목마다 상세 섹션으로 이동
+function reportSectionLines(report, pattern) {
+    const rows=report.body.map(line=>cardText(line).replaceAll("**",""));
+    const start=rows.findIndex(line=>/^#{1,2}\s/.test(line) && pattern.test(unnumberedReportHeading(line.replace(/^#+\s+/,""))));
+    if(start<0) return [];
+    const end=rows.findIndex((line,i)=>i>start && /^#{1,2}\s/.test(line));
+    return rows.slice(start+1,end<0?undefined:end);
+}
+function shortRiskPoints(entry, report) {
+    const raw=decisionBlock(entry.markdown,"stock-decision") || {};
+    if(Array.isArray(raw.risks) && raw.risks.length) return raw.risks.map(cardText).filter(Boolean).slice(0,3);
+    const lines=reportSectionLines(report,/^(?:촉매|리스크|위험)/)
+        .filter(line=>/^[-*]\s|^\d+[.)]\s/.test(line) && /리스크|위험|하방|약세|하락|악화|지연|부담/.test(line))
+        .map(line=>line.replace(/^(?:[-*]|\d+[.)])\s+/,"")).filter(listTextVisible);
+    if(lines.length) return lines.slice(0,3).map(line=>reportSentences(line)[0]||line);
+    return [cardText(raw.decisionChange)].filter(Boolean);
+}
+function renderShortReport(parent, entry, report, decision, evaluation) {
+    const raw=decisionBlock(entry.markdown,"stock-decision") || {};
+    const section=element(parent,"section");
+    section.className="short-report";
+    const heading=element(section,"h2","숏 리포트");
+    const intro=element(section,"p","상단 판단과 같은 근거·수치를 짧게 모았습니다. 각 항목의 ‘상세 보기’는 아래 분석 섹션으로 이동합니다.");
+    intro.className="note";
+    const grid=element(section,"div");
+    grid.className="short-grid";
+    const links=[];
+    const item=(title, target, fill)=>{
+        const card=element(grid,"article");
+        const head=element(card,"header");
+        element(head,"h3",title);
+        const button=element(head,"button","상세 보기 →");
+        button.type="button";
+        button.className="short-link";
+        links.push({button,target});
+        fill(card);
+    };
+    item("투자 판단과 근거",/투자자\s*관점|최종|결론/,card=>{
+        const verdict=element(card,"p");
+        verdict.className="short-verdict";
+        element(verdict,"strong",decision.opinion||"판단 미확인");
+        if(decision.analystOpinion) verdict.append(" · 분석 의견 "+decision.analystOpinion);
+        verdict.append(" · BUY 규칙 "+(evaluation?.result.label||"미확인"));
+        const points=cardInvestmentPoints(decision);
+        if(points.length) { const list=element(card,"ul"); for(const point of points) element(list,"li",point); }
+    });
+    item("최근 실적에서 달라진 점",/실적/,card=>{
+        const change=cardText(decision.change);
+        if(change) element(card,"p",change);
+        const metrics=Array.isArray(raw.metrics) ? raw.metrics.filter(row=>row?.label && row?.value).slice(0,3) : [];
+        if(metrics.length) {
+            const list=element(card,"dl");
+            list.className="short-metrics";
+            for(const row of metrics) { const box=element(list,"div"); element(box,"dt",cardText(row.label)); element(box,"dd",cardText(row.value)+(row.basis?" · "+cardText(row.basis):"")); }
+        }
+        if(!change && !metrics.length) element(card,"p","저장본에 요약된 실적 변화 없음").className="note";
+    });
+    item("밸류에이션",/밸류에이션|가치평가/,card=>{
+        const view=currentMultiples(entry);
+        const list=element(card,"dl");
+        list.className="short-metrics";
+        for(const row of view.rows) { const box=element(list,"div"); element(box,"dt",row[0]); element(box,"dd",row[1]); }
+        if(view.quote) element(card,"p","적용 종가 "+quotePriceText(view.quote)+" · "+view.quote.day).className="note";
+        if(decision.valuation) element(card,"p","분석 당시 · "+cardText(decision.valuation)).className="note";
+    });
+    item("주요 리스크",/^\d*\.?\s*(?:촉매|리스크|위험|손실\s*시나리오)|강세론.*약세론/,card=>{
+        const risks=shortRiskPoints(entry,report);
+        if(risks.length) { const list=element(card,"ul"); for(const risk of risks) element(list,"li",risk); }
+        else element(card,"p","저장본에 정리된 리스크 없음").className="note";
+    });
+    item("다음 확인 이벤트",/^\d*\.?\s*(?:촉매|리스크)|일정|확인\s*조건/,card=>{
+        const events=(decision.events||[]).slice(0,2);
+        if(events.length) {
+            const list=element(card,"ul");
+            for(const event of events) element(list,"li",[event.when,event.title,event.status].map(cardText).join(" · ")+" — "+cardText(event.check));
+        } else element(card,"p",[decision.next,decision.when].map(cardText).filter(Boolean).join(" · ")||"확인된 일정 없음");
+    });
+    return {heading,links};
+}
+function wireShortReport(short, headings) {
+    const buy=byId("buy-basis");
+    for(const {button,target} of short.links) {
+        const found=headings.find(({node})=>target.test(unnumberedReportHeading(node.textContent.replace(/^\d+\.\s*/,""))) || target.test(node.textContent));
+        // 본문에 해당 섹션이 없는 간이 보고서는 상단의 같은 근거(BUY 판정·다음 이벤트)로 이동한다.
+        const node=found?.node || (target.source.includes("최종") ? buy : target.source.includes("확인") ? document.querySelector("#snapshot .summary-event") : target.source.includes("리스크") ? buy : null);
+        if(!node) { button.hidden=true; continue; }
+        button.onclick=()=>{
+            if(node.parentElement?.tagName==="DETAILS") node.parentElement.open=true;
+            if(node.tagName==="DETAILS") node.open=true;
+            node.tabIndex=-1;
+            node.focus({preventScroll:true});
+            node.scrollIntoView({block:"start"});
+        };
+    }
+}
+
+// 보고서 본문에 공통 섹션을 넣는다: 주주환원(별도 목차) · 발표 실적 대비 컨센서스 · 현재 가격 기준 배수
+function withSiteSections(lines) {
+    const out=lines.slice();
+    const marker="\x60\x60\x60";
+    const isTop=line=>/^#{1,2}\s+/.test(line);
+    const titleOf=line=>unnumberedReportHeading(line.replace(/^#+\s+/,"").replaceAll("**","")).trim();
+    const moved=[];
+    let fence="";
+    for(let i=0;i<out.length;i++) {
+        const mark=out[i].trim().match(/^(\x60{3,}|~{3,})/)?.[1];
+        if(mark || fence) { if(mark && (!fence || mark.startsWith(fence))) fence=fence?"":mark; continue; }
+        const sub=out[i].match(/^(#{3,6})\s+(.+)$/);
+        if(!sub || !/배당|자사주|자기주식|주주\s*환원/.test(sub[2])) continue;
+        let end=i+1;
+        while(end<out.length && !((out[end].match(/^(#{1,6})\s/)?.[1].length||9)<=sub[1].length)) end++;
+        moved.push(...out.splice(i,end-i),"");
+        i--;
+    }
+    let returnsAt=out.findIndex(line=>isTop(line) && /^주주\s*환원/.test(titleOf(line)));
+    if(returnsAt<0) {
+        let at=out.findIndex(line=>isTop(line) && /^(?:투자자\s*관점|촉매|리스크|위험|최근\s*30일|뉴스)/.test(titleOf(line)));
+        if(at<0) at=out.findIndex(line=>/^\s*(?:[-*]\s+)?(?:\*\*)?(?:기존 가설[·\s]|현재 가격의 매수 판단|이 분석은 참고용이며)/.test(line));
+        if(at<0) at=out.length;
+        out.splice(at,0,"## 주주환원","");
+        returnsAt=at;
+    }
+    out.splice(returnsAt+1,0,"",marker+"site-returns",marker,"",...moved);
+    const fiscal=out.findIndex(line=>isTop(line) && reportSectionOrder[0][0].test(titleOf(line)));
+    if(fiscal>=0) {
+        let next=out.findIndex((line,i)=>i>fiscal && isTop(line));
+        if(next<0) next=out.length;
+        out.splice(next,0,"","### 발표 실적과 발표 직전 컨센서스","",marker+"site-surprise",marker,"");
+    }
+    const valuation=out.findIndex(line=>isTop(line) && /밸류에이션|가치평가/.test(titleOf(line)));
+    if(valuation>=0) {
+        let next=out.findIndex((line,i)=>i>valuation && isTop(line));
+        if(next<0) next=out.length;
+        out.splice(next,0,"","### 현재 가격 기준 배수","",marker+"site-multiples",marker,"");
+    }
+    return out;
+}
+
 function showResearchPage(page) {
     activeChartInspection?.close();
     activeCategory=page;
@@ -4156,8 +4738,10 @@ function showOverview() {
             showReference ? "공개 Forward P/E (참고)" : "분석 당시 12M Forward P/E";
         const peValue = supplementalPE ? supplementalPE.multiple.toFixed(2)+"배" :
             refreshedPE ? refreshedPE.value.replace(/\s*·\s*12M 추정$/, "") : showReference ? referencePE : originalPE;
+        const latestQuote = previousClose(symbol);
         for (const [label, value] of [
             ["기준 주가", cardPrice(report.metadata.get("기준 주가"))],
+            ...(latestQuote ? [["최신 종가 · " + latestQuote.day.slice(5).replace("-", "/"), quotePriceText(latestQuote)]] : []),
             [peLabel, peValue]
         ]) {
             const field = element(metrics, "div");
@@ -4335,5 +4919,6 @@ initCategoryMenus();
 initMarketDashboard();
 renderCreditSignals();
 route();
+loadSiteData();
 </script>
 </html>
