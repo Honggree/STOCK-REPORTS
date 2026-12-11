@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": null,
+  "checkedAt": "2026-12-11T04:37:54Z",
   "lastNewRelease": {
     "id": "cpi:2026-11",
     "releasedAt": "2026-12-10T08:30:00-05:00",
@@ -12,52 +12,52 @@
     "macro": "반등 초기 신호",
     "price": "전환 미확인",
     "basis": "근원 CPI가 둔화하고 ISM 신규 주문이 개선됐지만, 연준은 금리를 인상했다",
-    "priceBasis": "초기 가격 자료는 2026-12-09 종가까지 확인. 12월 10일 CPI 발표 이후 주가 반응은 자동 수집 전까지 미확인. 가격 추세 판정 규칙은 합의 전이므로 '전환 미확인'을 유지한다.",
+    "priceBasis": "기존 사이트에 합의된 추세 판정식이 없어 가격 추세는 자동으로 바꾸지 않는다. 거시 지표만으로 매수·매도 신호를 만들지 않는다.",
     "rule": null,
     "decidedAt": "2026-12-11T04:26:26Z"
   },
   "sources": {
     "calendar": {
-      "lastAttemptAt": null,
-      "status": "waiting",
-      "label": "확인 대기",
-      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
-      "lastSuccessAt": null
+      "lastAttemptAt": "2026-12-11T04:37:54Z",
+      "status": "no-new",
+      "label": "새 발표 없음",
+      "message": "연준 일정표 확인",
+      "lastSuccessAt": "2026-12-11T04:37:54Z"
     },
     "cpi": {
-      "lastAttemptAt": null,
-      "status": "waiting",
-      "label": "확인 대기",
-      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
-      "lastSuccessAt": null
+      "lastAttemptAt": "2026-12-11T04:37:54Z",
+      "status": "no-new",
+      "label": "새 발표 없음",
+      "message": "새 발표 없음",
+      "lastSuccessAt": "2026-12-11T04:37:54Z"
     },
     "ism": {
-      "lastAttemptAt": null,
-      "status": "waiting",
-      "label": "확인 대기",
-      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
-      "lastSuccessAt": null
+      "lastAttemptAt": "2026-12-11T04:37:54Z",
+      "status": "no-new",
+      "label": "새 발표 없음",
+      "message": "새 발표 없음",
+      "lastSuccessAt": "2026-12-11T04:37:54Z"
     },
     "fomc": {
-      "lastAttemptAt": null,
-      "status": "waiting",
-      "label": "확인 대기",
-      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
-      "lastSuccessAt": null
+      "lastAttemptAt": "2026-12-11T04:37:54Z",
+      "status": "no-new",
+      "label": "새 발표 없음",
+      "message": "새 발표 없음",
+      "lastSuccessAt": "2026-12-11T04:37:54Z"
     },
     "speeches": {
-      "lastAttemptAt": null,
-      "status": "waiting",
-      "label": "확인 대기",
-      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
-      "lastSuccessAt": null
+      "lastAttemptAt": "2026-12-11T04:37:54Z",
+      "status": "no-new",
+      "label": "새 발표 없음",
+      "message": "새 연설 없음",
+      "lastSuccessAt": "2026-12-11T04:37:54Z"
     },
     "prices": {
-      "lastAttemptAt": null,
-      "status": "waiting",
-      "label": "확인 대기",
-      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
-      "lastSuccessAt": null
+      "lastAttemptAt": "2026-12-11T04:37:54Z",
+      "status": "updated",
+      "label": "새 발표 반영",
+      "message": "확정 종가 반영",
+      "lastSuccessAt": "2026-12-11T04:37:54Z"
     }
   },
   "current": {
@@ -190,15 +190,11 @@
   ],
   "speeches": [],
   "prices": {
-    "asOf": "2026-12-09",
+    "asOf": "2026-12-10",
     "series": {
       "^IXIC": {
         "name": "나스닥 종합지수",
         "closes": [
-          [
-            "2026-09-16",
-            25978.43
-          ],
           [
             "2026-09-17",
             26418.3
@@ -434,6 +430,10 @@
           [
             "2026-12-09",
             24063.38
+          ],
+          [
+            "2026-12-10",
+            23334.34
           ]
         ],
         "zone": "America/New_York",
@@ -442,10 +442,6 @@
       "^SOX": {
         "name": "필라델피아 반도체지수",
         "closes": [
-          [
-            "2026-09-16",
-            11246.11
-          ],
           [
             "2026-09-17",
             11599.49
@@ -681,6 +677,10 @@
           [
             "2026-12-09",
             9228.14
+          ],
+          [
+            "2026-12-10",
+            8794.95
           ]
         ],
         "zone": "America/New_York",
@@ -692,16 +692,21 @@
       "day": "2026-12-10",
       "series": {
         "^IXIC": {
-          "status": "미확인",
-          "change": null
+          "status": "확인",
+          "change": -3.0,
+          "close": 23334.34,
+          "previousDay": "2026-12-09",
+          "previousClose": 24063.38
         },
         "^SOX": {
-          "status": "미확인",
-          "change": null
+          "status": "확인",
+          "change": -4.7,
+          "close": 8794.95,
+          "previousDay": "2026-12-09",
+          "previousClose": 9228.14
         }
       }
-    },
-    "note": "초기 가격 자료는 2026-12-09 종가까지 확인. 12월 10일 CPI 발표 이후 반응은 자동 수집 전까지 미확인."
+    }
   },
   "upcoming": [
     {
@@ -764,7 +769,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "ISM 신규 주문 50 위 유지",
-      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "evaluatedAt": "2026-12-11T04:37:54Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -777,7 +782,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "ISM 투입가격이 직전 70.2보다 하락",
-      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "evaluatedAt": "2026-12-11T04:37:54Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -790,7 +795,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "전체 고객 재고와 컴퓨터·전자 업종 고객 재고 코멘트 확인",
-      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "evaluatedAt": "2026-12-11T04:37:54Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -803,7 +808,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "근원 CPI 전월비 +0.2% 이하 유지",
-      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "evaluatedAt": "2026-12-11T04:37:54Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -816,7 +821,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "주거비 전월비가 직전 +0.4%보다 둔화",
-      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "evaluatedAt": "2026-12-11T04:37:54Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -829,7 +834,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "근원 CPI 전월비 +0.3% 이상이면 둔화 판단 재검토",
-      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "evaluatedAt": "2026-12-11T04:37:54Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -842,7 +847,7 @@
       "period": null,
       "meeting": "2027-01-27",
       "text": "FOMC 금리 결정에서 추가 인상 없음",
-      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "evaluatedAt": "2026-12-11T04:37:54Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -855,7 +860,7 @@
       "period": null,
       "meeting": "2027-01-27",
       "text": "성명·기자회견에서 물가 둔화가 여러 품목으로 퍼졌다고 평가하는지 확인",
-      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "evaluatedAt": "2026-12-11T04:37:54Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -882,11 +887,17 @@
     }
   ],
   "run": {
-    "at": "2026-12-11T04:26:26Z",
-    "mode": "seed",
-    "due": [],
-    "succeeded": 0,
-    "calendar": null
+    "at": "2026-12-11T04:37:54Z",
+    "mode": "full",
+    "due": [
+      "cpi",
+      "fomc",
+      "ism",
+      "prices",
+      "speeches"
+    ],
+    "succeeded": 5,
+    "calendar": true
   },
   "fomcMeetings": [
     {
