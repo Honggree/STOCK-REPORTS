@@ -435,6 +435,15 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .macro-chart figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 12px; font-weight:650 }
 .macro-chart svg { display:block; width:100%; overflow:visible }
 .macro-chart text { fill:var(--muted); font:12px system-ui,sans-serif }
+.us-lens-verdict { margin:0 0 12px; padding:12px 16px; border:1px solid #6c548e; border-radius:12px; background:#2a2140; font-size:1.02rem; line-height:1.55 }
+.us-lens-verdict strong { color:#f3eaff }
+.us-lens-table td[data-impact] { font-weight:700; text-align:center; white-space:nowrap }
+.us-lens-table td[data-impact="지지"] { color:#8fe0c2 }
+.us-lens-table td[data-impact="부담"] { color:#ffb4bd }
+.us-lens-table td[data-impact="혼재"] { color:#f5d78b }
+.us-lens-table td[data-impact="중립"],.us-lens-table td[data-impact="미확인"] { color:var(--muted) }
+.us-lens-table small { display:block; color:var(--muted); font-size:.78rem }
+#us-lens h3 { margin:20px 0 8px }
 .usmacro-auto { margin:28px 0 8px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
 .usmacro-auto > summary { color:var(--muted); font-size:.92rem }
 </style>
@@ -504,9 +513,9 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <a href="#macro">한국</a><a href="#macro/us" aria-current="page">미국</a>
 </nav>
 <section class="macro-signal" aria-labelledby="us-trend">
-<p class="research-basis">2026.12.11 KST · 미국 12.10 종가 기준</p>
+<p id="us-trend-basis" class="research-basis">2026.12.11 KST · 미국 12.10 종가 기준</p>
 <h2 id="us-trend">하락 추세 유지 · 반등 전환 미확인</h2>
-<p>S&amp;P 500 <strong>7,046.57</strong> · <strong class="research-negative">−2.91%</strong> · 직전 거래일 50일·200일선 하회</p>
+<p id="us-trend-price">S&amp;P 500 <strong>7,046.57</strong> · <strong class="research-negative">−2.91%</strong> · 직전 거래일 50일·200일선 하회</p>
 <h3>핵심 코멘트</h3>
 <ul>
 <li>정제유·IT 가격 하락으로 물가 우려 일부 완화</li>
@@ -530,7 +539,23 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 </section>
 </div>
 <p class="note">점도표는 연준 전망 · 선물은 시장 기대 · CPI 발표 전후 동일 기준 선물 비교 미확인 · <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html">CME FedWatch</a></p>
-<p class="note"><a href="https://apnews.com/article/e236400c210bfe20ab0fd642a35c89a8">S&amp;P 500 종가</a> · <a href="https://streetstats.finance/markets/breadth-momentum/SP500">12.09 이동평균</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm">연준 점도표</a></p>
+<p class="note"><span id="us-trend-sources"><a href="https://apnews.com/article/e236400c210bfe20ab0fd642a35c89a8">S&amp;P 500 종가</a> · <a href="https://streetstats.finance/markets/breadth-momentum/SP500">12.09 이동평균</a></span> · <a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm">연준 점도표</a></p>
+</section>
+<section id="us-lens" aria-labelledby="us-lens-title">
+<h2 id="us-lens-title">매크로가 주식시장에 주는 영향 · 반등 점검</h2>
+<p id="us-lens-verdict" class="us-lens-verdict">자동 수집 자료 확인 중</p>
+<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table">
+<colgroup><col data-kind="label"><col data-kind="metric"><col><col style="width:12%"></colgroup>
+<thead><tr><th scope="col">요인</th><th scope="col">현재</th><th scope="col">최근 변화 · 해석</th><th scope="col">주식 영향</th></tr></thead>
+<tbody id="us-lens-rows"></tbody>
+</table></div>
+<h3>반등 확인 조건</h3>
+<ul id="us-lens-checks" class="usmacro-checks"></ul>
+<h3 id="us-oil-title">국제유가 · WTI·브렌트 현물</h3>
+<p id="us-oil-summary" class="note"></p>
+<div id="us-oil-charts"></div>
+<p class="note">판정 규칙 · 10년 금리 20거래일 ±15bp · 신용스프레드 3개월 ±10bp · 유가 50거래일 평균 대비 ±5% · 근원·주거비 전월비 방향 · ISM 50 기준 · 거시 판단 참고용이며 매수·매도 신호가 아닙니다.</p>
+<p class="note">자동 수집 · <a href="https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm">EIA 현물유가</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">미 재무부 국채금리</a> · <a href="https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html">연준 GZ·EBP</a> · BLS·ISM·FOMC 원문 · S&amp;P 500은 지수사 저작물이라 자동 수집하지 않고 위 상단의 출처 표시 수동 입력값을 씁니다.</p>
 </section>
 <section aria-labelledby="us-cpi-title">
 <h2 id="us-cpi-title">월별 CPI</h2>
@@ -3974,7 +3999,227 @@ function renderUsCreditSpreads() {
         (Number.isFinite(lastEbp) ? ` · 초과 채권 프리미엄 ${lastEbp < 0 ? "−" : ""}${Math.abs(lastEbp).toFixed(2)}%p${lastEbp < 0 ? "로 장기 평균(0) 아래" : lastEbp > 0 ? "로 장기 평균(0) 위" : ""}` : "");
 }
 
+// S&P 500은 지수사 저작물이라 시계열을 자동 수집하지 않는다. us-equity/data.json(공개 기사·시세 페이지에서
+// 확인해 출처와 함께 수기 입력한 하루 종가·이동평균 위치)을 읽고, 없으면 아래 내장값을 쓴다.
+const usEquityManual = {close:7046.57, changePct:-2.91, day:"2026-12-10", below50:true, below200:true, maDay:"2026-12-09",
+    sources:[{label:"S&P 500 종가", url:"https://apnews.com/article/e236400c210bfe20ab0fd642a35c89a8"},
+             {label:"12.09 이동평균", url:"https://streetstats.finance/markets/breadth-momentum/SP500"}]};
+function usEquity() {
+    const live = siteData.usEquity;
+    return live && Number.isFinite(live.close) && validBandDate(live.day) ? live : usEquityManual;
+}
+
+// 상단 판단 박스의 S&P 500 줄·추세 제목·기준일을 수기 입력 자료로 갱신한다(핵심 코멘트는 수동 작성 그대로).
+function renderUsTrendBox() {
+    const eq = usEquity();
+    const priceNode = byId("us-trend-price");
+    if (!priceNode) return;
+    const sign = eq.changePct > 0 ? "+" : eq.changePct < 0 ? "−" : "";
+    priceNode.replaceChildren("S&P 500 ");
+    element(priceNode, "strong", eq.close.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}));
+    priceNode.append(" · ");
+    const change = element(priceNode, "strong", sign + Math.abs(eq.changePct).toFixed(2) + "%");
+    change.className = eq.changePct > 0 ? "research-positive" : eq.changePct < 0 ? "research-negative" : "";
+    const position = eq.below50 && eq.below200 ? "50일·200일선 하회" : !eq.below50 && !eq.below200 ? "50일·200일선 상회"
+        : eq.below50 ? "50일선 하회 · 200일선 상회" : "50일선 상회 · 200일선 하회";
+    priceNode.append(` · ${mmdd(eq.maDay || eq.day)} 기준 ${position}`);
+    byId("us-trend").textContent = eq.below50 && eq.below200 ? "하락 추세 유지 · 반등 전환 미확인"
+        : !eq.below50 && eq.below200 ? "반등 시도 · 50일선 회복 · 200일선 아래"
+        : !eq.below50 ? "상승 추세 · 50일·200일선 위" : "단기 조정 · 50일선 아래 · 200일선 위";
+    byId("us-trend-basis").textContent = `미국 ${mmdd(eq.day)} 종가 기준 · S&P 500 수기 입력` +
+        (eq.updatedAt ? ` · 확인 ${usMacroTime(eq.updatedAt)}` : "");
+    const sources = byId("us-trend-sources");
+    sources.replaceChildren();
+    (eq.sources || []).forEach((source, index) => {
+        if (index) sources.append(" · ");
+        const link = element(sources, "a", source.label);
+        link.href = source.url;
+    });
+}
+
+function lensRelease(kind) {
+    const data = usMacro.data;
+    const id = data?.current?.[kind];
+    return (data?.releases || []).find(release => release.id === id) || null;
+}
+
+// 매크로 → 주식시장 영향 점검표 · 수집 자료로 규칙에 따라 판정하고, 자료가 없으면 '미확인'으로 둔다.
+function renderUsEquityLens() {
+    const rowsNode = byId("us-lens-rows");
+    if (!rowsNode) return;
+    const fmt = (value, digits = 2) => Number.isFinite(value) ? value.toLocaleString("ko-KR", {minimumFractionDigits:digits, maximumFractionDigits:digits}) : "미확인";
+    const signedPct = value => (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(1) + "%";
+    const rows = [];
+    const checks = [];
+    const add = (factor, current, detail, impact, basis) => rows.push({factor, current, detail, impact, basis});
+    const check = (label, state, note) => checks.push({label, state, note});
+
+    // 물가(CPI)
+    const cpi = lensRelease("cpi")?.values;
+    const cpiDay = lensRelease("cpi")?.period;
+    if (cpi && Number.isFinite(cpi.coreMoM) && Number.isFinite(cpi.coreMoMPrev)) {
+        const coreDown = cpi.coreMoM < cpi.coreMoMPrev, coreUp = cpi.coreMoM > cpi.coreMoMPrev;
+        const shelterUp = Number.isFinite(cpi.shelterMoMPrev) && cpi.shelterMoM > cpi.shelterMoMPrev;
+        const impact = coreUp ? "부담" : coreDown && !shelterUp ? "지지" : "혼재";
+        add("물가 · CPI", `근원 ${usMacroPct(cpi.coreMoM)} · 주거비 ${usMacroPct(cpi.shelterMoM)}`,
+            `근원 전월 ${usMacroPct(cpi.coreMoMPrev)} → ${usMacroPct(cpi.coreMoM)}, 주거비 ${usMacroPct(cpi.shelterMoMPrev)} → ${usMacroPct(cpi.shelterMoM)} · 헤드라인 ${usMacroPct(cpi.headlineMoM)}(에너지 ${usMacroPct(cpi.energyMoM)})`,
+            impact, usMacroMonth(cpiDay));
+        check("근원 CPI 둔화", coreDown ? "met" : "unmet", `전월비 ${usMacroPct(cpi.coreMoMPrev)} → ${usMacroPct(cpi.coreMoM)}`);
+        check("주거비 둔화", shelterUp ? "unmet" : "met", `전월비 ${usMacroPct(cpi.shelterMoMPrev)} → ${usMacroPct(cpi.shelterMoM)}`);
+    } else {
+        add("물가 · CPI", "미확인", "CPI 자동 수집 자료 없음", "미확인", "");
+        check("근원·주거비 둔화", "review", "CPI 자료 미확인");
+    }
+
+    // 경기(ISM)·제조업 가격
+    const ism = lensRelease("ism")?.values;
+    const ismDay = usMacroMonth(lensRelease("ism")?.period);
+    if (ism && Number.isFinite(ism.pmi) && Number.isFinite(ism.newOrders)) {
+        const impact = ism.pmi >= 50 && ism.newOrders >= 50 ? "지지" : ism.pmi < 50 && ism.newOrders < 50 ? "부담" : "혼재";
+        add("경기 · ISM 제조업", `PMI ${ism.pmi.toFixed(1)} · 신규 주문 ${ism.newOrders.toFixed(1)}`,
+            `50 기준 확장 · 신규 주문 ${fmt(ism.newOrdersPrev, 1)} → ${ism.newOrders.toFixed(1)} · 고객 재고 ${fmt(ism.customersInventories, 1)}(낮을수록 재고 보충 여지)`,
+            impact, ismDay);
+        if (Number.isFinite(ism.prices) && Number.isFinite(ism.pricesPrev)) {
+            const easing = ism.prices < ism.pricesPrev;
+            add("원가 · ISM 가격지수", ism.prices.toFixed(1),
+                `${fmt(ism.pricesPrev, 1)} → ${ism.prices.toFixed(1)} · ${easing ? "가격 상승 압력 둔화" : "가격 상승 압력 확대"}${ism.prices > 60 ? " · 다만 60 초과로 상승 압력 여전" : ""}`,
+                !easing ? "부담" : ism.prices <= 60 ? "지지" : "혼재", ismDay);
+        }
+    } else add("경기 · ISM 제조업", "미확인", "ISM 자동 수집 자료 없음", "미확인", "");
+
+    // 통화정책(FOMC)
+    const fomc = lensRelease("fomc")?.values;
+    if (fomc?.range?.length === 2) {
+        const impact = fomc.action === "raise" ? "부담" : fomc.action === "cut" ? "지지" : "중립";
+        const medians = fomc.fedFundsMedians || {};
+        const nextYear = Object.keys(medians).filter(key => /^\d{4}$/.test(key)).sort()[1];
+        add("통화정책 · FOMC", usMacroRate(fomc.range),
+            `${fomc.action === "raise" ? "인상" : fomc.action === "cut" ? "인하" : "동결"} ${fomc.changeBp ? fomc.changeBp + "bp" : ""}${nextYear ? ` · 점도표 ${nextYear}년 말 중간값 ${medians[nextYear]}%` : ""} · 할인율 상승은 주식 가치평가에 부담`,
+            impact, lensRelease("fomc")?.period?.replaceAll("-", ".") || "");
+    } else add("통화정책 · FOMC", "미확인", "FOMC 자동 수집 자료 없음", "미확인", "");
+    check("금리선물의 추가 인상 기대 후퇴", "review", "자동 수집 자료 없음 · CME FedWatch에서 확인");
+
+    // 장기금리(10년)
+    const ten = liveCreditSeries("ust10y"), two = liveCreditSeries("ust2y");
+    if (ten && ten.points.length > 21) {
+        const last = ten.points.at(-1), base = ten.points.at(-21);
+        const change = (last[1] - base[1]) * 100;
+        const high = ten.points.reduce((best, point) => point[1] > best[1] ? point : best);
+        const impact = change <= -15 ? "지지" : change >= 15 ? "부담" : "중립";
+        const curve = two && two.points.at(-1)[0] === last[0] ? ` · 10년−2년 ${((last[1] - two.points.at(-1)[1]) * 100).toFixed(0)}bp` : "";
+        add("장기금리 · 미 국채 10년", fmt(last[1]) + "%",
+            `20거래일 ${bpText(change)} · 최근 3개월 고점 ${fmt(high[1])}%(${mmdd(high[0])}) 대비 ${bpText((last[1] - high[1]) * 100)}${curve}`,
+            impact, mmdd(last[0]));
+        check("10년 금리 하락(20거래일 −15bp 이상)", change <= -15 ? "met" : "unmet", `${bpText(change)} · ${mmdd(base[0])} → ${mmdd(last[0])}`);
+    } else {
+        add("장기금리 · 미 국채 10년", "미확인", "국채금리 자동 수집 자료 없음", "미확인", "");
+        check("10년 금리 하락", "review", "자료 미확인");
+    }
+
+    // 신용스프레드(GZ, 월간)
+    const gz = liveCreditSeries("gz"), ebpSeries = liveCreditSeries("ebp");
+    if (gz && gz.points.length > 3) {
+        const last = gz.points.at(-1), prev = gz.points.at(-2), base = gz.points.at(-4);
+        const change3 = (last[1] - base[1]) * 100, change1 = (last[1] - prev[1]) * 100;
+        const impact = change3 >= 10 ? "부담" : change3 <= -10 ? "지지" : "중립";
+        const ebpLast = ebpSeries?.points.at(-1);
+        add("신용 · 회사채 스프레드(GZ)", fmt(last[1]) + "%p",
+            `3개월 ${bpText(change3)} · 전월 ${bpText(change1)}${ebpLast ? ` · 초과 채권 프리미엄 ${fmt(ebpLast[1])}%p(음수면 위험 선호 유지)` : ""}`,
+            impact, last[0].slice(0, 7).replace("-", "."));
+        check("신용스프레드 축소", change1 < 0 ? "met" : "unmet", `GZ 전월 ${bpText(change1)}(${last[0].slice(0, 7)}) · 하이일드 일간 스프레드는 미수집`);
+    } else {
+        add("신용 · 회사채 스프레드(GZ)", "미확인", "신용스프레드 자동 수집 자료 없음", "미확인", "");
+        check("신용스프레드 축소", "review", "자료 미확인");
+    }
+
+    // 유가(WTI·브렌트)
+    const wti = liveCreditSeries("wti"), brent = liveCreditSeries("brent");
+    const oilStat = series => {
+        if (!series || series.points.length < 22) return null;
+        const values = series.points.map(point => point[1]);
+        const recent = values.slice(-50);
+        const average = recent.reduce((sum, value) => sum + value, 0) / recent.length;
+        const last = series.points.at(-1);
+        return {last, average, gap:(last[1] / average - 1) * 100, month:(last[1] / values.at(-22) - 1) * 100,
+                low:series.points.reduce((best, point) => point[1] < best[1] ? point : best)};
+    };
+    const w = oilStat(wti), b = oilStat(brent);
+    if (w) {
+        const below = s => s && s.gap <= -5, above = s => s && s.gap >= 5;
+        const impact = below(w) && (!b || below(b)) ? "지지" : above(w) || above(b) ? "부담" : below(w) || below(b) ? "혼재" : "중립";
+        add("에너지 · 국제유가", `WTI $${fmt(w.last[1])}${b ? ` · 브렌트 $${fmt(b.last[1])}` : ""}`,
+            `WTI 50거래일 평균 대비 ${signedPct(w.gap)} · 1개월 ${signedPct(w.month)}${b ? ` · 브렌트 평균 대비 ${signedPct(b.gap)} · 1개월 ${signedPct(b.month)}` : ""} · 유가 하락은 물가·원가 부담 완화`,
+            impact, mmdd(w.last[0]));
+        check("유가 안정(WTI 50거래일 평균 아래)", w.gap < 0 ? "met" : "unmet", `평균 $${fmt(w.average)} 대비 ${signedPct(w.gap)}${b && b.month > 5 ? ` · 브렌트는 1개월 ${signedPct(b.month)} 반등` : ""}`);
+        const summary = byId("us-oil-summary");
+        summary.textContent = `WTI $${fmt(w.last[1])}(${mmdd(w.last[0])}) · 최근 3개월 저점 $${fmt(w.low[1])}(${mmdd(w.low[0])})` +
+            (b ? ` · 브렌트 $${fmt(b.last[1])} · 브렌트−WTI $${fmt(b.last[1] - w.last[1])}` : "") +
+            " · 미 EIA 일간 현물가격 · 주 1회 갱신";
+    } else {
+        add("에너지 · 국제유가", "미확인", "유가 자동 수집 자료 없음", "미확인", "");
+        check("유가 안정", "review", "자료 미확인");
+        byId("us-oil-summary").textContent = "유가 자동 수집 자료를 읽지 못했습니다";
+    }
+    const oilCharts = byId("us-oil-charts");
+    oilCharts.replaceChildren();
+    const oilSeries = [["WTI 현물(쿠싱)", wti], ["브렌트 현물(유럽)", brent]].filter(([, series]) => series);
+    if (oilSeries.length) renderSeriesCharts(oilCharts, oilSeries.map(([metric, series]) => ({
+        metric, provider:"미 EIA · 일간", unit:"달러/배럴", basis:"관측치",
+        period:series.points[0][0] + " ~ " + series.points.at(-1)[0],
+        points:series.points.map(([date, value]) => ({date, value})),
+    })), date => date, date => date.slice(5));
+
+    // 주가 추세(S&P 500, 수기 입력)
+    const eq = usEquity();
+    renderUsTrendBox();
+    add("주가 추세 · S&P 500", fmt(eq.close),
+        `${mmdd(eq.day)} ${signedPct(eq.changePct)} · ${eq.below50 ? "50일선 하회" : "50일선 위"} · ${eq.below200 ? "200일선 하회" : "200일선 위"}(${mmdd(eq.maDay)} 기준) · 수동 입력`,
+        eq.below50 && eq.below200 ? "부담" : !eq.below50 && !eq.below200 ? "지지" : "혼재", mmdd(eq.day));
+    check("S&P 500 50일선 회복", eq.below50 ? "unmet" : "met", `${mmdd(eq.day)} 종가 기준 · 수동 입력`);
+
+    rowsNode.replaceChildren();
+    for (const row of rows) {
+        const tr = element(rowsNode, "tr");
+        const th = element(tr, "th", row.factor);
+        th.scope = "row";
+        if (row.basis) element(th, "small", row.basis);
+        element(tr, "td", row.current).dataset.kind = "metric";
+        element(tr, "td", row.detail);
+        element(tr, "td", row.impact).dataset.impact = row.impact;
+    }
+    const checksNode = byId("us-lens-checks");
+    checksNode.replaceChildren();
+    const chipLabel = {met:"충족", unmet:"미충족", review:"미확인"};
+    for (const item of checks) {
+        const li = element(checksNode, "li");
+        usMacroChip(li, item.state, chipLabel[item.state]);
+        const text = element(li, "span", item.label);
+        element(text, "small", " · " + item.note).className = "note";
+    }
+
+    const macroRows = rows.filter(row => !row.factor.startsWith("주가"));
+    const count = impact => macroRows.filter(row => row.impact === impact).length;
+    const names = impact => macroRows.filter(row => row.impact === impact).map(row => row.factor.split(" · ")[1] || row.factor);
+    const macroChecks = checks.filter(item => !item.label.startsWith("S&P"));
+    const met = macroChecks.filter(item => item.state === "met").length;
+    const priceTurn = !eq.below50;
+    const support = count("지지"), burden = count("부담");
+    const macroLabel = support > burden ? "거시 여건 개선 우위" : burden > support ? "거시 부담 우위" : "거시 여건 혼재";
+    const verdict = byId("us-lens-verdict");
+    verdict.replaceChildren();
+    element(verdict, "strong", macroLabel + (priceTurn ? " · 주가 50일선 회복" : " · 주가 반등 전환 미확인"));
+    verdict.append(` · 지지 ${support} · 부담 ${burden} · 혼재 ${count("혼재")}${count("미확인") ? " · 미확인 " + count("미확인") : ""} · 반등 조건 ${met}/${macroChecks.length} 충족(주가 제외)`);
+    element(verdict, "br");
+    const parts = [];
+    if (names("지지").length) parts.push(names("지지").join("·") + "은(는) 주식에 우호적");
+    if (names("부담").length) parts.push(names("부담").join("·") + "은(는) 부담");
+    verdict.append((parts.length ? parts.join(", ") + "입니다. " : "") + (priceTurn
+        ? "S&P 500이 50일선 위로 올라섰으므로 금리·신용·물가 조건이 뒤따르는지 확인이 필요합니다."
+        : "S&P 500이 50일·200일선 아래라 가격 추세 전환은 아직 확인되지 않았습니다."));
+}
+
 function renderUsCredit() {
+    renderUsEquityLens();
     renderUsCreditRates();
     renderUsCreditSpreads();
     const balances=byId("us-credit-balances");
@@ -4057,7 +4302,7 @@ function loadUsMacro() {
             if (!usMacro.data || (data.run?.at || "") >= current) { usMacro.data = data; usMacro.origin = "live"; }
         })
         .catch(error => { usMacro.error = error; })
-        .finally(() => { if (activeCategory === "usmacro") renderUsMacro(); });
+        .finally(() => { if (activeCategory === "usmacro") { renderUsMacro(); renderUsEquityLens(); } });
     return usMacro.loading;
 }
 
@@ -4384,9 +4629,10 @@ async function loadSiteData() {
             return response.ok ? await response.json() : null;
         } catch { return null; }
     };
-    const [prices,fundamentals,consensus,policy,usCreditRates]=await Promise.all(
-        ["prices/data.json","fundamentals/data.json","consensus/data.json","policy/buy-policy.json","us-credit/data.json"].map(get));
+    const [prices,fundamentals,consensus,policy,usCreditRates,usEquityData]=await Promise.all(
+        ["prices/data.json","fundamentals/data.json","consensus/data.json","policy/buy-policy.json","us-credit/data.json","us-equity/data.json"].map(get));
     if(usCreditRates?.schemaVersion===1) siteData.usCredit=usCreditRates;
+    if(usEquityData?.schemaVersion===1) siteData.usEquity=usEquityData;
     if(prices?.schemaVersion===1) { siteData.prices=prices; applyPriceData(prices); }
     if(fundamentals?.schemaVersion===1) siteData.fundamentals=fundamentals;
     if(consensus?.schemaVersion===1) siteData.consensus=consensus;
