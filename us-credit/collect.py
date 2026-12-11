@@ -4,6 +4,8 @@
 - 미 국채 2년·10년: 미 재무부 Daily Treasury Par Yield Curve Rates CSV(미국 정부 저작물).
 - 회사채 신용스프레드·초과 채권 프리미엄: 연준 FEDS Notes의 GZ spread / EBP 월간 CSV.
 - 기준금리: 같은 저장소의 us-macro/data.json(연준 FOMC 성명 원문에서 수집)의 현재 결정.
+- WTI·브렌트 현물 유가: 미 에너지정보청(EIA) 일간 현물가격 표(미국 정부 저작물). EIA는 주 1회(보통 수요일) 갱신한다.
+- S&P 500 등 주가지수는 지수사 저작물이라 자동 수집·재배포하지 않는다(화면은 출처를 밝힌 수동 입력).
 - 30년 고정 주택대출(Freddie Mac PMMS)은 사이트 약관이 서면 허가 없는 자동 수집을 금지하므로 수집하지 않는다.
 
 실패하면 마지막 성공 자료를 유지하고 '갱신 지연'으로 표시한다. 더 오래된 기준일 자료로 덮어쓰지 않는다.
@@ -19,7 +21,8 @@ import json
 import math
 import sys
 import tempfile
-from datetime import datetime, timezone
+import re
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -34,7 +37,10 @@ TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/int
                 "{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv")
 TREASURY_PAGE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve"
 EBP_URL = "https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/files/ebp_csv.csv"
-EBP_PAGE = "https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html"
+EIA_HIST = "https://www.eia.gov/dnav/pet/hist/{code}.htm"
+EIA_PAGE = "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
+OIL_CODES = {"wti": "RWTCD", "brent": "RBRTED"}
+EBP_PAGE ="https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html"
 
 SERIES = {
     "ust2y": {"label": "미 국채 2년", "source": "미 재무부 Daily Treasury Par Yield Curve", "sourceUrl": TREASURY_PAGE,
@@ -45,8 +51,13 @@ SERIES = {
            "frequency": "월간", "unit": "%p", "license": "연준 공개 연구자료"},
     "ebp": {"label": "초과 채권 프리미엄(EBP)", "source": "연준 FEDS Notes · Excess Bond Premium", "sourceUrl": EBP_URL,
             "frequency": "월간", "unit": "%p", "license": "연준 공개 연구자료"},
+    "wti": {"label": "WTI 현물(쿠싱)", "source": "미 EIA 일간 현물가격 · RWTC", "sourceUrl": EIA_PAGE,
+            "frequency": "일간", "unit": "달러/배럴", "license": "미국 정부 저작물"},
+    "brent": {"label": "브렌트 현물(유럽)", "source": "미 EIA 일간 현물가격 · RBRTE", "sourceUrl": EIA_PAGE,
+              "frequency": "일간", "unit": "달러/배럴", "license": "미국 정부 저작물"},
 }
-RANGES = {"ust2y": (0.0, 20.0), "ust10y": (0.0, 20.0), "gz": (-1.0, 15.0), "ebp": (-5.0, 10.0)}
+RANGES = {"ust2y": (0.0, 20.0), "ust10y": (0.0, 20.0), "gz": (-1.0, 15.0), "ebp": (-5.0, 10.0),
+          "wti": (-50.0, 300.0), "brent": (0.0, 300.0)}
 
 
 class SourceError(Exception):
@@ -62,7 +73,7 @@ class Http:
         request = Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; stock-reports/1.0)"})
         try:
             with urlopen(request, timeout=40) as response:
-                return response.read().decode("utf-8-sig")
+                return response.read().decode("utf-8-sig", errors="replace")
         except Exception as error:  # noqa: BLE001
             raise SourceError(f"{type(error).__name__}: {error}") from error
 
@@ -113,6 +124,35 @@ def ebp(http: Http) -> dict[str, list]:
     return out
 
 
+WEEK_ROW = re.compile(r"<td class='B6'>(?:&nbsp;)*\s*(\d{4}) ([A-Z][a-z]{2})-\s*(\d{1,2}) to [^<]*</td>((?:\s*<td class='B3'>[^<]*</td>){5})")
+MONTHS = {m: i for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1)}
+
+
+def eia_daily(html: str) -> list:
+    """EIA 일간 현물가격 표(주 단위 행, 월~금 5칸)를 [날짜, 값] 목록으로 바꾼다. 빈 칸(휴장·미발표)은 건너뛴다."""
+    points = []
+    for year, month, day, cells in WEEK_ROW.findall(html):
+        if month not in MONTHS:
+            raise SourceError(f"EIA 표 형식 불일치(월 표기 {month})")
+        start = date(int(year), MONTHS[month], int(day))
+        for offset, cell in enumerate(re.findall(r"<td class='B3'>([^<]*)</td>", cells)):
+            value = number(cell.strip().replace(",", ""))
+            if value is not None:
+                points.append([(start + timedelta(days=offset)).isoformat(), round(value, 2)])
+    points.sort()
+    return points
+
+
+def oil(http: Http, now: datetime) -> dict[str, list]:
+    out = {}
+    for key, code in OIL_CODES.items():
+        points = eia_daily(http.get_text(EIA_HIST.format(code=code)))
+        if len(points) < 2:
+            raise SourceError(f"EIA {code} 형식 불일치 또는 관측치 부족")
+        out[key] = points[-TREASURY_KEEP:]
+    return out
+
+
 def policy_rate(macro_path: Path) -> dict | None:
     try:
         macro = json.loads(macro_path.read_text(encoding="utf-8"))
@@ -150,7 +190,9 @@ def collect(previous: dict | None, http: Http, now: datetime, macro_path: Path =
     old = (previous or {}).get("series") or {}
     fetched: dict[str, list | None] = {}
     errors: dict[str, str] = {}
-    for loader, keys in ((lambda: treasury(http, now), ("ust2y", "ust10y")), (lambda: ebp(http), ("gz", "ebp"))):
+    loaders = ((lambda: treasury(http, now), ("ust2y", "ust10y")), (lambda: ebp(http), ("gz", "ebp")),
+               (lambda: oil(http, now), ("wti", "brent")))
+    for loader, keys in loaders:
         try:
             fetched.update(loader())
         except (SourceError, KeyError, ValueError) as error:
@@ -188,7 +230,7 @@ def validate(data: dict, previous: dict | None = None, now: datetime | None = No
         if dates and old.get("points") and dates[-1] < old["points"][-1][0]:
             problems.append(f"{key}: 기준일 역행 {old['points'][-1][0]} → {dates[-1]}")
         url = row.get("sourceUrl", "")
-        if not url.startswith(("https://home.treasury.gov/", "https://www.federalreserve.gov/")):
+        if not url.startswith(("https://home.treasury.gov/", "https://www.federalreserve.gov/", "https://www.eia.gov/")):
             problems.append(f"{key}: 허용되지 않은 출처 링크")
     return problems
 

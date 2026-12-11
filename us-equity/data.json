@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "index": "S&P 500",
+ "day": "2026-12-10",
+ "close": 7046.57,
+ "changePct": -2.91,
+ "maDay": "2026-12-09",
+ "ma50": null,
+ "ma200": null,
+ "below50": true,
+ "below200": true,
+ "sources": [
+  {"label": "S&P 500 종가", "url": "https://apnews.com/article/e236400c210bfe20ab0fd642a35c89a8"},
+  {"label": "12.09 이동평균", "url": "https://streetstats.finance/markets/breadth-momentum/SP500"}
+ ],
+ "method": "수동 입력 · 공개 기사·시세 페이지에서 확인한 종가와 이동평균 위치(지수 시계열은 재배포하지 않음)",
+ "updatedAt": "2026-12-11T06:30:00Z",
+ "history": [
+  {"day": "2026-12-10", "close": 7046.57, "changePct": -2.91, "below50": true, "below200": true}
+ ]
+}

@@ -22,13 +22,30 @@ EBP_CSV = ("date,gz_spread,ebp,est_prob\n2026-08-01,0.8793778,-0.2245320,0.12\n"
            "2026-09-01,0.9268840,-0.3833567,0.09\n2026-10-01,1.0045612,-0.2653311,0.11\n")
 
 
+def eia_html(rows):
+    body = "".join(f"<tr>\n <td class='B6'>&nbsp;&nbsp;{label}</td>\n" + "".join(f" <td class='B3'>{v}</td>\n" for v in values) + " </tr>\n"
+                   for label, values in rows)
+    return f"<table>{body}<tr><td height='3'></td></tr></table>"
+
+
+OIL = {"RWTCD": eia_html([("2026 Nov-30 to Dec- 4", ["82.77", "86.72", "87.39", "84.71", "85.15"]),
+                          ("2026 Dec- 7 to Dec-11", ["83.58", "84.21", "", "", ""])]),
+       "RBRTED": eia_html([("2026 Dec- 7 to Dec-11", ["95.19", "101.36", "", "", ""])])}
+YEAR_END = eia_html([("2026 Dec-28 to Jan- 1", ["95.19", "101.36", "", "", "99.00"])])
+
+
 class FakeHttp(collect.Http):
-    def __init__(self, years=None, ebp=EBP_CSV, fail=()):
+    def __init__(self, years=None, ebp=EBP_CSV, fail=(), oil=None):
         self.years = years or {2026: treasury_csv([("12/10/2026", 4.78, 4.93), ("12/09/2026", 4.78, 4.92), ("12/08/2026", 4.83, 5.01)])}
         self.ebp, self.fail, self.calls = ebp, set(fail), []
+        self.oil = oil or OIL
 
     def get_text(self, url):
         self.calls.append(url)
+        if "eia.gov" in url:
+            if "oil" in self.fail:
+                raise collect.SourceError("timed out")
+            return self.oil[url.rsplit("/", 1)[1].split(".")[0]]
         if "treasury" in url:
             if "treasury" in self.fail:
                 raise collect.SourceError("HTTP Error 503")
@@ -128,6 +145,27 @@ class CreditTests(unittest.TestCase):
         first = self.run_collect()
         data = collect.collect(first, FakeHttp(), NOW, Path(self.tmp.name) / "none.json")
         self.assertEqual(data["policy"]["range"], [4.0, 4.25])
+
+    def test_oil_skips_blank_days_and_validates(self):
+        data = self.run_collect()
+        wti = data["series"]["wti"]
+        self.assertEqual(wti["points"][-3:], [["2026-12-04", 85.15], ["2026-12-07", 83.58], ["2026-12-08", 84.21]])
+        self.assertEqual(len(wti["points"]), 7)
+        self.assertTrue(wti["sourceUrl"].startswith("https://www.eia.gov/"))
+        self.assertEqual(collect.validate(data, now=NOW), [])
+        # 연말 주: 시작 연도 기준으로 날짜를 더해 1월 1일까지 이어진다
+        later = datetime(2027, 1, 5, tzinfo=timezone.utc)
+        brent = collect.collect(None, FakeHttp(oil={"RWTCD": OIL["RWTCD"], "RBRTED": YEAR_END}), later, self.macro)["series"]["brent"]["points"]
+        self.assertEqual(brent, [["2026-12-28", 95.19], ["2026-12-29", 101.36], ["2027-01-01", 99.0]])
+
+    def test_oil_failure_keeps_other_series(self):
+        first = self.run_collect()
+        data = self.run_collect(first, FakeHttp(fail={"oil"}))
+        self.assertEqual(data["series"]["wti"]["status"], "delayed")
+        self.assertEqual(data["series"]["wti"]["points"], first["series"]["wti"]["points"])
+        self.assertEqual(data["series"]["ust2y"]["status"], "no-new")
+        bad = self.run_collect(http=FakeHttp(oil={"RWTCD": "<html>maintenance</html>", "RBRTED": OIL["RBRTED"]}))
+        self.assertIn("형식", bad["series"]["brent"]["error"])
 
     def test_main_dry_run_and_validate(self):
         out = Path(self.tmp.name) / "out.json"

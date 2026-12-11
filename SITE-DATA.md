@@ -6,7 +6,8 @@
 | --- | --- | --- |
 | `prices/data.json` | 각 거래소의 **직전 완료 정규장 종가**. 가격·통화·거래소·현지 거래일·마지막 수집 시각·상태·이용 조건. 수정주가(배당·분할 조정)는 `adjustedClose`로 별도 저장하며 목표가 비교에는 쓰지 않음 | `prices/collect.py` |
 | `fundamentals/data.json` | 공시 확정 실적(TTM 희석 EPS, BPS)과 주주환원(배당·자사주 매입·소각·잔여 승인 한도). 미국 SEC EDGAR XBRL, 한국 OpenDART | `fundamentals/collect.py` |
-| `us-credit/data.json` | `#macro/us-credit`의 미 국채 2년·10년(재무부 일간, 약 3개월), 회사채 GZ 스프레드·초과 채권 프리미엄(연준 월간, 24개월), 기준금리(us-macro의 FOMC 성명값). 30년 주택대출(Freddie Mac PMMS)은 사이트 약관이 서면 허가 없는 자동 수집을 금지해 화면에 수동 입력값으로 둔다. 핵심 코멘트도 수동 작성이며 작성 기준일을 표시 | `us-credit/collect.py` (매일 08:10 KST) |
+| `us-equity/data.json` | 미국 매크로 상단과 '반등 점검'의 S&P 500 하루 종가·등락률·50일·200일선 위치. 지수사 저작물이라 시계열은 수집·재배포하지 않고, 공개 기사·시세 페이지에서 확인한 값만 출처와 함께 수기 입력한다. `us-equity/check.py`로 검증 후 커밋 | 로컬 예약 작업 '미국 S&P 500 수기 갱신'(Claude 데스크톱 앱, 화~토 08:00 KST) |
+| `us-credit/data.json` | `#macro/us-credit`의 미 국채 2년·10년(재무부 일간, 약 3개월), 회사채 GZ 스프레드·초과 채권 프리미엄(연준 월간, 24개월), 기준금리(us-macro의 FOMC 성명값), WTI·브렌트 현물유가(미 EIA 일간 현물가격 표, 주 1회 갱신, 약 3개월). 미국 매크로의 '주식시장 영향 · 반등 점검' 표가 이 값과 us-macro의 CPI·ISM·FOMC로 규칙 판정한다. S&P 500은 지수사 저작물이라 자동 수집하지 않고 출처를 밝힌 수동 입력값을 쓴다. 30년 주택대출(Freddie Mac PMMS)은 사이트 약관이 서면 허가 없는 자동 수집을 금지해 화면에 수동 입력값으로 둔다. 핵심 코멘트도 수동 작성이며 작성 기준일을 표시 | `us-credit/collect.py` (매일 08:10 KST) |
 | `consensus/data.json` | 컨센서스 스냅샷 구조. 공개 재게시가 확인된 공급원이 없어 `unconnected` | 수동(`consensus/consensus.py --add`) |
 | `policy/buy-policy.json` | BUY 판정 기준. 임계값 승인 전(`proposed`)에는 어떤 종목도 BUY로 표시하지 않음 | 수동 |
 
