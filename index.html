@@ -326,32 +326,63 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
     .recent-copy small { display:inline-block }
 }
 .quarter-total :is(th,td) { font-weight:750 }
-.usmacro-judgment { margin-bottom:12px }
-.usmacro-verdicts { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 10px }
-.usmacro-verdict { display:inline-flex; gap:6px; align-items:baseline; padding:6px 12px; border:1px solid #6c548e; border-radius:9px; background:#312449; color:#efe4ff; font-weight:700 }
-.usmacro-verdict span { color:#cdb9ef; font-size:.82rem; font-weight:600 }
-.usmacro-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:8px 14px; margin:12px 0 0 }
-.usmacro-meta div { min-width:0 }
-.usmacro-meta dt { color:var(--muted); font-size:.8rem }
-.usmacro-meta dd { margin:2px 0 0; font-size:.9rem; overflow-wrap:anywhere }
-.usmacro-card { display:flex; flex-direction:column; gap:3px }
-.usmacro-card ul,.usmacro-list { margin:6px 0 0; padding-left:1.1em; font-size:.9rem }
-.usmacro-card li,.usmacro-list li { margin:3px 0 }
-.usmacro-card .usmacro-comment { margin-top:8px; line-height:1.5 }
-.usmacro-chip { display:inline-block; margin-right:6px; padding:1px 7px; border:1px solid var(--line); border-radius:999px; font-size:.76rem; white-space:nowrap; color:var(--muted) }
+#usmacro-view h2 { margin:34px 0 12px }
+.usmacro-judgment { padding:20px clamp(16px,3vw,26px) }
+.usmacro-judgment > h2 { margin:0 0 12px; color:var(--muted); font-size:.9rem }
+.usmacro-verdicts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px }
+.usmacro-verdict { display:grid; gap:2px; padding:12px 16px; border:1px solid #6c548e; border-radius:12px; background:#2a2140 }
+.usmacro-verdict span { color:#cdb9ef; font-size:.8rem }
+.usmacro-verdict strong { color:#f3eaff; font-size:1.3rem; letter-spacing:-.01em }
+.usmacro-basis { margin:14px 0 2px !important; font-size:1.02rem; line-height:1.6 }
+.usmacro-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0 0 }
+.usmacro-stats div { min-width:0; padding:10px 12px; border-radius:10px; background:var(--raised) }
+.usmacro-stats dt { color:var(--muted); font-size:.78rem }
+.usmacro-stats dd { margin:3px 0 0; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.usmacro-stats dd.note { margin-top:1px; font-weight:400; font-size:.78rem }
+.usmacro-subtitle { margin:18px 0 6px; font-size:.88rem; color:var(--muted) }
+.usmacro-table { width:100%; min-width:0; border-collapse:collapse; table-layout:auto; font-size:.9rem; font-variant-numeric:tabular-nums }
+.usmacro-table thead { position:static }
+.usmacro-table :is(th,td) { min-width:0; max-width:none; padding:6px 4px; border-right:0; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; overflow-wrap:normal; background:transparent }
+.usmacro-table thead th { background:transparent; color:var(--muted); font-size:.76rem; font-weight:600; text-align:right }
+.usmacro-table :is(th:first-child,td:first-child) { text-align:left; white-space:normal }
+.usmacro-table tbody th { font-weight:500 }
+.usmacro-table td:last-child { font-weight:700 }
+.usmacro-table tbody tr:last-child :is(th,td) { border-bottom:0 }
+.usmacro-summary { margin-top:14px !important; padding:9px 12px; border-radius:10px; background:var(--raised); font-size:.88rem }
+.usmacro-details { margin-top:12px; font-size:.86rem }
+.usmacro-details summary { cursor:pointer; color:var(--muted) }
+.usmacro-details ul { margin:8px 0 0; padding:0; list-style:none; display:grid; gap:6px }
+.usmacro-card { display:flex; flex-direction:column; gap:8px }
+.usmacro-card header { display:flex; align-items:baseline; justify-content:space-between; gap:8px }
+.usmacro-card h3 { margin:0; color:var(--muted); font-size:.9rem }
+.usmacro-period { color:var(--muted); font-size:.8rem; white-space:nowrap }
+.usmacro-headline { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; margin:0 !important }
+.usmacro-headline strong { margin:0 !important; font-size:1.7rem !important }
+.usmacro-headline span { color:var(--muted); font-size:.84rem }
+.usmacro-extra { color:var(--muted); font-size:.84rem; line-height:1.5 }
+.usmacro-comment { padding:10px 12px; border-left:3px solid #6c548e; border-radius:0 8px 8px 0; background:var(--raised); font-size:.88rem; line-height:1.55 }
+.usmacro-foot { margin-top:auto !important; padding-top:6px; color:var(--muted); font-size:.8rem }
+.usmacro-alert { font-size:.84rem }
+.usmacro-chip { display:inline-block; margin-right:6px; padding:1px 8px; border:1px solid var(--line); border-radius:999px; font-size:.74rem; white-space:nowrap; color:var(--muted) }
 .usmacro-chip[data-status=met],.usmacro-chip[data-status=updated],.usmacro-chip[data-status=corrected] { border-color:#3f7f69; color:#8fe0c2 }
 .usmacro-chip[data-status=unmet],.usmacro-chip[data-status=delayed] { border-color:#8a4b55; color:#ffb4bd }
 .usmacro-chip[data-status=review] { border-color:#8a7440; color:#f5d78b }
-.usmacro-sources { display:flex; flex-wrap:wrap; gap:6px 12px; margin:8px 0 0; font-size:.82rem; color:var(--muted) }
-.usmacro-conditions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:4px 18px; margin-top:10px }
-.usmacro-conditions h3 { margin:6px 0 2px; font-size:.86rem; color:var(--muted) }
-.usmacro-events { list-style:none; margin:0; padding:0; display:grid; gap:10px }
-.usmacro-events > li { padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:var(--panel) }
-.usmacro-events time { font-weight:700; font-variant-numeric:tabular-nums }
+.usmacro-events { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:12px }
+.usmacro-events > li { padding:16px; border:1px solid var(--line); border-radius:14px; background:var(--panel) }
+.usmacro-event-head { display:grid; gap:2px; margin-bottom:8px }
+.usmacro-event-head time { color:#dfcaff; font-size:.86rem; font-variant-numeric:tabular-nums }
+.usmacro-event-head strong { font-size:1.08rem }
+.usmacro-checks { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px; font-size:.88rem; line-height:1.45 }
+.usmacro-checks li { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:8px }
+.usmacro-checks .usmacro-chip { margin:1px 0 0 }
 .usmacro-history { list-style:none; margin:0; padding:0; border-left:2px solid var(--line) }
 .usmacro-history li { position:relative; margin:0 0 12px; padding-left:14px }
 .usmacro-history li::before { content:""; position:absolute; left:-6px; top:.45em; width:10px; height:10px; border-radius:50%; background:var(--violet,#8b6cc9) }
 .usmacro-history p { margin:2px 0 }
+@media(max-width:620px) {
+    .usmacro-stats { grid-template-columns:minmax(0,1fr) }
+    .usmacro-verdict strong { font-size:1.15rem }
+}
 </style>
 <header class="research-header"><div class="research-header-inner"><a id="research-home" class="research-brand" href="" aria-label="STOCK REPORTS 홈">STOCK REPORTS</a><nav id="research-categories" class="research-categories" aria-label="리서치 분류"></nav></div></header>
 <main id="dashboard" class="dashboard view-home">
@@ -3703,30 +3734,56 @@ function usMacroRelease(data, kind) {
     return data.releases?.find(release => release.id === id) || null;
 }
 
+const usMacroStatusText = {met:"충족", unmet:"미충족", pending:"대기", review:"검토 필요"};
+const usMacroNormal = new Set(["no-new", "updated", "waiting"]);
+
+function usMacroShort(value) {
+    const text = usMacroTime(value, false);
+    return text ? text.slice(5) : null;  // MM.DD HH:mm
+}
+
+function usMacroTable(parent, headers, rows, className="") {
+    const table = element(parent, "table");
+    table.className = "usmacro-table " + className;
+    const head = element(element(table, "thead"), "tr");
+    headers.forEach(label => { element(head, "th", label).scope = "col"; });
+    const body = element(table, "tbody");
+    for (const row of rows) {
+        const line = element(body, "tr");
+        row.forEach((cell, index) => {
+            const node = element(line, index ? "td" : "th", cell ?? "미확인");
+            if (!index) node.scope = "row";
+        });
+    }
+    return table;
+}
+
 function renderUsMacroSourceState(parent, source) {
-    if (!source) return;
+    // 정상 상태는 카드에서 숨기고, 지연·검토·정정만 눈에 띄게 표시한다.
+    if (!source || usMacroNormal.has(source.status)) return;
     const line = element(parent, "p");
-    line.className = "note";
+    line.className = "usmacro-alert";
     usMacroChip(line, source.status, source.label);
-    const success = usMacroTime(source.lastSuccessAt);
-    if (source.status === "delayed") line.append("마지막 정상 수집 " + (success || "초기 자료") + " · 마지막 정상값 유지");
+    if (source.status === "delayed") line.append("마지막 정상 수집 " + (usMacroShort(source.lastSuccessAt) || "초기 자료") + " 값 유지");
     else if (source.message && source.message !== source.label) line.append(source.message);
 }
 
 function renderUsMacroCards(parent, data) {
     parent.replaceChildren();
+    const index = value => typeof value === "number" ? value.toFixed(1) : null;
     const cards = [
         ["cpi", "미국 CPI", release => {
             const v = release.values;
             return {
-                headline: "근원 전월비 " + usMacroPct(v.coreMoM),
-                rows: [
-                    `헤드라인 전월비 ${usMacroPct(v.headlineMoMPrev)} → ${usMacroPct(v.headlineMoM)} · 전년비 ${usMacroPct(v.headlineYoY)}`,
-                    `근원 전월비 ${usMacroPct(v.coreMoMPrev)} → ${usMacroPct(v.coreMoM)} · 전년비 ${usMacroPct(v.coreYoY)}`,
-                    `주거비 전월비 ${usMacroPct(v.shelterMoMPrev)} → ${usMacroPct(v.shelterMoM)}`,
-                    `에너지 전월비 ${usMacroPct(v.energyMoMPrev)} → ${usMacroPct(v.energyMoM)}`
-                ],
-                period: usMacroMonth(release.period) + " 기준",
+                period: usMacroMonth(release.period),
+                headline: usMacroPct(v.coreMoM), headlineLabel: "근원 전월비",
+                table: [["전월비", "직전", "최신"], [
+                    ["헤드라인", usMacroPct(v.headlineMoMPrev), usMacroPct(v.headlineMoM)],
+                    ["근원", usMacroPct(v.coreMoMPrev), usMacroPct(v.coreMoM)],
+                    ["주거비", usMacroPct(v.shelterMoMPrev), usMacroPct(v.shelterMoM)],
+                    ["에너지", usMacroPct(v.energyMoMPrev), usMacroPct(v.energyMoM)]
+                ]],
+                extra: `전년비 · 헤드라인 ${usMacroPct(v.headlineYoY)} · 근원 ${usMacroPct(v.coreYoY)}`,
                 links: [[release.url, "BLS 원문"]]
             };
         }],
@@ -3736,78 +3793,83 @@ function renderUsMacroCards(parent, data) {
             const nextYear = String(Number(release.period.slice(0,4)) + 1);
             const median = v.fedFundsMedians?.[nextYear];
             return {
-                headline: "정책금리 " + usMacroRate(v.range),
-                rows: [
-                    `${usMacroRate(v.previousRange)} → ${usMacroRate(v.range)} · ${change}` + (v.vote ? ` · 표결 ${v.vote}` : ""),
-                    median !== undefined ? `${nextYear}년 말 정책금리 전망 중간값 ${median.toFixed(1)}%` : "경제전망 정책금리 중간값 미확인"
-                ],
-                period: `${release.period} 회의`,
+                period: release.period.slice(5).replace("-", "월 ") + "일 회의",
+                headline: usMacroRate(v.range), headlineLabel: "정책금리 · " + change,
+                table: [["항목", "직전", "최신"], [
+                    ["정책금리", usMacroRate(v.previousRange), usMacroRate(v.range)],
+                    [`${nextYear}년 말 전망(중간값)`, "", median !== undefined ? median.toFixed(1) + "%" : null]
+                ]],
+                extra: v.vote ? `표결 ${v.vote}` : "",
                 links: [[release.url, "성명"], [release.pressConferenceUrl, "기자회견"], [release.projectionsUrl, "경제전망"]]
             };
         }],
         ["ism", "ISM 제조업", release => {
             const v = release.values;
             const high = v.customersInventoriesTooHigh || [];
-            const index = value => typeof value === "number" ? value.toFixed(1) : "미확인";
             return {
-                headline: "신규 주문 " + index(v.newOrders),
-                rows: [
-                    `신규 주문 ${index(v.newOrdersPrev)} → ${index(v.newOrders)}`,
-                    `제조업체 재고 ${index(v.inventoriesPrev)} → ${index(v.inventories)}`,
-                    `고객 재고 ${index(v.customersInventoriesPrev)} → ${index(v.customersInventories)}`,
-                    `투입가격 ${index(v.pricesPrev)} → ${index(v.prices)}`,
-                    "고객 재고 과다 응답 업종 · " + (high.length ? high.join(", ") : "없음")
-                ],
-                period: usMacroMonth(release.period) + " 기준",
-                links: [[release.url, "ISM 원문"], [release.sourceUrl !== release.url ? release.sourceUrl : null, "보도자료 배포본"]]
+                period: usMacroMonth(release.period),
+                headline: index(v.newOrders), headlineLabel: "신규 주문 지수",
+                table: [["지수", "직전", "최신"], [
+                    ["신규 주문", index(v.newOrdersPrev), index(v.newOrders)],
+                    ["제조업체 재고", index(v.inventoriesPrev), index(v.inventories)],
+                    ["고객 재고", index(v.customersInventoriesPrev), index(v.customersInventories)],
+                    ["투입가격", index(v.pricesPrev), index(v.prices)]
+                ]],
+                extra: "고객 재고 과다 응답 · " + (high.length ? high.join(", ") : "없음"),
+                links: [[release.url, "ISM 원문"], [release.sourceUrl !== release.url ? release.sourceUrl : null, "배포본"]]
             };
         }]
     ];
     for (const [kind, title, describe] of cards) {
         const card = element(parent, "section");
         card.className = "research-metric usmacro-card";
-        element(card, "h2", title);
         const release = usMacroRelease(data, kind);
+        const head = element(card, "header");
+        element(head, "h3", title);
         if (!release) {
-            element(card, "p", "확보된 공식 발표 없음");
+            element(card, "p", "확보된 공식 발표 없음").className = "note";
             renderUsMacroSourceState(card, data.sources?.[kind]);
             continue;
         }
         const view = describe(release);
-        element(card, "strong", view.headline);
-        const list = element(card, "ul");
-        for (const row of view.rows) element(list, "li", row);
-        element(card, "p", view.period + " · " + (usMacroTime(release.releasedAt) || "발표 시각 미확인") + " 발표").className = "note";
-        if (release.revision) element(card, "p", `정정 ${release.revision}회 반영 · ${usMacroTime(release.correctedAt)}`).className = "note";
-        const comment = element(card, "p", release.comment || ("자동 수집 · " + (release.basis || "") + " · 해석 검토 필요"));
-        comment.className = "usmacro-comment";
+        element(head, "span", view.period).className = "usmacro-period";
+        const big = element(card, "p");
+        big.className = "usmacro-headline";
+        element(big, "strong", view.headline ?? "미확인");
+        element(big, "span", view.headlineLabel);
+        usMacroTable(card, ...view.table);
+        if (view.extra) element(card, "p", view.extra).className = "usmacro-extra";
+        element(card, "p", release.comment || "자동 수집 · 해석 검토 필요").className = "usmacro-comment";
         if (kind === "fomc") {
-            const notes = element(card, "ul");
-            for (const item of release.interpretation || [{label:"금리 결정", text:"성명 원문의 금리 결정", status:"원문 확인", url:release.url},
-                {label:"후속 발언", text:"기자회견·연설 해석은 원문 확인 후 기록", status:"검토 필요", url:release.pressConferenceUrl}]) {
+            const details = element(card, "details");
+            details.className = "usmacro-details";
+            element(details, "summary", "금리 결정과 발언 해석 구분");
+            const notes = element(details, "ul");
+            const items = release.interpretation || [
+                {label:"금리 결정", text:"성명 원문의 금리 결정", status:"원문 확인", url:release.url},
+                {label:"후속 발언", text:"기자회견·연설 해석은 원문 확인 후 기록", status:"검토 필요", url:release.pressConferenceUrl}];
+            for (const item of items) {
                 const row = element(notes, "li");
                 usMacroChip(row, /검토/.test(item.status) ? "review" : "met", item.label);
                 row.append(item.text + " ");
                 if (item.url) usMacroLink(row, item.url, "원문");
             }
-            const speeches = (data.speeches || []).slice(0, 3);
-            if (speeches.length) {
-                element(card, "p", "회의 이후 연준 인사 연설").className = "note";
-                const list = element(card, "ul");
-                for (const speech of speeches) {
-                    const row = element(list, "li");
-                    usMacroChip(row, "review", speech.classification || "검토 필요");
-                    usMacroLink(row, speech.url, `${speech.date} · ${speech.speaker} · ${speech.title}`);
-                }
+            for (const speech of (data.speeches || []).slice(0, 3)) {
+                const row = element(notes, "li");
+                usMacroChip(row, "review", "연설 · 검토 필요");
+                usMacroLink(row, speech.url, `${speech.date.slice(5)} ${speech.speaker} · ${speech.title}`);
             }
         }
-        const links = element(card, "p");
-        links.className = "research-related";
-        view.links.filter(([href]) => href).forEach(([href, label], index) => {
-            if (index) links.append(" · ");
-            usMacroLink(links, href, label + " →");
-        });
         renderUsMacroSourceState(card, data.sources?.[kind]);
+        const foot = element(card, "p");
+        foot.className = "usmacro-foot";
+        foot.append((usMacroShort(release.releasedAt) || "시각 미확인") + " KST 발표");
+        if (release.revision) foot.append(` · 정정 ${release.revision}회`);
+        for (const [href, label] of view.links) {
+            if (!href) continue;
+            foot.append(" · ");
+            usMacroLink(foot, href, label);
+        }
     }
 }
 
@@ -3816,68 +3878,66 @@ function renderUsMacroJudgment(parent, data) {
     const judgment = data.judgment || {};
     const verdicts = element(parent, "div");
     verdicts.className = "usmacro-verdicts";
-    for (const [label, value] of [["매크로", judgment.macro], ["가격 추세", judgment.price]]) {
-        const verdict = element(verdicts, "p");
+    for (const [label, value] of [["매크로 판단", judgment.macro], ["가격 추세", judgment.price]]) {
+        const verdict = element(verdicts, "div");
         verdict.className = "usmacro-verdict";
         element(verdict, "span", label);
-        verdict.append(value || "판단 미확인");
+        element(verdict, "strong", value || "판단 미확인");
     }
-    element(parent, "p", "근거 · " + (judgment.basis || "미확인"));
-    element(parent, "p", `판단 기준일 ${judgment.asOf || "미확인"}` + (judgment.rule ? ` · 규칙 ${judgment.rule}` : "")).className = "note";
+    element(parent, "p", judgment.basis || "판단 근거 미확인").className = "usmacro-basis";
+    element(parent, "p", `판단 기준일 ${judgment.asOf || "미확인"}`).className = "note";
+
     const latest = data.releases?.find(release => release.id === data.lastNewRelease?.id);
-    const names = {cpi:"CPI", ism:"ISM 제조업", fomc:"FOMC"};
-    const series = Object.entries(data.prices?.series || {});
-    const closes = series.map(([, rows]) => {
-        const last = rows.closes?.at(-1);
-        return last ? `${rows.name} ${usMacroNumber.format(last[1])}(${last[0]})` : `${rows.name} 미확인`;
-    });
-    const meta = element(parent, "dl");
-    meta.className = "usmacro-meta";
-    for (const [term, value] of [
-        ["마지막 자동 확인", usMacroTime(data.checkedAt) || "자동 수집 전 · 초기 자료"],
-        ["마지막 새 발표", latest ? `${usMacroMonth(latest.kind === "fomc" ? null : latest.period) || latest.period} ${names[latest.kind]} · ${usMacroTime(latest.releasedAt) || "발표 시각 미확인"}` : "미확인"],
-        ["가격 기준일", data.prices?.asOf ? `${data.prices.asOf} 종가 · ` + closes.join(" · ") : "미확인"]
+    const names = {cpi:"CPI", ism:"ISM", fomc:"FOMC"};
+    const stats = element(parent, "dl");
+    stats.className = "usmacro-stats";
+    for (const [term, value, sub] of [
+        ["마지막 자동 확인", usMacroShort(data.checkedAt) || "자동 수집 전", data.checkedAt ? "KST" : "초기 자료"],
+        ["마지막 새 발표", latest ? `${latest.kind === "fomc" ? latest.period.slice(5) : Number(latest.period.slice(5)) + "월"} ${names[latest.kind]}` : "미확인",
+            latest ? (usMacroShort(latest.releasedAt) || "") + " KST 발표" : ""],
+        ["가격 기준일", data.prices?.asOf ? data.prices.asOf.slice(5).replace("-", ".") + " 종가" : "미확인", "미국 정규장 확정 종가"]
     ]) {
-        const row = element(meta, "div");
-        element(row, "dt", term);
-        element(row, "dd", value);
+        const box = element(stats, "div");
+        element(box, "dt", term);
+        element(box, "dd", value);
+        if (sub) element(box, "dd", sub).className = "note";
     }
+
     const reaction = data.prices?.reaction;
-    if (reaction) {
-        const release = data.releases?.find(row => row.id === reaction.releaseId);
-        const parts = Object.entries(reaction.series || {}).map(([symbol, row]) =>
-            `${data.prices.series?.[symbol]?.name || symbol} ${row.status === "확인" ? usMacroPct(row.change) + `(${row.previousDay} 종가 대비)` : "미확인"}`);
-        element(parent, "p", `${usMacroMonth(release?.period)} CPI 발표일(${reaction.day}) 주가 반응 · ` + parts.join(" · ")).className = "note";
+    const series = Object.entries(data.prices?.series || {});
+    if (series.length) {
+        const release = data.releases?.find(row => row.id === reaction?.releaseId);
+        const caption = reaction ? `${Number(release?.period?.slice(5) || 0)}월 CPI 발표일(${reaction.day.slice(5).replace("-", ".")}) 지수 반응` : "지수 종가";
+        element(parent, "h3", caption).className = "usmacro-subtitle";
+        usMacroTable(parent, ["지수", "종가", "전 거래일 대비"], series.map(([symbol, rows]) => {
+            const last = rows.closes?.at(-1);
+            const move = reaction?.series?.[symbol];
+            return [rows.name, last ? `${usMacroNumber.format(last[1])} (${last[0].slice(5).replace("-", ".")})` : null,
+                move?.status === "확인" ? usMacroPct(move.change) : "미확인"];
+        }), "usmacro-prices");
     }
-    if (judgment.priceBasis) element(parent, "p", judgment.priceBasis).className = "note";
+    element(parent, "p", "가격 추세 판정식은 아직 정하지 않았습니다. 이 화면은 매수·매도 신호를 만들지 않습니다.").className = "note";
+
     const conditions = data.conditions || [];
     if (conditions.length) {
-        const grid = element(parent, "div");
-        grid.className = "usmacro-conditions";
-        for (const [title, filter] of [["충족된 조건", row => row.status === "met"],
-            ["남은 조건", row => row.status !== "met"]]) {
-            const column = element(grid, "div");
-            element(column, "h3", title);
-            const rows = conditions.filter(filter);
-            if (!rows.length) { element(column, "p", "없음").className = "note"; continue; }
-            const list = element(column, "ul");
-            list.className = "usmacro-list";
-            for (const row of rows) {
-                const item = element(list, "li");
-                usMacroChip(item, row.status, row.kind === "trigger" ? "재검토 조건 · " + row.label : row.label);
-                item.append(row.text + (row.detail ? ` (${row.detail})` : ""));
-            }
-        }
+        const met = conditions.filter(row => row.status === "met").length;
+        const review = conditions.filter(row => row.status === "review").length;
+        element(parent, "p", `확인 조건 ${conditions.length}개 · 충족 ${met} · 검토 필요 ${review} · 나머지는 발표 대기 (아래 ‘다음 발표’에서 항목별 확인)`).className = "usmacro-summary";
     }
-    const sources = element(parent, "p");
-    sources.className = "usmacro-sources";
+
     const sourceNames = {cpi:"CPI", ism:"ISM", fomc:"연준 성명", speeches:"연준 연설", prices:"지수 종가", calendar:"FOMC 일정"};
-    for (const [key, name] of Object.entries(sourceNames)) {
-        const source = data.sources?.[key];
-        if (!source) continue;
-        const item = element(sources, "span");
-        item.append(name + " ");
-        usMacroChip(item, source.status, source.label);
+    const sources = Object.entries(sourceNames).filter(([key]) => data.sources?.[key]);
+    const issues = sources.filter(([key]) => !usMacroNormal.has(data.sources[key].status));
+    const details = element(parent, "details");
+    details.className = "usmacro-details";
+    details.open = issues.some(([key]) => data.sources[key].status === "delayed");
+    element(details, "summary", issues.length ? `출처별 수집 상태 · 확인 필요 ${issues.length}건` : "출처별 수집 상태 · 모두 정상");
+    const list = element(details, "ul");
+    for (const [key, name] of sources) {
+        const source = data.sources[key];
+        const row = element(list, "li");
+        usMacroChip(row, source.status, source.label);
+        row.append(name + (source.message && source.message !== source.label ? " · " + source.message : ""));
     }
 }
 
@@ -3887,21 +3947,21 @@ function renderUsMacroNext(parent, data) {
     if (!data.upcoming?.length) { element(parent, "li", "확인된 다음 발표 일정 없음 · criteria.json 일정 확인 필요"); return; }
     for (const event of data.upcoming) {
         const item = element(parent, "li");
-        const head = element(item, "p");
+        const head = element(item, "div");
+        head.className = "usmacro-event-head";
         const when = element(head, "time", event.timeKnown ? usMacroTime(event.at) :
-            `${event.start}~${event.end.slice(8)} 미국 현지(${event.timezone === "America/New_York" ? "동부시간" : event.timezone})`);
+            `${event.start.replaceAll("-", ".")}~${event.end.slice(8)} (미국 동부, 시각 미정)`);
         when.dateTime = event.at || event.start;
-        head.append(" · " + event.title + (event.status === "확인 중" ? " · 발표 확인 중" : ""));
-        if (!event.timeKnown) element(item, "p", "성명 발표 시각 미정 · 날짜와 시간대만 표시").className = "note";
+        element(head, "strong", event.title + (event.status === "확인 중" ? " · 발표 확인 중" : ""));
         if (event.verified === false) element(item, "p", "공식 일정표와 자동 대조 불가 · 검토 필요").className = "note";
         const list = element(item, "ul");
-        list.className = "usmacro-list";
+        list.className = "usmacro-checks";
         for (const id of event.conditions || []) {
             const row = conditions.get(id);
             if (!row) continue;
             const line = element(list, "li");
-            usMacroChip(line, row.status, row.kind === "trigger" ? "재검토 조건" : row.label);
-            line.append(row.text);
+            usMacroChip(line, row.status, usMacroStatusText[row.status] || row.label);
+            element(line, "span", row.kind === "trigger" ? "재검토 · " + row.text : row.text);
         }
         if (!event.conditions?.length) element(list, "li", "확인 조건 미설정").className = "note";
     }
