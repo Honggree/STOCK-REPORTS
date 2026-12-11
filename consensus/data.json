@@ -1,0 +1,30 @@
+{
+ "schemaVersion": 1,
+ "asOf": "2026-12-11",
+ "status": "unconnected",
+ "statusLabel": "데이터 미연결 · 공개 게시 조건이 확인된 컨센서스 공급원 없음",
+ "providers": {
+  "tauric": {
+   "markets": ["US"],
+   "status": "license-check",
+   "label": "확인 대기 · 애널리스트 추정치 원 제공자와 공개 웹 게시 허용 여부 확인 필요",
+   "provides": "다음 분기 EPS·매출 추정치, 12M 선행 EPS, 목표가 애널리스트 수, 갱신 시각(refreshed_at). 과거 시점 조회는 미확인",
+   "url": "https://tauric.ai/terms"
+  },
+  "fnguide": {"markets": ["KR"], "status": "contract-required", "label": "계약 필요 · 공개 재게시 조건과 비용 문의 전", "url": "https://www.fnguide.com/"},
+  "wisefn": {"markets": ["KR"], "status": "contract-required", "label": "계약 필요 · 제공 범위와 재게시 조건 미확인", "url": "https://www.wisefn.com/"},
+  "quantiwise": {"markets": ["KR"], "status": "contract-required", "label": "계약 필요 · 제공 범위와 재게시 조건 미확인", "url": "http://www.quantiwise.com/"},
+  "collectedReports": {
+   "markets": ["KR", "US", "JP"],
+   "status": "not-authorized",
+   "label": "회사 메일 리포트 · 공개 자동화 연결 권한 미확인으로 접근·수집하지 않음"
+  }
+ },
+ "rules": {
+  "surprise": "발표 실적과 비교하는 컨센서스는 발표 시각 이전에 저장된 마지막 스냅샷만 사용한다. 당시 스냅샷이 없으면 미확인.",
+  "matching": "기간(분기·연간), 범위(연결·별도), 회계 기준(GAAP·조정·K-IFRS), 통화·단위가 실적과 같을 때만 차이를 계산한다.",
+  "collectedSample": "이용 조건이 확인된 수집 리포트로 자체 집계할 때는 증권사별 최신 추정치 1건만 쓰고, 평균·중앙값·참여 증권사 수·집계 기준일을 함께 표시하며 '수집 리포트 표본 평균'으로 표기한다."
+ },
+ "snapshots": {},
+ "releases": {}
+}

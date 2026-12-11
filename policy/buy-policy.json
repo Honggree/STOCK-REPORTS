@@ -1,0 +1,48 @@
+{
+ "schemaVersion": 1,
+ "status": "proposed",
+ "statusLabel": "제안안 · 사용자 승인 전(어떤 종목에도 BUY를 부여하지 않음)",
+ "approvedAt": null,
+ "approvedBy": null,
+ "asOf": "2026-12-11",
+ "scope": "STOCK REPORTS 공개 페이지의 BUY 표시 규칙. 분석 보고서가 '매수'로 작성돼도 아래 조건을 모두 충족해야 BUY로 표시한다.",
+ "decision": {
+  "buy": "status가 approved이고 모든 조건이 '충족'일 때만 BUY 조건 충족",
+  "hold": "정책 미승인, 필수 자료 누락, 종가·판단 자료가 기준보다 오래된 경우 '판단 보류'",
+  "fail": "자료는 갖췄지만 기대수익률 미달 또는 무효화 조건 해당이면 'BUY 조건 미충족'",
+  "recalculation": "적용 종가(공통 종가 prices/data.json)나 목표가가 바뀌면 화면에서 기대수익률과 조건 판정을 다시 계산"
+ },
+ "thresholds": {
+  "minExpectedReturnPct": {
+   "label": "최소 기대수익률 (목표가 ÷ 적용 종가 − 1)",
+   "unit": "%",
+   "approved": null,
+   "proposal": null,
+   "note": "사용자 승인 필요. 값이 승인되기 전에는 판정하지 않는다."
+  },
+  "maxPriceAgeTradingDays": {
+   "label": "적용 종가의 최대 경과 거래일",
+   "unit": "거래일",
+   "approved": null,
+   "proposal": null,
+   "note": "사용자 승인 필요. 휴장일은 평일 기준으로 계산되므로 연휴 직후에는 여유 있게 정한다."
+  },
+  "maxReportAgeDays": {
+   "label": "판단 기준일(보고서 발행일)의 최대 경과일",
+   "unit": "일",
+   "approved": null,
+   "proposal": null,
+   "note": "사용자 승인 필요. 분기 실적 주기를 고려해 정한다."
+  }
+ },
+ "requiredEvidence": [
+  {"id": "price", "label": "검증된 최신 종가", "source": "prices/data.json (거래소 직전 완료 정규장 종가)"},
+  {"id": "target", "label": "산출 근거가 있는 목표가", "source": "보고서 stock-decision.targetPrice {value, currency, method, asOf}"},
+  {"id": "return", "label": "기대수익률이 기준 이상", "source": "목표가와 적용 종가로 화면에서 계산"},
+  {"id": "thesis", "label": "기업별 투자 근거와 확인 지표", "source": "stock-decision.hypothesis + metrics"},
+  {"id": "invalidation", "label": "무효화 조건 미해당", "source": "stock-decision.invalidation(없으면 decisionChange), invalidationTriggered"},
+  {"id": "downside", "label": "하방 시나리오와 핵심 리스크 명시", "source": "stock-decision.downside + risks"},
+  {"id": "fresh", "label": "판단 자료 최신성", "source": "보고서 발행일과 maxReportAgeDays"}
+ ],
+ "approval": "thresholds의 approved 값을 채우고 status를 approved, approvedAt·approvedBy를 기록한 뒤 화면을 다시 게시한다(outputs/sync-site-seeds.py → stock --deploy-ui)."
+}

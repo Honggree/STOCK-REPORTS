@@ -1,0 +1,879 @@
+{
+ "schemaVersion": 1,
+ "run": {
+  "at": "2026-12-11T05:12:53Z"
+ },
+ "sources": {
+  "sec": {
+   "status": "ok",
+   "lastSuccessAt": "2026-12-11T05:12:53Z"
+  },
+  "dart": {
+   "status": "unconfigured"
+  }
+ },
+ "companies": {
+  "005930": {
+   "market": "KR",
+   "status": "unconnected",
+   "label": "데이터 미연결 · DART_API_KEY 미설정"
+  },
+  "066970": {
+   "market": "KR",
+   "status": "unconnected",
+   "label": "데이터 미연결 · DART_API_KEY 미설정"
+  },
+  "373220": {
+   "market": "KR",
+   "status": "unconnected",
+   "label": "데이터 미연결 · DART_API_KEY 미설정"
+  },
+  "7936.T": {
+   "market": "OTHER",
+   "status": "unconnected",
+   "label": "데이터 미연결 · 해당 거래소 공시 수집 미구현"
+  },
+  "AVGO": {
+   "market": "US",
+   "source": "SEC EDGAR XBRL companyfacts",
+   "sourceUrl": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001730168&type=10-&dateb=&owner=include&count=40",
+   "scope": "연결",
+   "currency": "USD",
+   "accounting": "US GAAP",
+   "ttmEps": {
+    "value": 7.84,
+    "basis": "최근 4개 분기 희석 EPS 합계(GAAP)",
+    "asOf": "2026-09-10",
+    "periodEnd": "2026-08-02",
+    "quarters": [
+     {
+      "start": "2025-08-03",
+      "end": "2025-11-02",
+      "value": 1.75,
+      "derived": true,
+      "filed": "2025-12-18",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/",
+      "fy": 2025,
+      "fp": "Q4"
+     },
+     {
+      "start": "2025-11-03",
+      "end": "2026-02-01",
+      "value": 1.5,
+      "derived": false,
+      "filed": "2026-03-11",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/",
+      "fy": 2026,
+      "fp": "Q1"
+     },
+     {
+      "start": "2026-02-02",
+      "end": "2026-05-03",
+      "value": 1.91,
+      "derived": false,
+      "filed": "2026-06-09",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000054/",
+      "fy": 2026,
+      "fp": "Q2"
+     },
+     {
+      "start": "2026-05-04",
+      "end": "2026-08-02",
+      "value": 2.68,
+      "derived": false,
+      "filed": "2026-09-10",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/",
+      "fy": 2026,
+      "fp": "Q3"
+     }
+    ],
+    "note": "4분기는 연간 값에서 1~3분기를 뺀 계산값"
+   },
+   "bps": {
+    "value": 20.8835,
+    "equity": 99690000000,
+    "equityEnd": "2026-08-02",
+    "shares": 4773629865,
+    "sharesAsOf": "2026-08-28",
+    "asOf": "2026-09-10",
+    "basis": "최근 분기말 자본총계(비지배지분 없음) ÷ 표지 기준 보통주 발행주식수",
+    "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/"
+   },
+   "returns": {
+    "dividends": [
+     {
+      "period": "2023.10.29 종료 회계연도",
+      "start": "2022-10-31",
+      "end": "2023-10-29",
+      "paid": 7645000000,
+      "filed": "2025-12-18",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/",
+      "tag": "PaymentsOfDividendsCommonStock",
+      "dps": 1.84,
+      "netIncome": 14082000000,
+      "payoutRatio": 54.3
+     },
+     {
+      "period": "2024.11.03 종료 회계연도",
+      "start": "2023-10-30",
+      "end": "2024-11-03",
+      "paid": 9814000000,
+      "filed": "2025-12-18",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/",
+      "tag": "PaymentsOfDividendsCommonStock",
+      "dps": 2.105,
+      "netIncome": 5895000000,
+      "payoutRatio": 166.5
+     },
+     {
+      "period": "2025.11.02 종료 회계연도",
+      "start": "2024-11-04",
+      "end": "2025-11-02",
+      "paid": 11142000000,
+      "filed": "2025-12-18",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/",
+      "tag": "PaymentsOfDividendsCommonStock",
+      "dps": 2.36,
+      "netIncome": 23126000000,
+      "payoutRatio": 48.2
+     },
+     {
+      "period": "2026.08.02까지 누적 9개월",
+      "start": "2025-11-03",
+      "end": "2026-08-02",
+      "paid": 9281000000,
+      "filed": "2026-09-10",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/",
+      "tag": "PaymentsOfDividendsCommonStock",
+      "dps": 1.95,
+      "netIncome": 29747000000,
+      "payoutRatio": 31.2
+     }
+    ],
+    "buybackExecuted": [
+     {
+      "period": "2023.10.29 종료 회계연도",
+      "start": "2022-10-31",
+      "end": "2023-10-29",
+      "amount": 5824000000,
+      "filed": "2025-12-18",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     },
+     {
+      "period": "2024.11.03 종료 회계연도",
+      "start": "2023-10-30",
+      "end": "2024-11-03",
+      "amount": 7176000000,
+      "filed": "2025-12-18",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     },
+     {
+      "period": "2025.11.02 종료 회계연도",
+      "start": "2024-11-04",
+      "end": "2025-11-02",
+      "amount": 2450000000,
+      "filed": "2025-12-18",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     },
+     {
+      "period": "2026.08.02까지 누적 9개월",
+      "start": "2025-11-03",
+      "end": "2026-08-02",
+      "amount": 8450000000,
+      "filed": "2026-09-10",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     }
+    ],
+    "buybackRetired": [
+     {
+      "period": "2022.10.30 종료 회계연도",
+      "start": "2021-11-01",
+      "end": "2022-10-30",
+      "shares": 117000000,
+      "filed": "2024-12-20",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016824000139/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": null
+     },
+     {
+      "period": "2023.10.29 종료 회계연도",
+      "start": "2022-10-31",
+      "end": "2023-10-29",
+      "shares": 91000000,
+      "filed": "2024-12-20",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016824000139/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 5840000000
+     },
+     {
+      "period": "2024.11.03 종료 회계연도",
+      "start": "2023-10-30",
+      "end": "2024-11-03",
+      "shares": 67000000,
+      "filed": "2024-12-20",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016824000139/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 7176000000
+     },
+     {
+      "period": "2026.08.02까지 누적 9개월",
+      "start": "2025-11-03",
+      "end": "2026-08-02",
+      "shares": 25000000,
+      "filed": "2026-09-10",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": null
+     }
+    ],
+    "treasuryAcquired": [],
+    "plan": {
+     "remaining": 10100000000,
+     "asOf": "2026-08-02",
+     "filed": "2026-09-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/",
+     "basis": "공시 기준 잔여 자사주 매입 승인 한도(분기말)"
+    },
+    "notes": [
+     "실제 집행은 현금흐름표의 자사주 매입 지급액, 계획은 이사회 승인 잔여 한도로 구분",
+     "소각은 '매입 후 소각(retired)'으로 공시된 수량만 표시"
+    ]
+   },
+   "status": "updated",
+   "label": "공시 자료 확인",
+   "checkedAt": "2026-12-11T05:12:53Z",
+   "lastSuccessAt": "2026-12-11T05:12:53Z"
+  },
+  "FLNC": {
+   "market": "US",
+   "source": "SEC EDGAR XBRL companyfacts",
+   "sourceUrl": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001868941&type=10-&dateb=&owner=include&count=40",
+   "scope": "연결",
+   "currency": "USD",
+   "accounting": "US GAAP",
+   "ttmEps": {
+    "value": -1.51,
+    "basis": "최근 4개 분기 희석 EPS 합계(GAAP)",
+    "asOf": "2026-11-23",
+    "periodEnd": "2026-09-30",
+    "quarters": [
+     {
+      "start": "2025-10-01",
+      "end": "2025-12-31",
+      "value": -0.34,
+      "derived": false,
+      "filed": "2026-02-04",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1868941/000186894126000005/",
+      "fy": 2026,
+      "fp": "Q1"
+     },
+     {
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "value": -0.16,
+      "derived": false,
+      "filed": "2026-05-06",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1868941/000110465926056304/",
+      "fy": 2026,
+      "fp": "Q2"
+     },
+     {
+      "start": "2026-04-01",
+      "end": "2026-06-30",
+      "value": -0.24,
+      "derived": false,
+      "filed": "2026-08-05",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1868941/000186894126000029/",
+      "fy": 2026,
+      "fp": "Q3"
+     },
+     {
+      "start": "2026-06-30",
+      "end": "2026-09-30",
+      "value": -0.77,
+      "derived": true,
+      "filed": "2026-11-23",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1868941/000186894126000057/",
+      "fy": 2026,
+      "fp": "Q4"
+     }
+    ],
+    "note": "4분기는 연간 값에서 1~3분기를 뺀 계산값"
+   },
+   "bps": {
+    "value": null,
+    "missing": "표지 기준 발행주식수 미확보"
+   },
+   "returns": {
+    "dividends": [],
+    "buybackExecuted": [],
+    "buybackRetired": [],
+    "treasuryAcquired": [],
+    "plan": null,
+    "notes": [
+     "실제 집행은 현금흐름표의 자사주 매입 지급액, 계획은 이사회 승인 잔여 한도로 구분",
+     "소각은 '매입 후 소각(retired)'으로 공시된 수량만 표시"
+    ]
+   },
+   "status": "updated",
+   "label": "공시 자료 확인",
+   "checkedAt": "2026-12-11T05:12:53Z",
+   "lastSuccessAt": "2026-12-11T05:12:53Z"
+  },
+  "NVDA": {
+   "market": "US",
+   "source": "SEC EDGAR XBRL companyfacts",
+   "sourceUrl": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=10-&dateb=&owner=include&count=40",
+   "scope": "연결",
+   "currency": "USD",
+   "accounting": "US GAAP",
+   "ttmEps": {
+    "value": 9.31,
+    "basis": "최근 4개 분기 희석 EPS 합계(GAAP)",
+    "asOf": "2026-12-09",
+    "periodEnd": "2026-10-25",
+    "quarters": [
+     {
+      "start": "2025-10-26",
+      "end": "2026-01-25",
+      "value": 1.76,
+      "derived": true,
+      "filed": "2026-02-25",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
+      "fy": 2026,
+      "fp": "Q4"
+     },
+     {
+      "start": "2026-01-26",
+      "end": "2026-04-26",
+      "value": 2.39,
+      "derived": false,
+      "filed": "2026-05-20",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/",
+      "fy": 2027,
+      "fp": "Q1"
+     },
+     {
+      "start": "2026-04-27",
+      "end": "2026-07-26",
+      "value": 2.46,
+      "derived": false,
+      "filed": "2026-08-26",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/",
+      "fy": 2027,
+      "fp": "Q2"
+     },
+     {
+      "start": "2026-07-27",
+      "end": "2026-10-25",
+      "value": 2.7,
+      "derived": false,
+      "filed": "2026-12-09",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "fy": 2027,
+      "fp": "Q3"
+     }
+    ],
+    "note": "4분기는 연간 값에서 1~3분기를 뺀 계산값"
+   },
+   "bps": {
+    "value": 11.1111,
+    "equity": 266666000000,
+    "equityEnd": "2026-10-25",
+    "shares": 24000000000,
+    "sharesAsOf": "2026-12-07",
+    "asOf": "2026-12-09",
+    "basis": "최근 분기말 주주지분(지배) ÷ 표지 기준 보통주 발행주식수",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/"
+   },
+   "returns": {
+    "dividends": [
+     {
+      "period": "2024.01.28 종료 회계연도",
+      "start": "2023-01-30",
+      "end": "2024-01-28",
+      "paid": 395000000,
+      "filed": "2026-02-25",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
+      "tag": "PaymentsOfDividends",
+      "dps": 0.016,
+      "netIncome": 29760000000,
+      "payoutRatio": 1.3
+     },
+     {
+      "period": "2025.01.26 종료 회계연도",
+      "start": "2024-01-29",
+      "end": "2025-01-26",
+      "paid": 834000000,
+      "filed": "2026-02-25",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
+      "tag": "PaymentsOfDividends",
+      "dps": 0.034,
+      "netIncome": 72880000000,
+      "payoutRatio": 1.1
+     },
+     {
+      "period": "2026.01.25 종료 회계연도",
+      "start": "2025-01-27",
+      "end": "2026-01-25",
+      "paid": 974000000,
+      "filed": "2026-02-25",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
+      "tag": "PaymentsOfDividends",
+      "dps": 0.04,
+      "netIncome": 120067000000,
+      "payoutRatio": 0.8
+     },
+     {
+      "period": "2026.10.25까지 누적 9개월",
+      "start": "2026-01-26",
+      "end": "2026-10-25",
+      "paid": 12316000000,
+      "filed": "2026-12-09",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "tag": "PaymentsOfDividends",
+      "dps": 0.51,
+      "netIncome": 183297000000,
+      "payoutRatio": 6.7
+     }
+    ],
+    "buybackExecuted": [
+     {
+      "period": "2024.01.28 종료 회계연도",
+      "start": "2023-01-30",
+      "end": "2024-01-28",
+      "amount": 9533000000,
+      "filed": "2026-02-25",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     },
+     {
+      "period": "2025.01.26 종료 회계연도",
+      "start": "2024-01-29",
+      "end": "2025-01-26",
+      "amount": 33706000000,
+      "filed": "2026-02-25",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     },
+     {
+      "period": "2026.01.25 종료 회계연도",
+      "start": "2025-01-27",
+      "end": "2026-01-25",
+      "amount": 40086000000,
+      "filed": "2026-02-25",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     },
+     {
+      "period": "2026.10.25까지 누적 9개월",
+      "start": "2026-01-26",
+      "end": "2026-10-25",
+      "amount": 61166000000,
+      "filed": "2026-12-09",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     }
+    ],
+    "buybackRetired": [
+     {
+      "period": "2024.01.28 종료 회계연도",
+      "start": "2023-01-30",
+      "end": "2024-01-28",
+      "shares": 210000000,
+      "filed": "2025-02-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 9746000000
+     },
+     {
+      "period": "2025.01.26 종료 회계연도",
+      "start": "2024-01-29",
+      "end": "2025-01-26",
+      "shares": 310000000,
+      "filed": "2026-02-25",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 34015000000
+     },
+     {
+      "period": "2026.01.25 종료 회계연도",
+      "start": "2025-01-27",
+      "end": "2026-01-25",
+      "shares": 282000000,
+      "filed": "2026-02-25",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 40388000000
+     },
+     {
+      "period": "2026.10.25까지 누적 9개월",
+      "start": "2026-01-26",
+      "end": "2026-10-25",
+      "shares": 303000000,
+      "filed": "2026-12-09",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 62056000000
+     }
+    ],
+    "treasuryAcquired": [],
+    "plan": {
+     "remaining": 227300000000,
+     "asOf": "2026-10-25",
+     "filed": "2026-12-09",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+     "basis": "공시 기준 잔여 자사주 매입 승인 한도(분기말)"
+    },
+    "notes": [
+     "실제 집행은 현금흐름표의 자사주 매입 지급액, 계획은 이사회 승인 잔여 한도로 구분",
+     "소각은 '매입 후 소각(retired)'으로 공시된 수량만 표시"
+    ]
+   },
+   "status": "updated",
+   "label": "공시 자료 확인",
+   "checkedAt": "2026-12-11T05:12:53Z",
+   "lastSuccessAt": "2026-12-11T05:12:53Z"
+  },
+  "TSLA": {
+   "market": "US",
+   "source": "SEC EDGAR XBRL companyfacts",
+   "sourceUrl": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001318605&type=10-&dateb=&owner=include&count=40",
+   "scope": "연결",
+   "currency": "USD",
+   "accounting": "US GAAP",
+   "ttmEps": {
+    "value": 0.91,
+    "basis": "최근 4개 분기 희석 EPS 합계(GAAP)",
+    "asOf": "2026-10-22",
+    "periodEnd": "2026-09-30",
+    "quarters": [
+     {
+      "start": "2025-09-30",
+      "end": "2025-12-31",
+      "value": 0.24,
+      "derived": true,
+      "filed": "2026-01-29",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/",
+      "fy": 2025,
+      "fp": "Q4"
+     },
+     {
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "value": 0.13,
+      "derived": false,
+      "filed": "2026-04-23",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026026673/",
+      "fy": 2026,
+      "fp": "Q1"
+     },
+     {
+      "start": "2026-04-01",
+      "end": "2026-06-30",
+      "value": 0.32,
+      "derived": false,
+      "filed": "2026-07-23",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026049270/",
+      "fy": 2026,
+      "fp": "Q2"
+     },
+     {
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "value": 0.22,
+      "derived": false,
+      "filed": "2026-10-22",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/",
+      "fy": 2026,
+      "fp": "Q3"
+     }
+    ],
+    "note": "4분기는 연간 값에서 1~3분기를 뺀 계산값"
+   },
+   "bps": {
+    "value": 22.589,
+    "equity": 89289000000,
+    "equityEnd": "2026-09-30",
+    "shares": 3952757946,
+    "sharesAsOf": "2026-10-15",
+    "asOf": "2026-10-22",
+    "basis": "최근 분기말 주주지분(지배) ÷ 표지 기준 보통주 발행주식수",
+    "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/"
+   },
+   "returns": {
+    "dividends": [],
+    "buybackExecuted": [],
+    "buybackRetired": [],
+    "treasuryAcquired": [],
+    "plan": null,
+    "notes": [
+     "실제 집행은 현금흐름표의 자사주 매입 지급액, 계획은 이사회 승인 잔여 한도로 구분",
+     "소각은 '매입 후 소각(retired)'으로 공시된 수량만 표시"
+    ]
+   },
+   "status": "updated",
+   "label": "공시 자료 확인",
+   "checkedAt": "2026-12-11T05:12:53Z",
+   "lastSuccessAt": "2026-12-11T05:12:53Z"
+  },
+  "ULTA": {
+   "market": "US",
+   "source": "SEC EDGAR XBRL companyfacts",
+   "sourceUrl": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001403568&type=10-&dateb=&owner=include&count=40",
+   "scope": "연결",
+   "currency": "USD",
+   "accounting": "US GAAP",
+   "ttmEps": {
+    "value": 28.21,
+    "basis": "최근 4개 분기 희석 EPS 합계(GAAP)",
+    "asOf": "2026-12-03",
+    "periodEnd": "2026-10-31",
+    "quarters": [
+     {
+      "start": "2025-11-01",
+      "end": "2026-01-31",
+      "value": 8.02,
+      "derived": true,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "fy": 2025,
+      "fp": "Q4"
+     },
+     {
+      "start": "2026-02-01",
+      "end": "2026-05-02",
+      "value": 7.74,
+      "derived": false,
+      "filed": "2026-06-02",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926069491/",
+      "fy": 2026,
+      "fp": "Q1"
+     },
+     {
+      "start": "2026-05-03",
+      "end": "2026-08-01",
+      "value": 6.55,
+      "derived": false,
+      "filed": "2026-08-27",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926102442/",
+      "fy": 2026,
+      "fp": "Q2"
+     },
+     {
+      "start": "2026-08-02",
+      "end": "2026-10-31",
+      "value": 5.9,
+      "derived": false,
+      "filed": "2026-12-03",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926134326/",
+      "fy": 2026,
+      "fp": "Q3"
+     }
+    ],
+    "note": "4분기는 연간 값에서 1~3분기를 뺀 계산값"
+   },
+   "bps": {
+    "value": 60.291,
+    "equity": 2531389000,
+    "equityEnd": "2026-10-31",
+    "shares": 41986162,
+    "sharesAsOf": "2026-11-30",
+    "asOf": "2026-12-03",
+    "basis": "최근 분기말 주주지분(지배) ÷ 표지 기준 보통주 발행주식수",
+    "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926134326/"
+   },
+   "returns": {
+    "dividends": [],
+    "buybackExecuted": [
+     {
+      "period": "2024.02.03 종료 회계연도",
+      "start": "2023-01-29",
+      "end": "2024-02-03",
+      "amount": 995738000,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     },
+     {
+      "period": "2025.02.01 종료 회계연도",
+      "start": "2024-02-04",
+      "end": "2025-02-01",
+      "amount": 1003328000,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     },
+     {
+      "period": "2026.01.31 종료 회계연도",
+      "start": "2025-02-02",
+      "end": "2026-01-31",
+      "amount": 901388000,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     },
+     {
+      "period": "2026.10.31까지 누적 9개월",
+      "start": "2026-02-01",
+      "end": "2026-10-31",
+      "amount": 1160748000,
+      "filed": "2026-12-03",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926134326/",
+      "tag": "PaymentsForRepurchaseOfCommonStock"
+     }
+    ],
+    "buybackRetired": [
+     {
+      "period": "2024.02.03 종료 회계연도",
+      "start": "2023-01-29",
+      "end": "2024-02-03",
+      "shares": 2173000,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 1009348000
+     },
+     {
+      "period": "2025.02.01 종료 회계연도",
+      "start": "2024-02-04",
+      "end": "2025-02-01",
+      "shares": 2489000,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 1023458000
+     },
+     {
+      "period": "2026.01.31 종료 회계연도",
+      "start": "2025-02-02",
+      "end": "2026-01-31",
+      "shares": 2000000,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 898480000
+     },
+     {
+      "period": "2026.10.31까지 누적 9개월",
+      "start": "2026-02-01",
+      "end": "2026-10-31",
+      "shares": 2103000,
+      "filed": "2026-12-03",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926134326/",
+      "tag": "StockRepurchasedAndRetiredDuringPeriodShares",
+      "value": 1172080000
+     }
+    ],
+    "treasuryAcquired": [
+     {
+      "period": "2024.02.03 종료 회계연도",
+      "start": "2023-01-29",
+      "end": "2024-02-03",
+      "shares": 43000,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "tag": "TreasuryStockSharesAcquired"
+     },
+     {
+      "period": "2025.02.01 종료 회계연도",
+      "start": "2024-02-04",
+      "end": "2025-02-01",
+      "shares": 45000,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "tag": "TreasuryStockSharesAcquired"
+     },
+     {
+      "period": "2026.01.31 종료 회계연도",
+      "start": "2025-02-02",
+      "end": "2026-01-31",
+      "shares": 38000,
+      "filed": "2026-03-26",
+      "form": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926035243/",
+      "tag": "TreasuryStockSharesAcquired"
+     },
+     {
+      "period": "2026.10.31까지 누적 3개월",
+      "start": "2026-08-02",
+      "end": "2026-10-31",
+      "shares": 1000,
+      "filed": "2026-12-03",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926134326/",
+      "tag": "TreasuryStockSharesAcquired"
+     }
+    ],
+    "plan": null,
+    "notes": [
+     "실제 집행은 현금흐름표의 자사주 매입 지급액, 계획은 이사회 승인 잔여 한도로 구분",
+     "소각은 '매입 후 소각(retired)'으로 공시된 수량만 표시"
+    ]
+   },
+   "status": "updated",
+   "label": "공시 자료 확인",
+   "checkedAt": "2026-12-11T05:12:53Z",
+   "lastSuccessAt": "2026-12-11T05:12:53Z"
+  }
+ },
+ "notice": "공시 확정 실적·주주환원 원값. 컨센서스·자체 전망 아님."
+}

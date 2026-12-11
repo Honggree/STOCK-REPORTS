@@ -1,0 +1,125 @@
+name: Site prices and filings
+
+# 사이트 전체가 함께 쓰는 공통 자료를 갱신한다.
+# - prices/data.json: 각 거래소의 직전 완료 정규장 종가(시장동향·기업 리스트·리포트·밸류에이션·BUY 판정 공용)
+# - fundamentals/data.json: SEC·OpenDART 공시 확정 실적(TTM EPS·BPS)과 주주환원
+# 검증을 통과한 data.json만 main에 커밋하며, main 푸시가 기존 pages-build-deployment를 실행한다.
+on:
+  schedule:
+    # 08:10 KST: 미국 정규장 종료(16:00 ET = 서머타임 20:00 / 표준시 21:00 UTC) 후. 한국·일본은 전일 종가 확인. 공시 자료도 갱신.
+    - cron: "10 23 * * *"
+    # 13:35 KST 평일: 공공데이터포털 주식시세(기준일 다음 영업일 13시 이후 갱신)를 쓰는 경우의 반영 시각.
+    - cron: "35 4 * * 1-5"
+    # 16:40 KST 평일: 한국·일본 정규장 15:30 종료와 공급원 반영 여유 후 당일 종가.
+    - cron: "40 7 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "prices = 종가만, all = 종가와 공시 실적·주주환원"
+        type: choice
+        options: [all, prices]
+        default: all
+      dry_run:
+        description: "저장·배포 없이 수집과 검증만 실행"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test collectors
+        run: |
+          python -m unittest discover -s prices -v
+          python -m unittest discover -s fundamentals -v
+          python -m unittest discover -s consensus -v
+
+      - name: Choose scope
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_SCOPE: ${{ inputs.scope }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then scope="$INPUT_SCOPE"
+          elif [ "$SCHEDULE" = "10 23 * * *" ]; then scope=all
+          else scope=prices; fi
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "수집 범위: $scope"
+
+      - name: Collect and validate only (dry run)
+        if: ${{ inputs.dry_run == true }}
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: |
+          python prices/collect.py --dry-run --output "$RUNNER_TEMP/prices.json"
+          python prices/collect.py --validate --data "$RUNNER_TEMP/prices.json" --against prices/data.json
+          if [ "$SCOPE" = "all" ]; then
+            python fundamentals/collect.py --dry-run --output "$RUNNER_TEMP/fundamentals.json"
+            python fundamentals/collect.py --validate --data "$RUNNER_TEMP/fundamentals.json"
+          fi
+
+      - name: Upload dry-run result
+        if: ${{ inputs.dry_run == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-data-dry-run
+          path: |
+            ${{ runner.temp }}/prices.json
+            ${{ runner.temp }}/fundamentals.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Collect, validate and publish
+        if: ${{ inputs.dry_run != true }}
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            # 매 시도마다 최신 main에서 다시 수집해 다른 실행·보고서 게시가 올린 값을 덮어쓰지 않는다.
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            cp prices/data.json "$RUNNER_TEMP/prices-before.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/prices-before.json"
+            python prices/collect.py
+            python prices/collect.py --validate --against "$RUNNER_TEMP/prices-before.json"
+            files="prices/data.json"
+            if [ "$SCOPE" = "all" ]; then
+              python fundamentals/collect.py
+              python fundamentals/collect.py --validate
+              files="$files fundamentals/data.json"
+            fi
+            changed=$(git status --porcelain)
+            if [ -z "$changed" ]; then echo "변경 없음"; exit 0; fi
+            unexpected=$(git status --porcelain | grep -vE '^ M (prices|fundamentals)/data\.json$|^\?\? (prices|fundamentals)/data\.json$' || true)
+            if [ -n "$unexpected" ]; then echo "허용되지 않은 파일 변경 · 중지"; echo "$unexpected"; exit 1; fi
+            git add $files
+            if [ "$SCOPE" = "all" ]; then message="Update site prices and filings"; else message="Update site prices"; fi
+            git commit -q -m "$message"
+            if git push origin HEAD:main; then exit 0; fi
+            echo "main이 그 사이 바뀜 · 다시 수집 ($attempt/3)"
+            sleep $((attempt * 5))
+          done
+          exit 1
