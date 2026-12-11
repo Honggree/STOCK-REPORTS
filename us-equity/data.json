@@ -15,6 +15,19 @@
  ],
  "method": "수동 입력 · 공개 기사·시세 페이지에서 확인한 종가와 이동평균 위치(지수 시계열은 재배포하지 않음)",
  "updatedAt": "2026-12-11T06:30:00Z",
+ "market": {
+  "fedwatch": {"asOf": "2026-12-10", "meeting": "2027-01-27", "hikeProb": 75.8, "holdProb": 24.2, "cutProb": 0.0,
+   "prevAsOf": "2026-12-08", "prevHikeProb": 66.6,
+   "sources": [{"label": "12.10 FedWatch 1월 인상 확률(Reuters 인용)", "url": "https://srnnews.com/factbox-wall-st-brokerages-expect-fed-to-raise-rates-in-2027-as-inflation-persists/"},
+               {"label": "12.08 인상 확률", "url": "https://thehill.com/newsletters/morning-report/6270877-donald-trump-kevin-warsh-fed-pressure-government-shutdown-rubio-presser/"}]},
+  "vix": {"asOf": "2026-12-10", "close": 26.23, "changePct": 26.53,
+   "sources": [{"label": "12.10 VIX 종가", "url": "https://portfolio-terminal.com/markets/vix"}]},
+  "hyOas": {"asOf": "2026-12-09", "value": 3.65, "weekAgoDate": "2026-12-02", "weekAgo": 3.48,
+   "sources": [{"label": "12.09 ICE BofA 하이일드 OAS(FRED 재게시)", "url": "https://equibles.com/economicdata/bamlh0a0hym2/2026-12-09"},
+               {"label": "12.02 값", "url": "https://equibles.com/economicdata/bamlh0a0hym2/2026-12-02"}]},
+  "valuation": {"asOf": "2026-12-04", "forwardPE": 17.5, "avg5y": 19.7, "avg10y": 19.1, "nextYear": 2027, "epsGrowthNextYear": 16.5,
+   "sources": [{"label": "FactSet Earnings Insight 12.04", "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_120426.pdf"}]}
+ },
  "history": [
   {"day": "2026-12-10", "close": 7046.57, "changePct": -2.91, "below50": true, "below200": true}
  ]

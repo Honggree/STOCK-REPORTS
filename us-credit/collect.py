@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""미국 신용환경(#macro/us-credit) 금리·신용스프레드 자동 수집기.
+"""미국 매크로·신용환경(#macro/us) 금리·신용·유가·고용·달러 자동 수집기.
 
 - 미 국채 2년·10년: 미 재무부 Daily Treasury Par Yield Curve Rates CSV(미국 정부 저작물).
 - 회사채 신용스프레드·초과 채권 프리미엄: 연준 FEDS Notes의 GZ spread / EBP 월간 CSV.
 - 기준금리: 같은 저장소의 us-macro/data.json(연준 FOMC 성명 원문에서 수집)의 현재 결정.
 - WTI·브렌트 현물 유가: 미 에너지정보청(EIA) 일간 현물가격 표(미국 정부 저작물). EIA는 주 1회(보통 수요일) 갱신한다.
+- 고용: BLS 공개 API의 비농업 고용(CES0000000001)·실업률(LNS14000000) 월간, 노동부 ETA 539 주별 신규 실업수당 청구
+  (주별 합계 · 계절조정 전이라 화면은 전년 같은 주와 비교).
+- 10년 실질금리: 미 재무부 Daily Treasury Real Yield Curve(물가연동국채) 일간. 기대인플레이션은 화면에서 명목−실질로 계산.
+- 금융 스트레스: 미 재무부 금융조사국(OFR) Financial Stress Index 일간(신용·주식 가치·안전자산·자금조달·변동성 구성).
+- 달러: 연준 H.10 광의 달러지수(명목, 일간).
 - S&P 500 등 주가지수는 지수사 저작물이라 자동 수집·재배포하지 않는다(화면은 출처를 밝힌 수동 입력).
 - 30년 고정 주택대출(Freddie Mac PMMS)은 사이트 약관이 서면 허가 없는 자동 수집을 금지하므로 수집하지 않는다.
 
@@ -41,6 +46,19 @@ EIA_HIST = "https://www.eia.gov/dnav/pet/hist/{code}.htm"
 EIA_PAGE = "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
 OIL_CODES = {"wti": "RWTCD", "brent": "RBRTED"}
 EBP_PAGE ="https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html"
+REAL_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+            "{year}/all?type=daily_treasury_real_yield_curve&field_tdr_date_value={year}&page&_format=csv")
+REAL_PAGE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve"
+BLS_V1 = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+BLS_PAGE = "https://www.bls.gov/news.release/empsit.toc.htm"
+CLAIMS_URL = "https://oui.doleta.gov/unemploy/csv/ar539.csv"
+CLAIMS_PAGE = "https://oui.doleta.gov/unemploy/claims.asp"
+FSI_URL = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
+FSI_PAGE = "https://www.financialresearch.gov/financial-stress-index/"
+DOLLAR_URL = ("https://www.federalreserve.gov/datadownload/Output.aspx?rel=H10&series=122e3bcb627e8e53f1bf72a1a09cfb81"
+              "&lastobs={n}&from=&to=&filetype=csv&label=include&layout=seriescolumn&type=package")
+DOLLAR_PAGE = "https://www.federalreserve.gov/releases/h10/"
+WEEKLY_KEEP = 60
 
 SERIES = {
     "ust2y": {"label": "미 국채 2년", "source": "미 재무부 Daily Treasury Par Yield Curve", "sourceUrl": TREASURY_PAGE,
@@ -55,9 +73,24 @@ SERIES = {
             "frequency": "일간", "unit": "달러/배럴", "license": "미국 정부 저작물"},
     "brent": {"label": "브렌트 현물(유럽)", "source": "미 EIA 일간 현물가격 · RBRTE", "sourceUrl": EIA_PAGE,
               "frequency": "일간", "unit": "달러/배럴", "license": "미국 정부 저작물"},
+    "payrolls": {"label": "비농업 고용(계절조정)", "source": "BLS 고용상황 · CES0000000001", "sourceUrl": BLS_PAGE,
+                 "frequency": "월간", "unit": "천 명", "license": "미국 정부 저작물"},
+    "unrate": {"label": "실업률(계절조정)", "source": "BLS 고용상황 · LNS14000000", "sourceUrl": BLS_PAGE,
+               "frequency": "월간", "unit": "%", "license": "미국 정부 저작물"},
+    "claims": {"label": "신규 실업수당 청구(주별 합계·계절조정 전)", "source": "미 노동부 ETA 539 · 주별 합계", "sourceUrl": CLAIMS_PAGE,
+               "frequency": "주간", "unit": "건", "license": "미국 정부 저작물"},
+    "real10y": {"label": "미 국채 10년 실질금리", "source": "미 재무부 Daily Treasury Real Yield Curve", "sourceUrl": REAL_PAGE,
+                "frequency": "일간", "unit": "%", "license": "미국 정부 저작물"},
+    "fsi": {"label": "OFR 금융 스트레스 지수", "source": "미 재무부 금융조사국(OFR) Financial Stress Index", "sourceUrl": FSI_PAGE,
+            "frequency": "일간", "unit": "지수(0=평균)", "license": "미국 정부 저작물"},
+    "dollar": {"label": "광의 달러지수(명목)", "source": "연준 H.10 · JRXWTFB_N.B", "sourceUrl": DOLLAR_PAGE,
+               "frequency": "일간", "unit": "지수(2006.1=100)", "license": "연준 공개 통계"},
 }
 RANGES = {"ust2y": (0.0, 20.0), "ust10y": (0.0, 20.0), "gz": (-1.0, 15.0), "ebp": (-5.0, 10.0),
-          "wti": (-50.0, 300.0), "brent": (0.0, 300.0)}
+          "wti": (-50.0, 300.0), "brent": (0.0, 300.0), "payrolls": (100000.0, 250000.0), "unrate": (0.0, 30.0),
+          "claims": (50000.0, 10000000.0), "real10y": (-5.0, 10.0), "fsi": (-10.0, 40.0), "dollar": (50.0, 250.0)}
+ALLOWED_HOSTS = ("https://home.treasury.gov/", "https://www.federalreserve.gov/", "https://www.eia.gov/",
+                 "https://www.bls.gov/", "https://oui.doleta.gov/", "https://www.financialresearch.gov/")
 
 
 class SourceError(Exception):
@@ -74,6 +107,15 @@ class Http:
         try:
             with urlopen(request, timeout=40) as response:
                 return response.read().decode("utf-8-sig", errors="replace")
+        except Exception as error:  # noqa: BLE001
+            raise SourceError(f"{type(error).__name__}: {error}") from error
+
+    def post_json(self, url: str, body: dict) -> str:
+        request = Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
+                          headers={"User-Agent": "Mozilla/5.0 (compatible; stock-reports/1.0)", "Content-Type": "application/json"})
+        try:
+            with urlopen(request, timeout=40) as response:
+                return response.read().decode("utf-8", errors="replace")
         except Exception as error:  # noqa: BLE001
             raise SourceError(f"{type(error).__name__}: {error}") from error
 
@@ -153,6 +195,104 @@ def oil(http: Http, now: datetime) -> dict[str, list]:
     return out
 
 
+def real_yield(http: Http, now: datetime) -> dict[str, list]:
+    rows: dict[str, float] = {}
+    for year in (now.year, now.year - 1):
+        reader = csv.DictReader(io.StringIO(http.get_text(REAL_URL.format(year=year))))
+        if not reader.fieldnames or "10 YR" not in reader.fieldnames:
+            raise SourceError("재무부 실질금리 CSV 형식 불일치(10 YR 열 없음)")
+        for row in reader:
+            value = number(row.get("10 YR"))
+            if value is not None and row.get("Date"):
+                month, day, yr = row["Date"].split("/")
+                rows[f"{yr}-{int(month):02d}-{int(day):02d}"] = value
+        if len(rows) >= TREASURY_KEEP:
+            break
+    points = [[d, rows[d]] for d in sorted(rows)[-TREASURY_KEEP:]]
+    if len(points) < 2:
+        raise SourceError("재무부 실질금리 관측치 부족")
+    return {"real10y": points}
+
+
+def jobs(http: Http, now: datetime) -> dict[str, list]:
+    body = {"seriesid": ["CES0000000001", "LNS14000000"], "startyear": str(now.year - 2), "endyear": str(now.year)}
+    try:
+        result = json.loads(http.post_json(BLS_V1, body))
+    except ValueError as error:
+        raise SourceError("BLS API 응답 형식 오류") from error
+    if result.get("status") != "REQUEST_SUCCEEDED":
+        raise SourceError("BLS API · " + "; ".join(result.get("message") or ["요청 실패"]))
+    out = {}
+    names = {"CES0000000001": "payrolls", "LNS14000000": "unrate"}
+    for series in result.get("Results", {}).get("series", []):
+        key = names.get(series.get("seriesID"))
+        if not key:
+            continue
+        points = []
+        for row in series.get("data", []):
+            period = row.get("period", "")
+            value = number(row.get("value"))
+            if re.fullmatch(r"M(0[1-9]|1[0-2])", period) and value is not None:
+                points.append([f"{row['year']}-{period[1:]}-01", value])
+        points.sort()
+        if len(points) < 4:
+            raise SourceError(f"BLS {series.get('seriesID')} 관측치 부족")
+        out[key] = points[-MONTHLY_KEEP:]
+    if set(out) != {"payrolls", "unrate"}:
+        raise SourceError("BLS 응답에 고용·실업률 계열 없음")
+    return out
+
+
+def claims(http: Http) -> dict[str, list]:
+    reader = csv.DictReader(io.StringIO(http.get_text(CLAIMS_URL)))
+    if not reader.fieldnames or not {"st", "rptdate", "c3"} <= set(reader.fieldnames):
+        raise SourceError("노동부 ETA 539 CSV 형식 불일치")
+    totals: dict[str, float] = {}
+    reporters: dict[str, int] = {}
+    for row in reader:
+        value = number(row.get("c3"))
+        day = (row.get("rptdate") or "")[:10]
+        if value is None or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            continue
+        totals[day] = totals.get(day, 0.0) + value
+        reporters[day] = reporters.get(day, 0) + 1
+    # 50개 주 이상이 보고한 주만 쓴다(최근 주 일부 미보고 방지).
+    points = [[d, round(totals[d])] for d in sorted(totals) if reporters[d] >= 50]
+    if len(points) < 10:
+        raise SourceError("신규 실업수당 청구 관측치 부족")
+    return {"claims": points[-WEEKLY_KEEP:]}
+
+
+def fsi(http: Http) -> dict:
+    reader = csv.DictReader(io.StringIO(http.get_text(FSI_URL)))
+    if not reader.fieldnames or not {"Date", "OFR FSI"} <= set(reader.fieldnames):
+        raise SourceError("OFR FSI CSV 형식 불일치")
+    rows = [row for row in reader if row.get("Date") and number(row.get("OFR FSI")) is not None]
+    rows.sort(key=lambda r: r["Date"])
+    rows = rows[-TREASURY_KEEP:]
+    if len(rows) < 2:
+        raise SourceError("OFR FSI 관측치 부족")
+    last = rows[-1]
+    parts = {name: number(last.get(name)) for name in ("Credit", "Equity valuation", "Safe assets", "Funding", "Volatility")}
+    return {"fsi": [[r["Date"][:10], number(r["OFR FSI"])] for r in rows], "_fsiParts": {"date": last["Date"][:10], **parts}}
+
+
+def dollar(http: Http) -> dict[str, list]:
+    lines = http.get_text(DOLLAR_URL.format(n=TREASURY_KEEP + 30)).splitlines()
+    start = next((i for i, line in enumerate(lines) if line.startswith('"Time Period"')), None)
+    if start is None or "JRXWTFB_N.B" not in lines[start]:
+        raise SourceError("연준 H.10 CSV 형식 불일치(광의 달러지수 열 없음)")
+    column = next(csv.reader([lines[start]])).index("JRXWTFB_N.B")
+    points = []
+    for row in csv.reader(lines[start + 1:]):
+        if len(row) > column and re.fullmatch(r"\d{4}-\d{2}-\d{2}", row[0]) and number(row[column]) is not None:
+            points.append([row[0], number(row[column])])
+    points.sort()
+    if len(points) < 2:
+        raise SourceError("광의 달러지수 관측치 부족")
+    return {"dollar": points[-TREASURY_KEEP:]}
+
+
 def policy_rate(macro_path: Path) -> dict | None:
     try:
         macro = json.loads(macro_path.read_text(encoding="utf-8"))
@@ -191,10 +331,19 @@ def collect(previous: dict | None, http: Http, now: datetime, macro_path: Path =
     fetched: dict[str, list | None] = {}
     errors: dict[str, str] = {}
     loaders = ((lambda: treasury(http, now), ("ust2y", "ust10y")), (lambda: ebp(http), ("gz", "ebp")),
-               (lambda: oil(http, now), ("wti", "brent")))
+               (lambda: oil(http, now), ("wti", "brent")), (lambda: jobs(http, now), ("payrolls", "unrate")),
+               (lambda: claims(http), ("claims",)), (lambda: real_yield(http, now), ("real10y",)),
+               (lambda: fsi(http), ("fsi",)), (lambda: dollar(http), ("dollar",)))
+    fsi_parts = (previous or {}).get("fsiParts")
     for loader, keys in loaders:
         try:
-            fetched.update(loader())
+            try:
+                result = loader()
+            except SourceError:
+                result = loader()  # 일시적 오류(빈 응답·점검 페이지)에 대비해 한 번 더 시도
+
+            fsi_parts = result.pop("_fsiParts", fsi_parts)
+            fetched.update(result)
         except (SourceError, KeyError, ValueError) as error:
             for key in keys:
                 fetched[key], errors[key] = None, str(error)[:300]
@@ -202,7 +351,7 @@ def collect(previous: dict | None, http: Http, now: datetime, macro_path: Path =
     policy = policy_rate(macro_path) or (previous or {}).get("policy")
     return {"schemaVersion": SCHEMA, "run": {"at": at, "succeeded": sum(s["status"] != "delayed" for s in series.values()),
                                              "failed": sum(s["status"] == "delayed" for s in series.values())},
-            "series": series, "policy": policy,
+            "series": series, "policy": policy, "fsiParts": fsi_parts,
             "mortgage": {"status": "manual", "label": "수동 입력 · Freddie Mac 약관상 자동 수집 보류",
                          "sourceUrl": "https://www.freddiemac.com/pmms"},
             "notice": "공식 원자료 관측치. 해석·코멘트는 화면에서 별도 표시."}
@@ -230,7 +379,7 @@ def validate(data: dict, previous: dict | None = None, now: datetime | None = No
         if dates and old.get("points") and dates[-1] < old["points"][-1][0]:
             problems.append(f"{key}: 기준일 역행 {old['points'][-1][0]} → {dates[-1]}")
         url = row.get("sourceUrl", "")
-        if not url.startswith(("https://home.treasury.gov/", "https://www.federalreserve.gov/", "https://www.eia.gov/")):
+        if not url.startswith(ALLOWED_HOSTS):
             problems.append(f"{key}: 허용되지 않은 출처 링크")
     return problems
 

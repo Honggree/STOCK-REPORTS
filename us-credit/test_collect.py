@@ -34,14 +34,48 @@ OIL = {"RWTCD": eia_html([("2026 Nov-30 to Dec- 4", ["82.77", "86.72", "87.39", 
 YEAR_END = eia_html([("2026 Dec-28 to Jan- 1", ["95.19", "101.36", "", "", "99.00"])])
 
 
+REAL_CSV = 'Date,"5 YR","7 YR","10 YR","20 YR","30 YR"\n12/10/2026,2.64,2.71,2.80,3.04,3.18\n12/09/2026,2.64,2.71,2.81,3.04,3.18\n'
+BLS_JSON = json.dumps({"status": "REQUEST_SUCCEEDED", "message": [], "Results": {"series": [
+    {"seriesID": "CES0000000001", "data": [{"year": "2026", "period": p, "value": v} for p, v in
+                                           (("M11", "159209"), ("M10", "159215"), ("M09", "159071"), ("M08", "158990"), ("M13", "1"))]},
+    {"seriesID": "LNS14000000", "data": [{"year": "2026", "period": p, "value": v} for p, v in
+                                         (("M11", "4.0"), ("M10", "4.1"), ("M09", "4.2"), ("M08", "4.2"))]}]}})
+STATES = [f"S{i:02d}" for i in range(52)]
+CLAIMS_CSV = ('"st","rptdate","c1","c2","c3"\n'
+              + "".join(f'"{s}","2026-11-28",47,2026-11-21,4000\n' for s in STATES)
+              + "".join(f'"{s}","2026-12-05",48,2026-11-28,5000\n' for s in STATES)
+              + "".join(f'"{s}","2026-12-12",49,2026-12-05,9\n' for s in STATES[:10])  # 일부 주만 보고 · 제외
+              + "".join(f'"{s}","2026-{m:02d}-{d:02d}",1,x,3000\n' for s in STATES for m in (9, 10) for d in (5, 12, 19, 26))
+              + "".join(f'"{s}","2026-11-{d:02d}",1,x,3000\n' for s in STATES for d in (7, 14, 21)))
+FSI_CSV = ("Date,OFR FSI,Credit,Equity valuation,Safe assets,Funding,Volatility\n"
+           "2026-12-04,-1.864,-0.791,-0.386,-0.301,-0.183,-0.203\n2026-12-08,-1.558,-0.786,-0.36,-0.303,-0.148,0.038\n")
+DOLLAR_CSV = ('"Series Description","Broad Dollar Index -- Nominal, Daily","Major"\n"Unique Identifier: ","H10/H10/JRXWTFB_N.B","x"\n'
+              '"Time Period","JRXWTFB_N.B","JRXWTFN_N.B"\n2026-12-03,124.6154,117.7\n2026-12-04,124.5892,117.4\n2026-12-05,ND,ND\n')
+
+
 class FakeHttp(collect.Http):
-    def __init__(self, years=None, ebp=EBP_CSV, fail=(), oil=None):
+    def __init__(self, years=None, ebp=EBP_CSV, fail=(), oil=None, bls=BLS_JSON, claims=CLAIMS_CSV):
         self.years = years or {2026: treasury_csv([("12/10/2026", 4.78, 4.93), ("12/09/2026", 4.78, 4.92), ("12/08/2026", 4.83, 5.01)])}
         self.ebp, self.fail, self.calls = ebp, set(fail), []
         self.oil = oil or OIL
+        self.bls, self.claims = bls, claims
+
+    def post_json(self, url, body):
+        self.calls.append(url)
+        if "bls" in self.fail:
+            raise collect.SourceError("HTTP Error 429")
+        return self.bls
 
     def get_text(self, url):
         self.calls.append(url)
+        if "real_yield" in url:
+            return REAL_CSV
+        if "ar539" in url:
+            return self.claims
+        if "financialresearch" in url:
+            return FSI_CSV
+        if "datadownload" in url:
+            return DOLLAR_CSV
         if "eia.gov" in url:
             if "oil" in self.fail:
                 raise collect.SourceError("timed out")
@@ -92,7 +126,7 @@ class CreditTests(unittest.TestCase):
                                2026: treasury_csv([("12/31/2026", 4.75, 4.95), ("12/30/2026", 4.76, 4.96)])})
         data = self.run_collect(http=http, now=datetime(2027, 1, 3, tzinfo=timezone.utc))
         self.assertEqual([p[0] for p in data["series"]["ust2y"]["points"]], ["2026-12-30", "2026-12-31", "2027-01-02"])
-        self.assertEqual(len([c for c in http.calls if "treasury" in c]), 2)
+        self.assertEqual(len([c for c in http.calls if "daily_treasury_yield_curve" in c]), 2)
 
     def test_failure_keeps_last_success(self):
         first = self.run_collect()
@@ -166,6 +200,30 @@ class CreditTests(unittest.TestCase):
         self.assertEqual(data["series"]["ust2y"]["status"], "no-new")
         bad = self.run_collect(http=FakeHttp(oil={"RWTCD": "<html>maintenance</html>", "RBRTED": OIL["RBRTED"]}))
         self.assertIn("형식", bad["series"]["brent"]["error"])
+
+    def test_jobs_claims_real_fsi_dollar(self):
+        data = self.run_collect()
+        s = data["series"]
+        self.assertEqual(s["payrolls"]["points"][-1], ["2026-11-01", 159209.0])
+        self.assertEqual(len(s["payrolls"]["points"]), 4)  # M13(연평균) 제외
+        self.assertEqual(s["unrate"]["points"][-2:], [["2026-10-01", 4.1], ["2026-11-01", 4.0]])
+        self.assertEqual(s["claims"]["points"][-1], ["2026-12-05", 260000])  # 10개 주만 보고한 주는 제외
+        self.assertEqual(s["real10y"]["points"], [["2026-12-09", 2.81], ["2026-12-10", 2.8]])
+        self.assertEqual(s["fsi"]["points"][-1], ["2026-12-08", -1.558])
+        self.assertEqual(data["fsiParts"]["Credit"], -0.786)
+        self.assertEqual(s["dollar"]["points"], [["2026-12-03", 124.6154], ["2026-12-04", 124.5892]])
+        self.assertEqual(collect.validate(data, now=NOW), [])
+
+    def test_bls_failure_is_isolated(self):
+        first = self.run_collect()
+        data = self.run_collect(first, FakeHttp(fail={"bls"}))
+        self.assertEqual(data["series"]["payrolls"]["status"], "delayed")
+        self.assertEqual(data["series"]["payrolls"]["points"], first["series"]["payrolls"]["points"])
+        self.assertIn("429", data["series"]["unrate"]["error"])
+        self.assertEqual(data["series"]["claims"]["status"], "no-new")
+        self.assertEqual(data["fsiParts"]["date"], "2026-12-08")
+        bad = self.run_collect(http=FakeHttp(claims='"a","b"\n1,2\n'))
+        self.assertIn("형식", bad["series"]["claims"]["error"])
 
     def test_main_dry_run_and_validate(self):
         out = Path(self.tmp.name) / "out.json"

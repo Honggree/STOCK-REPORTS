@@ -28,6 +28,39 @@ def is_day(text) -> bool:
         return False
 
 
+# 라이선스 지표(금리선물 확률·VIX·하이일드 스프레드·밸류에이션)는 하루 값만 출처와 함께 적는다. 모두 선택 항목.
+MARKET_FIELDS = {
+    "fedwatch": {"hikeProb": (0, 100), "holdProb": (0, 100), "cutProb": (0, 100), "prevHikeProb": (0, 100)},
+    "vix": {"close": (5, 150), "changePct": (-80, 300)},
+    "hyOas": {"value": (1, 25), "weekAgo": (1, 25)},
+    "valuation": {"forwardPE": (5, 60), "avg5y": (5, 60), "avg10y": (5, 60), "epsGrowthNextYear": (-80, 200)},
+}
+
+
+def validate_market(market: dict, today: str) -> list[str]:
+    problems = []
+    for name, block in market.items():
+        if name not in MARKET_FIELDS:
+            problems.append(f"market.{name}: 알 수 없는 항목")
+            continue
+        if block is None:
+            continue
+        if not is_day(block.get("asOf")) or block["asOf"] > today:
+            problems.append(f"market.{name}: asOf 형식 오류 또는 미래 날짜")
+        for key, (low, high) in MARKET_FIELDS[name].items():
+            value = block.get(key)
+            if value is not None and (not isinstance(value, (int, float)) or not low <= value <= high):
+                problems.append(f"market.{name}.{key} 범위 밖")
+        sources = block.get("sources") or []
+        if not sources or any(not str(s.get("url", "")).startswith("https://") or not s.get("label") for s in sources):
+            problems.append(f"market.{name}: 출처(label·https url) 필요")
+    fed = market.get("fedwatch")
+    if fed and all(isinstance(fed.get(k), (int, float)) for k in ("hikeProb", "holdProb", "cutProb")):
+        if abs(fed["hikeProb"] + fed["holdProb"] + fed["cutProb"] - 100) > 1.5:
+            problems.append("market.fedwatch: 확률 합계가 100%가 아님")
+    return problems
+
+
 def validate(data: dict, previous: dict | None = None, today: str | None = None) -> list[str]:
     problems = []
     today = today or datetime.now(timezone.utc).date().isoformat()
@@ -69,6 +102,7 @@ def validate(data: dict, previous: dict | None = None, today: str | None = None)
         problems.append("history 마지막 날짜가 day와 다름")
     if history and history[-1].get("close") != close:
         problems.append("history 마지막 종가가 close와 다름")
+    problems += validate_market(data.get("market") or {}, today)
     if previous and is_day(previous.get("day")) and is_day(day) and day < previous["day"]:
         problems.append(f"기준일 역행 {previous['day']} → {day}")
     if previous and is_day(day) and day == previous.get("day") and close != previous.get("close"):
