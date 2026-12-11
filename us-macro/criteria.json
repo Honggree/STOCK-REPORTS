@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "description": "미국 매크로 판단 기준. 조건·규칙·일정은 이 파일에서 수정한다. collect.py가 매 실행마다 읽어 data.json의 조건 판정과 판단 이력에 반영한다.",
+  "initialJudgment": {
+    "asOf": "2026-12-11",
+    "macro": "반등 초기 신호",
+    "price": "전환 미확인",
+    "basis": "근원 CPI가 둔화하고 ISM 신규 주문이 개선됐지만, 연준은 금리를 인상했다",
+    "priceBasis": "초기 가격 자료는 2026-12-09 종가까지 확인. 12월 10일 CPI 발표 이후 주가 반응은 자동 수집 전까지 미확인. 가격 추세 판정 규칙은 합의 전이므로 '전환 미확인'을 유지한다."
+  },
+  "priceTrend": {
+    "label": "전환 미확인",
+    "rule": "기존 사이트에 합의된 추세 판정식이 없어 가격 추세는 자동으로 바꾸지 않는다. 거시 지표만으로 매수·매도 신호를 만들지 않는다.",
+    "symbols": [
+      {"symbol": "^IXIC", "name": "나스닥 종합지수"},
+      {"symbol": "^SOX", "name": "필라델피아 반도체지수"}
+    ]
+  },
+  "conditions": [
+    {
+      "id": "ism-new-orders-above-50",
+      "kind": "check",
+      "source": "ism",
+      "period": "2026-12",
+      "text": "ISM 신규 주문 50 위 유지",
+      "metric": "newOrders",
+      "op": ">",
+      "value": 50
+    },
+    {
+      "id": "ism-prices-lower",
+      "kind": "check",
+      "source": "ism",
+      "period": "2026-12",
+      "text": "ISM 투입가격이 직전 70.2보다 하락",
+      "metric": "prices",
+      "op": "<",
+      "value": 70.2
+    },
+    {
+      "id": "ism-customer-inventories",
+      "kind": "check",
+      "source": "ism",
+      "period": "2026-12",
+      "text": "전체 고객 재고와 컴퓨터·전자 업종 고객 재고 코멘트 확인",
+      "review": true
+    },
+    {
+      "id": "cpi-core-le-0.2",
+      "kind": "check",
+      "source": "cpi",
+      "period": "2026-12",
+      "text": "근원 CPI 전월비 +0.2% 이하 유지",
+      "metric": "coreMoM",
+      "op": "<=",
+      "value": 0.2
+    },
+    {
+      "id": "cpi-shelter-slower",
+      "kind": "check",
+      "source": "cpi",
+      "period": "2026-12",
+      "text": "주거비 전월비가 직전 +0.4%보다 둔화",
+      "metric": "shelterMoM",
+      "op": "<",
+      "value": 0.4
+    },
+    {
+      "id": "cpi-core-ge-0.3",
+      "kind": "trigger",
+      "source": "cpi",
+      "period": "2026-12",
+      "text": "근원 CPI 전월비 +0.3% 이상이면 둔화 판단 재검토",
+      "metric": "coreMoM",
+      "op": ">=",
+      "value": 0.3
+    },
+    {
+      "id": "fomc-no-further-hike",
+      "kind": "check",
+      "source": "fomc",
+      "meeting": "2027-01-27",
+      "text": "FOMC 금리 결정에서 추가 인상 없음",
+      "metric": "changeBp",
+      "op": "<=",
+      "value": 0
+    },
+    {
+      "id": "fomc-broad-disinflation",
+      "kind": "check",
+      "source": "fomc",
+      "meeting": "2027-01-27",
+      "text": "성명·기자회견에서 물가 둔화가 여러 품목으로 퍼졌다고 평가하는지 확인",
+      "review": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "core-reacceleration",
+      "when": {"any": ["cpi-core-ge-0.3"]},
+      "macro": "반등 신호 재검토",
+      "reason": "근원 CPI 전월비가 +0.3% 이상으로 둔화 판단의 전제가 약해졌다"
+    },
+    {
+      "id": "disinflation-and-orders",
+      "when": {"all": ["ism-new-orders-above-50", "ism-prices-lower", "cpi-core-le-0.2", "cpi-shelter-slower"]},
+      "macro": "반등 신호 확인 진행",
+      "reason": "ISM 신규 주문이 50 위를 유지하고 투입가격이 내려갔으며, 근원 CPI가 +0.2% 이하를 이어가고 주거비가 둔화했다"
+    }
+  ],
+  "schedule": {
+    "cpi": {
+      "time": "08:30",
+      "timezone": "America/New_York",
+      "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "note": "BLS 웹페이지는 자동 접근을 차단하므로 공식 일정표를 보고 이 목록을 갱신한다.",
+      "releases": [
+        {"period": "2026-11", "date": "2026-12-10", "verified": true},
+        {"period": "2026-12", "date": "2027-01-13", "verified": true},
+        {"period": "2027-01", "date": "2027-02-11", "verified": true},
+        {"period": "2027-02", "date": "2027-03-10", "verified": true},
+        {"period": "2027-03", "date": "2027-04-13", "verified": true}
+      ]
+    },
+    "ism": {
+      "time": "10:00",
+      "timezone": "America/New_York",
+      "source": "https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/",
+      "note": "ISM 일정표는 자동 접근 시 보안 확인이 걸린다. verified=false 항목은 공식 일정표와 대조 후 true로 바꾼다.",
+      "releases": [
+        {"period": "2026-11", "date": "2026-12-01", "verified": true},
+        {"period": "2026-12", "date": "2027-01-05", "verified": false},
+        {"period": "2027-01", "date": "2027-02-01", "verified": false}
+      ]
+    },
+    "fomc": {
+      "timezone": "America/New_York",
+      "statementTime": "14:00",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "note": "연준 일정표에서 자동으로 회의일을 읽는다. 읽지 못하면 아래 목록을 사용한다. 성명 발표 시각은 공식 일정표에 없으므로 화면에는 날짜와 시간대만 표시한다.",
+      "meetings": [
+        {"start": "2027-01-26", "end": "2027-01-27"},
+        {"start": "2027-03-16", "end": "2027-03-17"}
+      ]
+    }
+  },
+  "checkWindowHours": 48
+}

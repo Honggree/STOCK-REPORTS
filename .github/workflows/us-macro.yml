@@ -1,0 +1,121 @@
+name: US macro tracker
+
+# 매크로 → 미국(#macro/us) 화면이 읽는 us-macro/data.json을 갱신한다.
+# 저장소의 GitHub Pages는 main 브랜치 루트에서 배포되므로(legacy 빌드), 검증을 통과한 data.json을
+# main에 푸시하면 기존 Pages 배포 흐름으로 공개된다. index.html은 이 작업에서 건드리지 않는다.
+on:
+  schedule:
+    # 매일 한국시간 오전 8시 전체 확인
+    - cron: "0 23 * * *"
+    # 미국 발표 시간대(평일 12:05~20:35 UTC, 30분 간격). 서머타임과 무관하게 08:30·10:00·14:00 ET를 포함한다.
+    # collect.py --mode auto가 공식 일정상 발표 직후 확인이 필요한 출처가 있을 때만 수집한다.
+    - cron: "5,35 12-20 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = 전체 확인, auto = 발표 직후 확인 대상만"
+        type: choice
+        options: [full, auto]
+        default: full
+      dry_run:
+        description: "저장·배포 없이 수집과 검증만 실행"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+# 예약·수동 실행이 겹치면 순서대로 실행한다(진행 중 작업은 취소하지 않음).
+concurrency:
+  group: us-macro-data
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test collector
+        run: python -m unittest discover -s us-macro -v
+
+      - name: Choose mode
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then mode="$INPUT_MODE"
+          elif [ "$SCHEDULE" = "0 23 * * *" ]; then mode=full
+          else mode=auto; fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "실행 방식: $mode"
+
+      - name: Collect and validate only (dry run)
+        if: ${{ inputs.dry_run == true }}
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+        run: |
+          python us-macro/collect.py --mode "$MODE" --dry-run --output "$RUNNER_TEMP/us-macro-dry-run.json"
+          python us-macro/collect.py --validate --data "$RUNNER_TEMP/us-macro-dry-run.json"
+
+      - name: Upload dry-run result
+        if: ${{ inputs.dry_run == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: us-macro-dry-run
+          path: ${{ runner.temp }}/us-macro-dry-run.json
+          retention-days: 7
+
+      - name: Collect, validate and publish data
+        id: publish
+        if: ${{ inputs.dry_run != true }}
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "pushed=false" >> "$GITHUB_OUTPUT"
+          for attempt in 1 2 3; do
+            # 매 시도마다 최신 main에서 다시 수집해 다른 실행·보고서 게시가 올린 값을 덮어쓰지 않는다.
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            python us-macro/collect.py --mode "$MODE"
+            python us-macro/collect.py --validate
+            changed=$(git status --porcelain)
+            if [ -z "$changed" ]; then
+              echo "data.json 변경 없음"
+              exit 0
+            fi
+            if [ "$changed" != " M us-macro/data.json" ]; then
+              echo "data.json 외 파일 변경 감지 · 중지"; echo "$changed"; exit 1
+            fi
+            git add us-macro/data.json
+            git commit -q -m "Update US macro data ($MODE)"
+            if git push origin HEAD:main; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "main이 그 사이 바뀜 · 다시 수집 ($attempt/3)"
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      - name: Request GitHub Pages build
+        if: ${{ steps.publish.outputs.pushed == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds" --silent

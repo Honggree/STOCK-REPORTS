@@ -1,0 +1,957 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": null,
+  "lastNewRelease": {
+    "id": "cpi:2026-11",
+    "releasedAt": "2026-12-10T08:30:00-05:00",
+    "collectedAt": "2026-12-11T04:26:26Z",
+    "kind": "cpi"
+  },
+  "judgment": {
+    "asOf": "2026-12-11",
+    "macro": "반등 초기 신호",
+    "price": "전환 미확인",
+    "basis": "근원 CPI가 둔화하고 ISM 신규 주문이 개선됐지만, 연준은 금리를 인상했다",
+    "priceBasis": "초기 가격 자료는 2026-12-09 종가까지 확인. 12월 10일 CPI 발표 이후 주가 반응은 자동 수집 전까지 미확인. 가격 추세 판정 규칙은 합의 전이므로 '전환 미확인'을 유지한다.",
+    "rule": null,
+    "decidedAt": "2026-12-11T04:26:26Z"
+  },
+  "sources": {
+    "calendar": {
+      "lastAttemptAt": null,
+      "status": "waiting",
+      "label": "확인 대기",
+      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
+      "lastSuccessAt": null
+    },
+    "cpi": {
+      "lastAttemptAt": null,
+      "status": "waiting",
+      "label": "확인 대기",
+      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
+      "lastSuccessAt": null
+    },
+    "ism": {
+      "lastAttemptAt": null,
+      "status": "waiting",
+      "label": "확인 대기",
+      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
+      "lastSuccessAt": null
+    },
+    "fomc": {
+      "lastAttemptAt": null,
+      "status": "waiting",
+      "label": "확인 대기",
+      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
+      "lastSuccessAt": null
+    },
+    "speeches": {
+      "lastAttemptAt": null,
+      "status": "waiting",
+      "label": "확인 대기",
+      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
+      "lastSuccessAt": null
+    },
+    "prices": {
+      "lastAttemptAt": null,
+      "status": "waiting",
+      "label": "확인 대기",
+      "message": "초기 자료 · 2026-12-11 원문 대조 · 자동 수집 전",
+      "lastSuccessAt": null
+    }
+  },
+  "current": {
+    "cpi": "cpi:2026-11",
+    "ism": "ism:2026-11",
+    "fomc": "fomc:2026-12-09"
+  },
+  "releases": [
+    {
+      "id": "cpi:2026-11",
+      "kind": "cpi",
+      "period": "2026-11",
+      "releasedAt": "2026-12-10T08:30:00-05:00",
+      "url": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+      "sourceUrl": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+      "dataUrl": "https://data.bls.gov/timeseries/CUSR0000SA0L1E",
+      "values": {
+        "headlineMoM": -0.1,
+        "headlineMoMPrev": 0.4,
+        "headlineYoY": 3.7,
+        "coreMoM": 0.2,
+        "coreMoMPrev": 0.3,
+        "coreYoY": 2.9,
+        "shelterMoM": 0.4,
+        "shelterMoMPrev": 0.3,
+        "energyMoM": -4.6,
+        "energyMoMPrev": 0.7
+      },
+      "basis": "BLS 공개 API 계절조정 지수로 전월비, 원계열 지수로 전년비 산출(소수 첫째 자리 반올림) · 2026-12-11 원문 대조 초기 자료",
+      "notes": [],
+      "collectedAt": "2026-12-11T04:26:26Z",
+      "revision": 0,
+      "comment": "근원은 둔화했지만 헤드라인 하락은 휘발유의 영향이 컸고, 주거비는 가속했다."
+    },
+    {
+      "id": "fomc:2026-12-09",
+      "kind": "fomc",
+      "period": "2026-12-09",
+      "releasedAt": "2026-12-09T14:00:00-05:00",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "sourceUrl": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "pressConferenceUrl": "https://www.federalreserve.gov/monetarypolicy/fomcpresconf20261209.htm",
+      "projectionsUrl": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm",
+      "values": {
+        "action": "raise",
+        "changeBp": 25,
+        "range": [
+          4.0,
+          4.25
+        ],
+        "previousRange": [
+          3.75,
+          4.0
+        ],
+        "vote": "12-0",
+        "inflationSentence": "Inflation remains elevated.",
+        "fedFundsMedians": {
+          "2026": 4.1,
+          "2027": 4.6,
+          "2028": 4.1,
+          "2029": 3.6,
+          "longerRun": 3.4
+        }
+      },
+      "basis": "연준 FOMC 성명의 금리 결정 문장. 기자회견·연설 해석은 별도 '검토 필요'로 분리 · 2026-12-11 원문 대조 초기 자료",
+      "notes": [],
+      "collectedAt": "2026-12-11T04:26:26Z",
+      "revision": 0,
+      "interpretation": [
+        {
+          "source": "statement",
+          "label": "금리 결정",
+          "text": "정책금리 목표 범위를 25bp 올려 4.00~4.25%로 결정(12-0). 성명: 'Inflation remains elevated.'",
+          "status": "원문 확인",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+        },
+        {
+          "source": "pressConference",
+          "label": "기자회견 발언",
+          "text": "워시 의장은 물가가 여전히 높다고 평가했다.",
+          "status": "원문 확인 · 해석",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomcpresconf20261209.htm"
+        },
+        {
+          "source": "projections",
+          "label": "경제전망",
+          "text": "2027년 말 정책금리 전망 중간값 4.6%",
+          "status": "원문 확인",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm"
+        },
+        {
+          "source": "followUp",
+          "label": "후속 발언",
+          "text": "회의가 11월 CPI 발표 하루 전에 열렸으므로, 후속 발언에서 물가 둔화에 대한 평가를 확인한다.",
+          "status": "검토 필요",
+          "url": null
+        }
+      ],
+      "comment": "회의가 11월 CPI 발표 하루 전에 열렸으므로, 후속 발언에서 물가 둔화에 대한 평가를 확인한다."
+    },
+    {
+      "id": "ism:2026-11",
+      "kind": "ism",
+      "period": "2026-11",
+      "releasedAt": "2026-12-01T10:00:00-05:00",
+      "url": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/pmi/november/",
+      "sourceUrl": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html",
+      "values": {
+        "pmi": 55.4,
+        "pmiPrev": 55.5,
+        "newOrders": 56.9,
+        "newOrdersPrev": 55.5,
+        "inventories": 51.0,
+        "inventoriesPrev": 51.4,
+        "customersInventories": 42.6,
+        "customersInventoriesPrev": 41.6,
+        "prices": 70.2,
+        "pricesPrev": 75.2,
+        "customersInventoriesTooHigh": [
+          "Miscellaneous Manufacturing",
+          "Computer & Electronic Products"
+        ]
+      },
+      "basis": "ISM이 PR Newswire로 배포한 보고서 원문의 'Manufacturing at a Glance' 표 · 2026-12-11 원문 대조 초기 자료",
+      "notes": [],
+      "collectedAt": "2026-12-11T04:26:26Z",
+      "revision": 0,
+      "comment": "신규 주문이 개선되고 전체 고객 재고는 낮지만, 컴퓨터·전자 업종에서는 고객 재고가 높다는 응답이 있었다."
+    }
+  ],
+  "speeches": [],
+  "prices": {
+    "asOf": "2026-12-09",
+    "series": {
+      "^IXIC": {
+        "name": "나스닥 종합지수",
+        "closes": [
+          [
+            "2026-09-16",
+            25978.43
+          ],
+          [
+            "2026-09-17",
+            26418.3
+          ],
+          [
+            "2026-09-18",
+            26522.54
+          ],
+          [
+            "2026-09-21",
+            27122.09
+          ],
+          [
+            "2026-09-22",
+            27244.28
+          ],
+          [
+            "2026-09-23",
+            26936.04
+          ],
+          [
+            "2026-09-24",
+            26939.37
+          ],
+          [
+            "2026-09-25",
+            27068.72
+          ],
+          [
+            "2026-09-28",
+            26820.38
+          ],
+          [
+            "2026-09-29",
+            26797.54
+          ],
+          [
+            "2026-09-30",
+            26861.06
+          ],
+          [
+            "2026-10-01",
+            26871.6
+          ],
+          [
+            "2026-10-02",
+            27190.86
+          ],
+          [
+            "2026-10-05",
+            27477.31
+          ],
+          [
+            "2026-10-06",
+            27599.79
+          ],
+          [
+            "2026-10-07",
+            27538.69
+          ],
+          [
+            "2026-10-08",
+            27193.34
+          ],
+          [
+            "2026-10-09",
+            27366.17
+          ],
+          [
+            "2026-10-12",
+            27245.9
+          ],
+          [
+            "2026-10-13",
+            27204.38
+          ],
+          [
+            "2026-10-14",
+            26692.87
+          ],
+          [
+            "2026-10-15",
+            26713.03
+          ],
+          [
+            "2026-10-16",
+            26140.03
+          ],
+          [
+            "2026-10-19",
+            26430.89
+          ],
+          [
+            "2026-10-20",
+            26424.82
+          ],
+          [
+            "2026-10-21",
+            26702.86
+          ],
+          [
+            "2026-10-22",
+            26008.86
+          ],
+          [
+            "2026-10-23",
+            25955.34
+          ],
+          [
+            "2026-10-26",
+            26169.38
+          ],
+          [
+            "2026-10-27",
+            26477.81
+          ],
+          [
+            "2026-10-28",
+            26549.85
+          ],
+          [
+            "2026-10-29",
+            26184.72
+          ],
+          [
+            "2026-10-30",
+            25437.0
+          ],
+          [
+            "2026-11-02",
+            25164.31
+          ],
+          [
+            "2026-11-03",
+            25372.01
+          ],
+          [
+            "2026-11-04",
+            25736.51
+          ],
+          [
+            "2026-11-05",
+            24315.0
+          ],
+          [
+            "2026-11-06",
+            24579.43
+          ],
+          [
+            "2026-11-09",
+            25253.14
+          ],
+          [
+            "2026-11-10",
+            25065.87
+          ],
+          [
+            "2026-11-11",
+            25466.19
+          ],
+          [
+            "2026-11-12",
+            25366.09
+          ],
+          [
+            "2026-11-13",
+            25136.27
+          ],
+          [
+            "2026-11-16",
+            24509.76
+          ],
+          [
+            "2026-11-17",
+            24328.38
+          ],
+          [
+            "2026-11-18",
+            24429.88
+          ],
+          [
+            "2026-11-19",
+            23879.2
+          ],
+          [
+            "2026-11-20",
+            22617.73
+          ],
+          [
+            "2026-11-23",
+            24089.56
+          ],
+          [
+            "2026-11-24",
+            23733.54
+          ],
+          [
+            "2026-11-25",
+            23585.8
+          ],
+          [
+            "2026-11-27",
+            24129.5
+          ],
+          [
+            "2026-11-30",
+            24479.21
+          ],
+          [
+            "2026-12-01",
+            24800.05
+          ],
+          [
+            "2026-12-02",
+            24689.01
+          ],
+          [
+            "2026-12-03",
+            24773.02
+          ],
+          [
+            "2026-12-04",
+            24186.78
+          ],
+          [
+            "2026-12-07",
+            23826.04
+          ],
+          [
+            "2026-12-08",
+            24026.11
+          ],
+          [
+            "2026-12-09",
+            24063.38
+          ]
+        ],
+        "zone": "America/New_York",
+        "source": "https://finance.yahoo.com/quote/%5EIXIC/history/"
+      },
+      "^SOX": {
+        "name": "필라델피아 반도체지수",
+        "closes": [
+          [
+            "2026-09-16",
+            11246.11
+          ],
+          [
+            "2026-09-17",
+            11599.49
+          ],
+          [
+            "2026-09-18",
+            11921.69
+          ],
+          [
+            "2026-09-21",
+            12433.17
+          ],
+          [
+            "2026-09-22",
+            12689.82
+          ],
+          [
+            "2026-09-23",
+            12534.28
+          ],
+          [
+            "2026-09-24",
+            12492.54
+          ],
+          [
+            "2026-09-25",
+            12668.93
+          ],
+          [
+            "2026-09-28",
+            12465.24
+          ],
+          [
+            "2026-09-29",
+            12629.16
+          ],
+          [
+            "2026-09-30",
+            12628.62
+          ],
+          [
+            "2026-10-01",
+            12829.0
+          ],
+          [
+            "2026-10-02",
+            13136.67
+          ],
+          [
+            "2026-10-05",
+            13172.74
+          ],
+          [
+            "2026-10-06",
+            13217.82
+          ],
+          [
+            "2026-10-07",
+            13066.15
+          ],
+          [
+            "2026-10-08",
+            12623.71
+          ],
+          [
+            "2026-10-09",
+            12572.42
+          ],
+          [
+            "2026-10-12",
+            12236.79
+          ],
+          [
+            "2026-10-13",
+            12208.79
+          ],
+          [
+            "2026-10-14",
+            11684.38
+          ],
+          [
+            "2026-10-15",
+            11581.21
+          ],
+          [
+            "2026-10-16",
+            11137.29
+          ],
+          [
+            "2026-10-19",
+            11316.34
+          ],
+          [
+            "2026-10-20",
+            11283.81
+          ],
+          [
+            "2026-10-21",
+            11505.56
+          ],
+          [
+            "2026-10-22",
+            10731.98
+          ],
+          [
+            "2026-10-23",
+            10779.46
+          ],
+          [
+            "2026-10-26",
+            11083.47
+          ],
+          [
+            "2026-10-27",
+            11482.5
+          ],
+          [
+            "2026-10-28",
+            11684.0
+          ],
+          [
+            "2026-10-29",
+            11518.2
+          ],
+          [
+            "2026-10-30",
+            10688.8
+          ],
+          [
+            "2026-11-02",
+            10328.33
+          ],
+          [
+            "2026-11-03",
+            10600.4
+          ],
+          [
+            "2026-11-04",
+            10268.65
+          ],
+          [
+            "2026-11-05",
+            9011.14
+          ],
+          [
+            "2026-11-06",
+            9390.25
+          ],
+          [
+            "2026-11-09",
+            10033.93
+          ],
+          [
+            "2026-11-10",
+            9998.33
+          ],
+          [
+            "2026-11-11",
+            10564.11
+          ],
+          [
+            "2026-11-12",
+            10506.67
+          ],
+          [
+            "2026-11-13",
+            10146.32
+          ],
+          [
+            "2026-11-16",
+            9610.65
+          ],
+          [
+            "2026-11-17",
+            9642.88
+          ],
+          [
+            "2026-11-18",
+            9652.8
+          ],
+          [
+            "2026-11-19",
+            9419.72
+          ],
+          [
+            "2026-11-20",
+            8408.59
+          ],
+          [
+            "2026-11-23",
+            9588.05
+          ],
+          [
+            "2026-11-24",
+            8832.5
+          ],
+          [
+            "2026-11-25",
+            8774.86
+          ],
+          [
+            "2026-11-27",
+            9186.71
+          ],
+          [
+            "2026-11-30",
+            9438.71
+          ],
+          [
+            "2026-12-01",
+            9883.19
+          ],
+          [
+            "2026-12-02",
+            9626.8
+          ],
+          [
+            "2026-12-03",
+            10002.29
+          ],
+          [
+            "2026-12-04",
+            9362.48
+          ],
+          [
+            "2026-12-07",
+            8991.85
+          ],
+          [
+            "2026-12-08",
+            8933.82
+          ],
+          [
+            "2026-12-09",
+            9228.14
+          ]
+        ],
+        "zone": "America/New_York",
+        "source": "https://finance.yahoo.com/quote/%5ESOX/history/"
+      }
+    },
+    "reaction": {
+      "releaseId": "cpi:2026-11",
+      "day": "2026-12-10",
+      "series": {
+        "^IXIC": {
+          "status": "미확인",
+          "change": null
+        },
+        "^SOX": {
+          "status": "미확인",
+          "change": null
+        }
+      }
+    },
+    "note": "초기 가격 자료는 2026-12-09 종가까지 확인. 12월 10일 CPI 발표 이후 반응은 자동 수집 전까지 미확인."
+  },
+  "upcoming": [
+    {
+      "id": "ism:2026-12",
+      "kind": "ism",
+      "period": "2026-12",
+      "title": "12월 ISM 제조업",
+      "at": "2027-01-05T10:00:00-05:00",
+      "timeKnown": true,
+      "timezone": "America/New_York",
+      "verified": false,
+      "source": "https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/",
+      "status": "예정",
+      "conditions": [
+        "ism-new-orders-above-50",
+        "ism-prices-lower",
+        "ism-customer-inventories"
+      ]
+    },
+    {
+      "id": "cpi:2026-12",
+      "kind": "cpi",
+      "period": "2026-12",
+      "title": "12월 CPI",
+      "at": "2027-01-13T08:30:00-05:00",
+      "timeKnown": true,
+      "timezone": "America/New_York",
+      "verified": true,
+      "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "status": "예정",
+      "conditions": [
+        "cpi-core-le-0.2",
+        "cpi-shelter-slower",
+        "cpi-core-ge-0.3"
+      ]
+    },
+    {
+      "id": "fomc:2027-01-27",
+      "kind": "fomc",
+      "period": "2027-01-27",
+      "title": "FOMC",
+      "start": "2027-01-26",
+      "end": "2027-01-27",
+      "timeKnown": false,
+      "timezone": "America/New_York",
+      "verified": true,
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "예정",
+      "conditions": [
+        "fomc-no-further-hike",
+        "fomc-broad-disinflation"
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "ism-new-orders-above-50",
+      "kind": "check",
+      "source": "ism",
+      "period": "2026-12",
+      "meeting": null,
+      "text": "ISM 신규 주문 50 위 유지",
+      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "status": "pending",
+      "label": "발표 대기",
+      "detail": null,
+      "releaseId": null
+    },
+    {
+      "id": "ism-prices-lower",
+      "kind": "check",
+      "source": "ism",
+      "period": "2026-12",
+      "meeting": null,
+      "text": "ISM 투입가격이 직전 70.2보다 하락",
+      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "status": "pending",
+      "label": "발표 대기",
+      "detail": null,
+      "releaseId": null
+    },
+    {
+      "id": "ism-customer-inventories",
+      "kind": "check",
+      "source": "ism",
+      "period": "2026-12",
+      "meeting": null,
+      "text": "전체 고객 재고와 컴퓨터·전자 업종 고객 재고 코멘트 확인",
+      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "status": "pending",
+      "label": "발표 대기",
+      "detail": null,
+      "releaseId": null
+    },
+    {
+      "id": "cpi-core-le-0.2",
+      "kind": "check",
+      "source": "cpi",
+      "period": "2026-12",
+      "meeting": null,
+      "text": "근원 CPI 전월비 +0.2% 이하 유지",
+      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "status": "pending",
+      "label": "발표 대기",
+      "detail": null,
+      "releaseId": null
+    },
+    {
+      "id": "cpi-shelter-slower",
+      "kind": "check",
+      "source": "cpi",
+      "period": "2026-12",
+      "meeting": null,
+      "text": "주거비 전월비가 직전 +0.4%보다 둔화",
+      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "status": "pending",
+      "label": "발표 대기",
+      "detail": null,
+      "releaseId": null
+    },
+    {
+      "id": "cpi-core-ge-0.3",
+      "kind": "trigger",
+      "source": "cpi",
+      "period": "2026-12",
+      "meeting": null,
+      "text": "근원 CPI 전월비 +0.3% 이상이면 둔화 판단 재검토",
+      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "status": "pending",
+      "label": "발표 대기",
+      "detail": null,
+      "releaseId": null
+    },
+    {
+      "id": "fomc-no-further-hike",
+      "kind": "check",
+      "source": "fomc",
+      "period": null,
+      "meeting": "2027-01-27",
+      "text": "FOMC 금리 결정에서 추가 인상 없음",
+      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "status": "pending",
+      "label": "발표 대기",
+      "detail": null,
+      "releaseId": null
+    },
+    {
+      "id": "fomc-broad-disinflation",
+      "kind": "check",
+      "source": "fomc",
+      "period": null,
+      "meeting": "2027-01-27",
+      "text": "성명·기자회견에서 물가 둔화가 여러 품목으로 퍼졌다고 평가하는지 확인",
+      "evaluatedAt": "2026-12-11T04:26:26Z",
+      "status": "pending",
+      "label": "발표 대기",
+      "detail": null,
+      "releaseId": null
+    }
+  ],
+  "history": [
+    {
+      "key": "initial:2026-12-11",
+      "at": "2026-12-11T04:26:26Z",
+      "date": "2026-12-11",
+      "type": "initial",
+      "summary": "초기 판단 · 매크로 반등 초기 신호 · 가격 추세 전환 미확인",
+      "basis": "근원 CPI가 둔화하고 ISM 신규 주문이 개선됐지만, 연준은 금리를 인상했다",
+      "releases": [
+        "cpi:2026-11",
+        "fomc:2026-12-09",
+        "ism:2026-11"
+      ],
+      "judgment": {
+        "macro": "반등 초기 신호",
+        "price": "전환 미확인"
+      }
+    }
+  ],
+  "run": {
+    "at": "2026-12-11T04:26:26Z",
+    "mode": "seed",
+    "due": [],
+    "succeeded": 0,
+    "calendar": null
+  },
+  "fomcMeetings": [
+    {
+      "start": "2026-01-27",
+      "end": "2026-01-28"
+    },
+    {
+      "start": "2026-03-17",
+      "end": "2026-03-18"
+    },
+    {
+      "start": "2026-04-28",
+      "end": "2026-04-29"
+    },
+    {
+      "start": "2026-06-16",
+      "end": "2026-06-17"
+    },
+    {
+      "start": "2026-07-28",
+      "end": "2026-07-29"
+    },
+    {
+      "start": "2026-09-15",
+      "end": "2026-09-16"
+    },
+    {
+      "start": "2026-10-27",
+      "end": "2026-10-28"
+    },
+    {
+      "start": "2026-12-08",
+      "end": "2026-12-09"
+    },
+    {
+      "start": "2027-01-26",
+      "end": "2027-01-27"
+    },
+    {
+      "start": "2027-03-16",
+      "end": "2027-03-17"
+    },
+    {
+      "start": "2027-04-27",
+      "end": "2027-04-28"
+    },
+    {
+      "start": "2027-06-08",
+      "end": "2027-06-09"
+    },
+    {
+      "start": "2027-07-27",
+      "end": "2027-07-28"
+    },
+    {
+      "start": "2027-09-14",
+      "end": "2027-09-15"
+    },
+    {
+      "start": "2027-10-26",
+      "end": "2027-10-27"
+    },
+    {
+      "start": "2027-11-16",
+      "end": "2027-11-17"
+    }
+  ]
+}

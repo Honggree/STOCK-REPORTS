@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+us-macro/*.lock
+us-macro/*.tmp
