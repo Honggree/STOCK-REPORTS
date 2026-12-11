@@ -422,6 +422,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
     .usmacro-stats { grid-template-columns:minmax(0,1fr) }
     .usmacro-verdict strong { font-size:1.15rem }
 }
+.macro-signal { border:1px solid var(--line); border-inline-start:4px solid #f5a583; border-radius:14px; background:var(--panel); padding:clamp(14px,3vw,24px); margin-block:14px 24px }
 </style>
 <header class="research-header"><div class="research-header-inner"><a id="research-home" class="research-brand" href="" aria-label="STOCK REPORTS 홈">STOCK REPORTS</a><nav id="research-categories" class="research-categories" aria-label="리서치 분류"></nav></div></header>
 <main id="dashboard" class="dashboard view-home">
@@ -510,11 +511,27 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <section aria-labelledby="us-credit-title">
 <h2 id="us-credit-title">기업 자금조달과 신용환경</h2>
 <p id="us-credit-status" class="research-basis" role="status"></p>
+<section class="macro-signal" aria-labelledby="us-credit-reading">
+<h3 id="us-credit-reading">핵심 코멘트 · 우량채 부담 완화, 저신용·주택 부담 지속</h3>
+<ul>
+<li><strong>우량채</strong> · 12월 9일 국채금리 하락과 투자등급 스프레드 보합, 투자등급 회사채 유통수익률 하락. 2분기 회사채 순발행 818억 달러로 조달 지속.</li>
+<li><strong>저신용</strong> · 같은 날 하이일드 스프레드 확대와 유통수익률 보합. 국채금리 하락이 저신용 회사채 비용 완화로 이어지는 흐름 미확인.</li>
+<li><strong>주택</strong> · 2분기 MBS 잔액 증가에도 12월 10일 신규 주택대출 금리 7.23%로 전주 대비 상승. 구매·대환 부담 지속.</li>
+</ul>
+<p class="note">기업 조달 개선 확인 조건 · 하이일드 스프레드 축소와 유통수익률 동반 하락 · <a href="https://fred.stlouisfed.org/series/BAMLC0A0CMEY">투자등급 유통수익률</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2EY">하이일드 유통수익률</a></p>
+</section>
+<section aria-labelledby="us-credit-rates-title">
+<h3 id="us-credit-rates-title">미국 금리 동향</h3>
+<p><strong>기준금리 4.00–4.25%</strong> · 12.09 +25bp<br><strong>미 국채 2년 4.78% · 10년 4.92%</strong> · 12.09 전일 대비 각각 −5bp, −9bp<br><strong>30년 고정 주택대출 7.23%</strong> · 12.10 전주 대비 +2bp</p>
+<div id="us-credit-rates"></div>
+<p class="note">2년물 · 연준 정책 기대에 민감 / 10년물 · 장기 조달비용 기준 / 주택대출 · 신규 대출 주간 평균</p>
+<p class="note"><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm">연준</a> · <a href="https://www.goodman-macro.com/en/articles/20261210-main/">12.08–09 국채금리</a> · <a href="https://www.freddiemac.com/pmms/pmms_archives">Freddie Mac 주택대출</a></p>
+</section>
 <section aria-labelledby="credit-balances-title">
 <h3 id="credit-balances-title">분기별 잔액</h3>
 <div id="us-credit-balances"></div>
 <p class="note">회사채는 미국 비금융법인의 부채 잔액입니다. MBS는 연준의 기관·GSE 모기지 풀 계정에 기록된 증권만 포함합니다. 패니메이·프레디맥 연결재무제표로 이전된 대부분의 풀과 비기관 MBS는 이 계정에서 제외됩니다. 두 계열 모두 Bloomberg US Aggregate 지수와 집계 범위가 다릅니다.</p>
-<p class="note">잔액은 누적된 조달 규모입니다. 신용 여건은 신규 발행 조건, 스프레드와 함께 해석합니다.</p>
+<p class="note">분기 잔액과 일간·주간 금리의 기준일 차이 · 조달 여건 확인 지표는 신규 순발행과 신용스프레드</p>
 </section>
 <section aria-labelledby="credit-issuance-title">
 <h3 id="credit-issuance-title">회사채 신규 발행</h3>
@@ -524,9 +541,12 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <p class="note">연준의 분기 순발행은 상환 등을 반영한 순거래입니다. 월간 총발행은 위 SIFMA 자료에서 따로 확인합니다.</p>
 </section>
 <section aria-labelledby="credit-spreads-title">
-<h3 id="credit-spreads-title">일간 회사채 신용스프레드</h3>
-<p>미 국채 금리곡선 대비 옵션조정 스프레드(OAS). 기준일과 차트는 FRED에서 확인할 수 있습니다. ICE의 재게시 조건에 따라 원본 차트와 CSV를 연결합니다.</p>
-<p class="research-related"><a href="https://fred.stlouisfed.org/series/BAMLC0A0CM">투자등급</a> · <a href="https://fred.stlouisfed.org/series/BAMLC0A4CBBB">BBB</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2">하이일드</a> · <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A0CM%2CBAMLC0A4CBBB%2CBAMLH0A0HYM2">3종 CSV 내려받기</a></p>
+<h3 id="credit-spreads-title">회사채 신용스프레드</h3>
+<p>국채 대비 회사채 추가 금리 · 10월 연준 추정 스프레드 1.00%p로 9월 0.93%p 대비 확대 · 초과 채권 프리미엄 −0.27%p로 장기 평균 아래</p>
+<div id="us-credit-spread-charts"></div>
+<script id="us-credit-spread-data" type="application/json">[["2025-11-01",0.9452,-0.1973],["2025-12-01",0.9095,-0.2062],["2026-01-01",0.8558,-0.2572],["2026-02-01",0.974,-0.2554],["2026-03-01",1.0323,-0.2606],["2026-04-01",0.9206,-0.198],["2026-05-01",0.8349,-0.3718],["2026-06-01",0.8621,-0.2834],["2026-07-01",0.8415,-0.3081],["2026-08-01",0.8794,-0.2245],["2026-09-01",0.9269,-0.3834],["2026-10-01",1.0046,-0.2653]]</script>
+<p class="note">연준 GZ 월간 추정치 · 초과 채권 프리미엄은 예상 부도 손실을 제외한 추가 위험 보상 · <a href="https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/files/ebp_csv.csv">연준 원자료</a></p>
+<p class="research-related">FRED 일간 원본 차트 · <a href="https://fred.stlouisfed.org/series/BAMLC0A0CM">투자등급</a> · <a href="https://fred.stlouisfed.org/series/BAMLC0A4CBBB">BBB</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2">하이일드</a></p>
 </section>
 <p class="note">출처 · <a href="https://www.federalreserve.gov/releases/z1/">미 연준 Financial Accounts Z.1</a> · <a href="https://www.federalreserve.gov/releases/z1/current/z1_csv_files.zip">공식 표 CSV(ZIP)</a> · <a href="https://www.federalreserve.gov/disclaimer.htm">연준 자료 이용조건</a></p>
 </section>
@@ -773,6 +793,8 @@ function chartValue(value,unit) {
 
 function inspectChart(container, canvas, points, pointX, bounds, readPoint) {
     const {top,bottom}=bounds;
+    const plotWidth=canvas.viewBox?.baseVal.width ?? canvas.width;
+    const plotHeight=canvas.viewBox?.baseVal.height ?? canvas.height;
     const guide=element(container,"div");
     guide.className="chart-guide";
     guide.hidden=true;
@@ -794,7 +816,7 @@ function inspectChart(container, canvas, points, pointX, bounds, readPoint) {
     }
     function show(index,anchorY,touch=false){
         const box=canvas.getBoundingClientRect();
-        const sx=box.width/canvas.width, sy=box.height/canvas.height;
+        const sx=box.width/plotWidth, sy=box.height/plotHeight;
         if(!sx||!sy) return;
         if(activeChartInspection?.canvas!==canvas) activeChartInspection?.close();
         activeChartInspection={canvas,close};
@@ -828,9 +850,9 @@ function inspectChart(container, canvas, points, pointX, bounds, readPoint) {
     function selectAt(event,touch=false){
         const box=canvas.getBoundingClientRect();
         if(!box.width||!box.height) return;
-        const x=(event.clientX-box.left)*canvas.width/box.width;
-        const y=(event.clientY-box.top)*canvas.height/box.height;
-        if(x<0||x>canvas.width||y<0||y>canvas.height){close();return;}
+        const x=(event.clientX-box.left)*plotWidth/box.width;
+        const y=(event.clientY-box.top)*plotHeight/box.height;
+        if(x<0||x>plotWidth||y<0||y>plotHeight){close();return;}
         let nearest=0;
         for(let i=1;i<points.length;i++){
             if(Math.abs(pointX(i)-x)<Math.abs(pointX(nearest)-x)) nearest=i;
@@ -860,7 +882,7 @@ function inspectChart(container, canvas, points, pointX, bounds, readPoint) {
         event.preventDefault();
         const index=selected<0 ? points.length-1 : Math.max(0,Math.min(points.length-1,selected+(event.key==="ArrowLeft"?-1:1)));
         const box=canvas.getBoundingClientRect();
-        show(index,box.top+top*box.height/canvas.height);
+        show(index,box.top+top*box.height/plotHeight);
     });
     canvas.addEventListener("blur",()=>{if(!touchOpen)close();});
 }
@@ -3716,7 +3738,30 @@ const usCredit = loadUsCredit();
 const creditQuarter = date => `${date.slice(0,4)}년 ${Number(date.slice(5,7))/3}분기`;
 const creditTick = date => `${date.slice(2,4)}년 ${Number(date.slice(5,7))/3}Q`;
 
+const usCreditRates = [
+    ["미 국채 2년", "미 재무부 · 일간", [["2026-12-04",4.79],["2026-12-08",4.83],["2026-12-09",4.78]]],
+    ["미 국채 10년", "미 재무부 · 일간", [["2026-12-04",5.01],["2026-12-08",5.01],["2026-12-09",4.92]]],
+    ["30년 고정 주택대출", "Freddie Mac PMMS · 주간", [["2026-11-19",7.28],["2026-11-25",7.21],["2026-12-03",7.21],["2026-12-10",7.23]]],
+];
+
 function renderUsCredit() {
+    const rates = byId("us-credit-rates");
+    if (!rates.childElementCount) {
+        renderSeriesCharts(rates, usCreditRates.map(([metric, provider, rows]) => ({
+            metric, provider, unit:"%", basis:"관측치",
+            period:rows[0][0] + " ~ " + rows.at(-1)[0],
+            points:rows.map(([date, value]) => ({date, value})),
+        })), date => date, date => date.slice(5));
+    }
+    const spreadCharts = byId("us-credit-spread-charts");
+    if (!spreadCharts.childElementCount) {
+        const rows = JSON.parse(byId("us-credit-spread-data").textContent);
+        renderSeriesCharts(spreadCharts, ["회사채 신용스프레드", "초과 채권 프리미엄"].map((metric, index) => ({
+            metric, provider:"연준 연구자료", basis:"GZ 월간 추정치", unit:"%p",
+            period:rows[0][0].slice(0,7) + " ~ " + rows.at(-1)[0].slice(0,7),
+            points:rows.map(([date, ...values]) => ({date, value:values[index]})),
+        })), date => date.slice(0,7), date => date.slice(5,7) + "월");
+    }
     const balances=byId("us-credit-balances");
     const issuance=byId("us-credit-net-issuance");
     balances.replaceChildren();
@@ -3737,6 +3782,19 @@ function renderUsCredit() {
         const rows=usCredit.series?.[key] || [];
         if(rows.length<2) continue;
         const last=rows.at(-1)[0];
+        const explanations = {
+            corporate: "회사채 잔액 증가와 국채금리 상승 동반 시 · 만기 채권을 새로 발행할 때 이자 부담 확대 가능성",
+            mortgagePools: "MBS 잔액 증가와 주택대출 금리 상승 동반 시 · 구매 여력 약화와 기존 대출 갈아타기 감소 가능성",
+        };
+        if (explanations[key]) {
+            const [, current] = rows.at(-1);
+            const [, previous] = rows.at(-2);
+            const change = Number.isFinite(current) && Number.isFinite(previous) && previous > 0
+                ? " · 전분기 대비 " + (100 * (current - previous) / previous).toLocaleString("ko-KR", {signDisplay:"exceptZero", maximumFractionDigits:1}) + "%"
+                : "";
+            element(parent, "p", metric + " · " + creditQuarter(last) + change).className = "research-basis";
+            element(parent, "p", explanations[key]);
+        }
         renderSeriesCharts(parent,[{
             metric,unit,basis,provider:"미 연준 Z.1",
             period:creditQuarter(rows[0][0])+" ~ "+creditQuarter(last)+" · 최근 관측 "+last,
