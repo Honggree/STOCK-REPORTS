@@ -13,7 +13,8 @@ import collect as c  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 CRITERIA = json.loads((ROOT / "criteria.json").read_text(encoding="utf-8"))
-SEED = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
+# 운영 중인 data.json은 매일 바뀌므로, 테스트는 최초 게시 시점(2026-12-11)의 초기 자료 사본을 고정 입력으로 쓴다.
+SEED = json.loads((ROOT / "test_fixtures" / "seed-data.json").read_text(encoding="utf-8"))
 NEW_YORK = c.NEW_YORK
 
 
