@@ -3,6 +3,7 @@ name: Site prices and filings
 # 사이트 전체가 함께 쓰는 공통 자료를 갱신한다.
 # - prices/data.json: 각 거래소의 직전 완료 정규장 종가(시장동향·기업 리스트·리포트·밸류에이션·BUY 판정 공용)
 # - fundamentals/data.json: SEC·OpenDART 공시 확정 실적(TTM EPS·BPS)과 주주환원
+# - us-credit/data.json: 미 국채 2년·10년(재무부), 회사채 GZ 스프레드·초과 채권 프리미엄(연준), 기준금리(us-macro)
 # 검증을 통과한 data.json만 main에 커밋하며, main 푸시가 기존 pages-build-deployment를 실행한다.
 on:
   schedule:
@@ -53,6 +54,7 @@ jobs:
           python -m unittest discover -s prices -v
           python -m unittest discover -s fundamentals -v
           python -m unittest discover -s consensus -v
+          python -m unittest discover -s us-credit -v
 
       - name: Choose scope
         id: scope
@@ -77,6 +79,8 @@ jobs:
           if [ "$SCOPE" = "all" ]; then
             python fundamentals/collect.py --dry-run --output "$RUNNER_TEMP/fundamentals.json"
             python fundamentals/collect.py --validate --data "$RUNNER_TEMP/fundamentals.json"
+            python us-credit/collect.py --dry-run --output "$RUNNER_TEMP/us-credit.json"
+            python us-credit/collect.py --validate --data "$RUNNER_TEMP/us-credit.json" --against us-credit/data.json
           fi
 
       - name: Upload dry-run result
@@ -87,6 +91,7 @@ jobs:
           path: |
             ${{ runner.temp }}/prices.json
             ${{ runner.temp }}/fundamentals.json
+            ${{ runner.temp }}/us-credit.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -109,11 +114,14 @@ jobs:
             if [ "$SCOPE" = "all" ]; then
               python fundamentals/collect.py
               python fundamentals/collect.py --validate
-              files="$files fundamentals/data.json"
+              cp us-credit/data.json "$RUNNER_TEMP/us-credit-before.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/us-credit-before.json"
+              python us-credit/collect.py
+              python us-credit/collect.py --validate --against "$RUNNER_TEMP/us-credit-before.json"
+              files="$files fundamentals/data.json us-credit/data.json"
             fi
             changed=$(git status --porcelain)
             if [ -z "$changed" ]; then echo "변경 없음"; exit 0; fi
-            unexpected=$(git status --porcelain | grep -vE '^ M (prices|fundamentals)/data\.json$|^\?\? (prices|fundamentals)/data\.json$' || true)
+            unexpected=$(git status --porcelain | grep -vE '^ M (prices|fundamentals|us-credit)/data\.json$|^\?\? (prices|fundamentals|us-credit)/data\.json$' || true)
             if [ -n "$unexpected" ]; then echo "허용되지 않은 파일 변경 · 중지"; echo "$unexpected"; exit 1; fi
             git add $files
             if [ "$SCOPE" = "all" ]; then message="Update site prices and filings"; else message="Update site prices"; fi
