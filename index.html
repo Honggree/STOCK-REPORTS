@@ -532,7 +532,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 </section>
 <section aria-labelledby="us-next-trend">
 <h3 id="us-next-trend">앞으로 하락/상승이면?</h3>
-<ul>
+<ul id="us-scenario-list">
 <li><strong>하락 지속</strong> · 근원·주거비 재가속, 인상 기대 확대, S&amp;P 500 저점 하향</li>
 <li><strong>상승 전환</strong> · 50일선 위 안착과 고점·저점 상향, 신용스프레드 안정</li>
 </ul>
@@ -635,7 +635,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <p id="us-credit-status" class="research-basis" role="status"></p>
 <section class="macro-signal" aria-labelledby="us-credit-reading">
 <h3 id="us-credit-reading">핵심 코멘트 · 우량채 부담 완화, 저신용·주택 부담 지속</h3>
-<ul>
+<ul id="us-credit-comments">
 <li><strong>우량채</strong> · 12월 9일 국채금리 하락과 투자등급 스프레드 보합, 투자등급 회사채 유통수익률 하락. 2분기 회사채 순발행 818억 달러로 조달 지속.</li>
 <li><strong>저신용</strong> · 같은 날 하이일드 스프레드 확대와 유통수익률 보합. 국채금리 하락이 저신용 회사채 비용 완화로 이어지는 흐름 미확인.</li>
 <li><strong>주택</strong> · 2분기 MBS 잔액 증가에도 12월 10일 신규 주택대출 금리 7.23%로 전주 대비 상승. 구매·대환 부담 지속.</li>
@@ -4444,6 +4444,31 @@ function renderUsAutoComments(rows, checks, fomc, eq) {
     if (macroUnmet.length) rebound.push(macroUnmet.join(" · "));
     if (marketUnmet.length) rebound.push(marketUnmet.join(" · "));
     list("us-rebound-list", rebound.length ? rebound : ["반등 확인 조건을 모두 충족 · 50일선 위 안착 여부 확인"]);
+
+    // 앞으로 하락/상승이면? · 지금 부담·혼재인 요인이 악화되면 하락 지속, 부담 요인이 풀리고 가격이 확인되면 상승 전환
+    const worse = {"물가 · CPI":"근원·주거비 재가속", "통화정책 · FOMC":"연준 추가 인상", "금리 기대 · 금리선물(FedWatch)":"인상 확률 추가 상승",
+        "장기금리 · 미 국채 10년":"장기금리 재상승", "실질금리 · 10년 TIPS":"실질금리 상승", "신용 · 회사채 스프레드(GZ)":"회사채 스프레드 확대 지속",
+        "신용 · 하이일드 스프레드":"하이일드 스프레드 확대 지속", "금융여건 · OFR 금융 스트레스":"금융 스트레스 0 상회", "에너지 · 국제유가":"유가 재상승",
+        "달러 · 광의 달러지수":"달러 강세 지속", "변동성 · VIX":"VIX 25 위 고착", "경기 · ISM 제조업":"ISM 50 하회", "원가 · ISM 가격지수":"제조업 가격 압력 재확대",
+        "고용 · 비농업 고용·실업률":"실업률 상승", "고용 · 신규 실업수당 청구":"실업수당 청구 증가"};
+    const better = {"물가 · CPI":"근원·주거비 둔화", "통화정책 · FOMC":"연준 인상 중단", "금리 기대 · 금리선물(FedWatch)":"인상 확률 50% 아래로 후퇴",
+        "장기금리 · 미 국채 10년":"장기금리 하락", "실질금리 · 10년 TIPS":"실질금리 하락", "신용 · 회사채 스프레드(GZ)":"회사채 스프레드 안정",
+        "신용 · 하이일드 스프레드":"하이일드 스프레드 축소", "금융여건 · OFR 금융 스트레스":"금융 스트레스 진정", "에너지 · 국제유가":"유가 안정",
+        "달러 · 광의 달러지수":"달러 강세 진정", "변동성 · VIX":"VIX 20 아래 안정", "경기 · ISM 제조업":"ISM 50 회복", "원가 · ISM 가격지수":"제조업 가격 압력 둔화",
+        "고용 · 비농업 고용·실업률":"고용 회복", "고용 · 신규 실업수당 청구":"실업수당 청구 안정"};
+    const pick = (impacts, map) => rows.filter(row => impacts.includes(row.impact) && map[row.factor]).map(row => map[row.factor]);
+    const down = [...new Set([...(shelterUp ? ["근원·주거비 재가속"] : []), ...pick(["부담"], worse), ...pick(["혼재"], worse)])].slice(0, 5);
+    const priceDown = eq.below50 ? "S&P 500 저점 하향" : "S&P 500 50일선 재이탈";
+    const priceUp = eq.below50 ? "S&P 500 50일선 회복·안착과 고점·저점 상향" : eq.below200 ? "50일선 유지와 200일선 회복" : "50일·200일선 위 고점·저점 상향 유지";
+    const up = [...new Set(pick(["부담"], better))].slice(0, 4);
+    const keep = phrases("지지").filter(text => !text.startsWith("S&P")).slice(0, 3);
+    const scenario = byId("us-scenario-list");
+    if (scenario) {
+        scenario.replaceChildren();
+        const line = (label, text) => { const li = element(scenario, "li"); element(li, "strong", label); li.append(" · " + text); };
+        line("하락 지속", [...down, priceDown].join(", "));
+        line("상승 전환", [priceUp, ...up].join(", ") + (keep.length ? ` · ${keep.join("·")} 유지` : ""));
+    }
     const basis = byId("us-trend-comment-basis");
     if (basis) basis.textContent = `코멘트·반등 조건 자동 작성 · 아래 점검표 판정 기준${cpiMonth ? " · CPI " + cpiMonth : ""}${ismMonth ? " · ISM " + ismMonth : ""} · S&P 500 ${mmdd(eq.day)}`;
 
@@ -4489,10 +4514,75 @@ function renderUsAutoComments(rows, checks, fomc, eq) {
     }
 }
 
+// 신용환경 핵심 코멘트 · 국채·GZ(자동), 하이일드(웹 확인 수기), 주택대출(수동), 연준 Z.1(분기)로 규칙에 따라 작성한다.
+function renderUsCreditComments() {
+    const node = byId("us-credit-comments");
+    if (!node) return;
+    const ten = liveCreditSeries("ust10y"), gz = liveCreditSeries("gz"), ebp = liveCreditSeries("ebp");
+    const hy = usEquity().market?.hyOas;
+    const mortgage = usCreditRates.find(([metric]) => metric === "30년 고정 주택대출")?.[2] || [];
+    const z1 = usCredit.series || {};
+    const quarterChange = rows => rows?.length >= 2 && rows.at(-2)[1] > 0 ? (rows.at(-1)[1] / rows.at(-2)[1] - 1) * 100 : null;
+    const pct1 = value => (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(1) + "%";
+    const month = date => Number(date.slice(5, 7)) + "월";
+    const lines = [], basis = [];
+    const states = {};
+
+    // 우량채 · 국채 10년 20거래일 변화 + GZ 전월 변화 + 분기 순발행
+    if (ten && ten.points.length > 21 && gz && gz.points.length >= 2) {
+        const t = ten.points, tenChange = (t.at(-1)[1] - t.at(-21)[1]) * 100;
+        const g = gz.points, gzChange = (g.at(-1)[1] - g.at(-2)[1]) * 100;
+        const premium = ebp?.points.at(-1)?.[1];
+        const issuance = z1.netIssuance?.at(-1);
+        // 금리 5bp 이상 하락·스프레드 5bp 이하 변화면 완화, 스프레드 5bp 초과 확대 또는 금리 상승·스프레드 비축소면 확대
+        states.ig = tenChange <= -5 && gzChange <= 5 ? "완화" : gzChange > 5 || (tenChange >= 5 && gzChange >= 0) ? "확대" : "보합";
+        let text = `국채 10년 ${t.at(-1)[1].toFixed(2)}%로 20거래일 ${bpText(tenChange)} · 연준 추정 회사채 스프레드(GZ) ${month(g.at(-1)[0])} ${g.at(-1)[1].toFixed(2)}%p(전월 ${bpText(gzChange)})`;
+        if (Number.isFinite(premium)) text += ` · 초과 채권 프리미엄 ${premium < 0 ? "−" : ""}${Math.abs(premium).toFixed(2)}%p${premium < 0 ? "로 위험 선호 유지" : "로 위험 회피"}`;
+        if (issuance && Number.isFinite(issuance[1])) text += ` · ${creditQuarter(issuance[0])} 회사채 순발행 ${Math.round(issuance[1] / 100).toLocaleString("ko-KR")}억 달러${issuance[1] > 0 ? "로 조달 지속" : "로 순상환"}`;
+        lines.push(["우량채", text]);
+        basis.push(`국채 ${mmdd(t.at(-1)[0])}`, `GZ ${month(g.at(-1)[0])}`);
+    }
+    // 저신용 · 하이일드 OAS 1주 변화와 국채금리 방향 비교
+    if (hy && Number.isFinite(hy.value)) {
+        const change = Number.isFinite(hy.weekAgo) ? (hy.value - hy.weekAgo) * 100 : null;
+        const tenWeek = ten && ten.points.length > 5 ? (ten.points.at(-1)[1] - ten.points.at(-6)[1]) * 100 : null;
+        states.hy = change === null ? "미확인" : change >= 10 ? "확대" : change <= -10 ? "완화" : "보합";
+        let text = `하이일드 스프레드 ${mmdd(hy.asOf)} ${hy.value.toFixed(2)}%p` + (change === null ? "" : `로 1주 ${bpText(change)}`);
+        if (change !== null && tenWeek !== null) {
+            text += tenWeek < 0 && change > 0 ? " · 국채금리 하락(1주 " + bpText(tenWeek) + ")이 저신용 기업 조달비용 완화로 이어지지 않음"
+                : tenWeek < 0 && change <= 0 ? " · 국채금리 하락과 스프레드 안정으로 저신용 조달비용 완화"
+                : tenWeek >= 0 && change > 0 ? " · 국채금리와 스프레드 동반 상승으로 저신용 조달비용 확대"
+                : " · 스프레드 축소가 국채금리 상승을 일부 상쇄";
+        }
+        lines.push(["저신용", text + " · 웹 확인 수기"]);
+        basis.push(`하이일드 ${mmdd(hy.asOf)}(웹 확인 수기)`);
+    }
+    // 주택 · 주택대출 금리(수동) + MBS 분기 잔액
+    if (mortgage.length >= 2) {
+        const [day, rate] = mortgage.at(-1), change = (rate - mortgage.at(-2)[1]) * 100;
+        const mbs = quarterChange(z1.mortgagePools);
+        states.housing = rate >= 6.5 && change >= 0 ? "지속" : change <= -10 || rate < 6 ? "완화" : "지속";
+        let text = `30년 고정 주택대출 ${mmdd(day)} ${rate.toFixed(2)}%로 전주 대비 ${bpText(change)}`;
+        if (mbs !== null) text = `${creditQuarter(z1.mortgagePools.at(-1)[0])} MBS 잔액 전분기 대비 ${pct1(mbs)} · ` + text;
+        text += states.housing === "완화" ? " · 구매·대환 부담 완화" : rate >= 6.5 ? " · 6.5% 이상으로 구매·대환 부담 지속" : " · 구매·대환 부담 보합";
+        lines.push(["주택", text]);
+        basis.push(`주택대출 ${mmdd(day)}(수동)`);
+    }
+    if (!lines.length) return;
+    node.replaceChildren();
+    for (const [label, text] of lines) { const li = element(node, "li"); element(li, "strong", label); li.append(" · " + text); }
+    const word = {완화:"부담 완화", 확대:"부담 확대", 보합:"보합", 지속:"부담 지속", 미확인:"미확인"};
+    const head = [states.ig && "우량채 " + word[states.ig], states.hy && "저신용 " + word[states.hy], states.housing && "주택 " + word[states.housing]].filter(Boolean);
+    byId("us-credit-reading").textContent = "핵심 코멘트 · " + head.join(", ");
+    if (z1.netIssuance?.length) basis.push(`Z.1 ${creditQuarter(z1.netIssuance.at(-1)[0])}`);
+    byId("us-credit-reading-basis").textContent = "코멘트 자동 작성 · " + basis.join(" · ");
+}
+
 function renderUsCredit() {
     renderUsEquityLens();
     renderUsCreditRates();
     renderUsCreditSpreads();
+    renderUsCreditComments();
     const balances=byId("us-credit-balances");
     const issuance=byId("us-credit-net-issuance");
     balances.replaceChildren();
