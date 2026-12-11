@@ -554,8 +554,11 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <h3 id="us-oil-title">국제유가 · WTI·브렌트 현물</h3>
 <p id="us-oil-summary" class="note"></p>
 <div id="us-oil-charts"></div>
-<p class="note">판정 규칙 · 10년 금리 20거래일 ±15bp · 신용스프레드 3개월 ±10bp · 유가 50거래일 평균 대비 ±5% · 근원·주거비 전월비 방향 · ISM 50 기준 · 거시 판단 참고용이며 매수·매도 신호가 아닙니다.</p>
-<p class="note">자동 수집 · <a href="https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm">EIA 현물유가</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">미 재무부 국채금리</a> · <a href="https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html">연준 GZ·EBP</a> · BLS·ISM·FOMC 원문 · S&amp;P 500은 지수사 저작물이라 자동 수집하지 않고 위 상단의 출처 표시 수동 입력값을 씁니다.</p>
+<h3>고용·실질금리·금융 스트레스·달러</h3>
+<div id="us-extra-charts"></div>
+<p class="note">판정 규칙 · 10년 명목·실질금리 20거래일 ±15bp · GZ 3개월 ±10bp · 하이일드 1주 ±10bp · 유가 50거래일 평균 대비 ±5% · 달러 ±1.5% · 고용 3개월 평균 +5만 명 이상·당월 증가·실업률 비상승이면 지지, 실업률 3개월 저점 대비 +0.3%p면 부담 · 실업수당 청구 전년 대비 +10%/−5% · OFR 스트레스 0 기준 · VIX 20/25 · 선행 P/E 10년 평균 ±1 · 금리선물 인상·인하 확률 50% · 근원·주거비 전월비 방향 · ISM 50 기준 · 거시 판단 참고용이며 매수·매도 신호가 아닙니다.</p>
+<p class="note">자동 수집(공공 자료) · <a href="https://www.bls.gov/news.release/empsit.toc.htm">BLS 고용</a> · <a href="https://oui.doleta.gov/unemploy/claims.asp">노동부 실업수당 청구</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">재무부 명목</a>·<a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve">실질금리</a> · <a href="https://www.financialresearch.gov/financial-stress-index/">OFR 금융 스트레스</a> · <a href="https://www.federalreserve.gov/releases/h10/">연준 H.10 달러</a> · <a href="https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm">EIA 현물유가</a> · <a href="https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html">연준 GZ·EBP</a> · BLS·ISM·FOMC 원문</p>
+<p class="note">웹 확인 수기(라이선스 자료 · 하루 값만 출처와 함께 표시) · S&amp;P 500 종가·이동평균, 금리선물 확률, VIX, 하이일드 스프레드, 선행 P/E · 확인 출처 <span id="us-lens-manual-sources"></span></p>
 </section>
 <section aria-labelledby="us-cpi-title">
 <h2 id="us-cpi-title">월별 CPI</h2>
@@ -4070,6 +4073,37 @@ function renderUsEquityLens() {
         add("물가 · CPI", "미확인", "CPI 자동 수집 자료 없음", "미확인", "");
         check("근원·주거비 둔화", "review", "CPI 자료 미확인");
     }
+    const market = usEquity().market || {};
+    const sourceNote = block => block?.asOf ? `${mmdd(block.asOf)} · 웹 확인 수기` : "";
+
+    // 고용(BLS 월간 · 노동부 주간)
+    const payrolls = liveCreditSeries("payrolls"), unrate = liveCreditSeries("unrate");
+    if (payrolls && payrolls.points.length >= 4 && unrate && unrate.points.length >= 4) {
+        const p = payrolls.points, u = unrate.points;
+        const monthly = (p.at(-1)[1] - p.at(-2)[1]), avg3 = (p.at(-1)[1] - p.at(-4)[1]) / 3;
+        const low3 = Math.min(...u.slice(-4, -1).map(point => point[1]));
+        const rise = u.at(-1)[1] - low3;
+        const impact = rise >= 0.3 ? "부담" : avg3 >= 50 && monthly > 0 && rise <= 0 ? "지지" : "중립";
+        const month = date => `${Number(date.slice(5, 7))}월`;
+        add("고용 · 비농업 고용·실업률", `${monthly >= 0 ? "+" : "−"}${Math.abs(Math.round(monthly))}천 명 · 실업률 ${u.at(-1)[1].toFixed(1)}%`,
+            `${month(p.at(-1)[0])} 고용 증감 · 3개월 평균 ${avg3 >= 0 ? "+" : "−"}${Math.abs(Math.round(avg3))}천 명 · 실업률 ${u.at(-4)[1].toFixed(1)}% → ${u.at(-1)[1].toFixed(1)}% · 실업률이 3개월 저점보다 0.3%p 이상 오르면 경기 둔화 신호`,
+            impact, usMacroMonth(p.at(-1)[0].slice(0, 7)));
+        check("고용 유지(실업률 3개월 저점 대비 +0.3%p 미만)", rise < 0.3 ? "met" : "unmet", `실업률 ${u.at(-1)[1].toFixed(1)}% · 3개월 저점 ${low3.toFixed(1)}%`);
+    } else add("고용 · 비농업 고용·실업률", "미확인", "BLS 자동 수집 자료 없음", "미확인", "");
+    const claimSeries = liveCreditSeries("claims");
+    if (claimSeries && claimSeries.points.length >= 56) {
+        const c = claimSeries.points;
+        const avg = rows4 => rows4.reduce((sum, point) => sum + point[1], 0) / rows4.length;
+        const recent = avg(c.slice(-4));
+        const target = Date.parse(c.at(-1)[0]) - 364 * 864e5;
+        const index = c.findIndex(point => Math.abs(Date.parse(point[0]) - target) <= 3 * 864e5);
+        const yoy = index >= 3 ? (recent / avg(c.slice(index - 3, index + 1)) - 1) * 100 : null;
+        const impact = yoy === null ? "미확인" : yoy >= 10 ? "부담" : yoy <= -5 ? "지지" : "중립";
+        add("고용 · 신규 실업수당 청구", `4주 평균 ${Math.round(recent / 1000).toLocaleString("ko-KR")}천 건`,
+            `${yoy === null ? "전년 비교 자료 부족" : "전년 같은 4주 대비 " + signedPct(yoy)} · 주별 합계(계절조정 전) · 해고 증가는 경기 둔화 선행 신호`,
+            impact, mmdd(c.at(-1)[0]) + " 주");
+        check("실업수당 청구 안정(전년 대비 +10% 미만)", yoy === null ? "review" : yoy < 10 ? "met" : "unmet", yoy === null ? "자료 부족" : `4주 평균 전년 대비 ${signedPct(yoy)}`);
+    } else add("고용 · 신규 실업수당 청구", "미확인", "노동부 주간 자료 없음", "미확인", "");
 
     // 경기(ISM)·제조업 가격
     const ism = lensRelease("ism")?.values;
@@ -4097,7 +4131,21 @@ function renderUsEquityLens() {
             `${fomc.action === "raise" ? "인상" : fomc.action === "cut" ? "인하" : "동결"} ${fomc.changeBp ? fomc.changeBp + "bp" : ""}${nextYear ? ` · 점도표 ${nextYear}년 말 중간값 ${medians[nextYear]}%` : ""} · 할인율 상승은 주식 가치평가에 부담`,
             impact, lensRelease("fomc")?.period?.replaceAll("-", ".") || "");
     } else add("통화정책 · FOMC", "미확인", "FOMC 자동 수집 자료 없음", "미확인", "");
-    check("금리선물의 추가 인상 기대 후퇴", "review", "자동 수집 자료 없음 · CME FedWatch에서 확인");
+    const fed = market.fedwatch;
+    if (fed && Number.isFinite(fed.hikeProb)) {
+        const cut = fed.cutProb || 0;
+        const impact = fed.hikeProb >= 50 ? "부담" : cut >= 50 ? "지지" : "중립";
+        const prev = Number.isFinite(fed.prevHikeProb) ? ` · ${mmdd(fed.prevAsOf)} ${fed.prevHikeProb.toFixed(1)}% → ${fed.hikeProb.toFixed(1)}%` : "";
+        add("금리 기대 · 금리선물(FedWatch)", `${mmdd(fed.meeting)} 인상 ${fed.hikeProb.toFixed(1)}%`,
+            `동결 ${fmt(fed.holdProb, 1)}% · 인하 ${fmt(cut, 1)}%${prev} · 시장이 다음 회의 결과로 가격에 반영한 확률`,
+            impact, sourceNote(fed));
+        const fading = Number.isFinite(fed.prevHikeProb) ? fed.hikeProb < fed.prevHikeProb : null;
+        check("금리선물의 추가 인상 기대 후퇴", fading === null ? "review" : fading ? "met" : "unmet",
+            `${mmdd(fed.meeting)} 회의 인상 확률 ${prev ? prev.slice(3) : fed.hikeProb.toFixed(1) + "%"} · 웹 확인 수기`);
+    } else {
+        add("금리 기대 · 금리선물(FedWatch)", "미확인", "수기 입력 없음 · CME FedWatch에서 확인", "미확인", "");
+        check("금리선물의 추가 인상 기대 후퇴", "review", "수기 입력 없음 · CME FedWatch에서 확인");
+    }
 
     // 장기금리(10년)
     const ten = liveCreditSeries("ust10y"), two = liveCreditSeries("ust2y");
@@ -4115,6 +4163,18 @@ function renderUsEquityLens() {
         add("장기금리 · 미 국채 10년", "미확인", "국채금리 자동 수집 자료 없음", "미확인", "");
         check("10년 금리 하락", "review", "자료 미확인");
     }
+    const real = liveCreditSeries("real10y");
+    if (real && real.points.length > 21 && ten) {
+        const r = real.points, last = r.at(-1), base = r.at(-21);
+        const nominal = new Map(ten.points);
+        const breakeven = day => nominal.has(day) ? nominal.get(day) - (r.find(point => point[0] === day)?.[1] ?? NaN) : NaN;
+        const change = (last[1] - base[1]) * 100;
+        const be = breakeven(last[0]), beBase = breakeven(base[0]);
+        const impact = change <= -15 ? "지지" : change >= 15 ? "부담" : "중립";
+        add("실질금리 · 10년 TIPS", fmt(last[1]) + "%",
+            `20거래일 ${bpText(change)} · 기대인플레이션(10년 명목−실질) ${fmt(be)}%${Number.isFinite(beBase) ? ` (${bpText((be - beBase) * 100)})` : ""} · 실질금리 상승은 성장주 가치평가에 부담`,
+            impact, mmdd(last[0]));
+    } else add("실질금리 · 10년 TIPS", "미확인", "재무부 실질금리 자료 없음", "미확인", "");
 
     // 신용스프레드(GZ, 월간)
     const gz = liveCreditSeries("gz"), ebpSeries = liveCreditSeries("ebp");
@@ -4126,11 +4186,33 @@ function renderUsEquityLens() {
         add("신용 · 회사채 스프레드(GZ)", fmt(last[1]) + "%p",
             `3개월 ${bpText(change3)} · 전월 ${bpText(change1)}${ebpLast ? ` · 초과 채권 프리미엄 ${fmt(ebpLast[1])}%p(음수면 위험 선호 유지)` : ""}`,
             impact, last[0].slice(0, 7).replace("-", "."));
-        check("신용스프레드 축소", change1 < 0 ? "met" : "unmet", `GZ 전월 ${bpText(change1)}(${last[0].slice(0, 7)}) · 하이일드 일간 스프레드는 미수집`);
+        if (!Number.isFinite(market.hyOas?.value)) check("신용스프레드 축소", change1 < 0 ? "met" : "unmet", `GZ 전월 ${bpText(change1)}(${last[0].slice(0, 7)}) · 하이일드 수기 입력 없음`);
     } else {
         add("신용 · 회사채 스프레드(GZ)", "미확인", "신용스프레드 자동 수집 자료 없음", "미확인", "");
-        check("신용스프레드 축소", "review", "자료 미확인");
+        if (!Number.isFinite(market.hyOas?.value)) check("신용스프레드 축소", "review", "자료 미확인");
     }
+    const hy = market.hyOas;
+    if (hy && Number.isFinite(hy.value)) {
+        const change = Number.isFinite(hy.weekAgo) ? (hy.value - hy.weekAgo) * 100 : null;
+        const impact = change === null ? "중립" : change >= 10 ? "부담" : change <= -10 ? "지지" : "중립";
+        add("신용 · 하이일드 스프레드", fmt(hy.value) + "%p",
+            `${change === null ? "" : `${mmdd(hy.weekAgoDate)} ${fmt(hy.weekAgo)}%p 대비 ${bpText(change)} · `}저신용 기업 조달 비용 · ICE BofA OAS`,
+            impact, sourceNote(hy));
+        check("하이일드 스프레드 축소", change === null ? "review" : change < 0 ? "met" : "unmet",
+            change === null ? "비교값 없음" : `1주 ${bpText(change)} · ${mmdd(hy.asOf)} 기준 · 웹 확인 수기`);
+    } else add("신용 · 하이일드 스프레드", "미확인", "수기 입력 없음", "미확인", "");
+    const stress = liveCreditSeries("fsi");
+    if (stress && stress.points.length > 21) {
+        const s = stress.points, last = s.at(-1), change = last[1] - s.at(-21)[1];
+        const parts = siteData.usCredit?.fsiParts;
+        const impact = last[1] > 0 || change >= 1 ? "부담" : last[1] <= 0 && change < 0.5 ? "지지" : "중립";
+        const partText = parts && parts.date === last[0]
+            ? ` · 신용 ${fmt(parts.Credit)} · 변동성 ${fmt(parts.Volatility)} · 주식 가치 ${fmt(parts["Equity valuation"])}` : "";
+        add("금융여건 · OFR 금융 스트레스", fmt(last[1]),
+            `0=장기 평균, 음수면 스트레스 낮음 · 20거래일 ${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)}${partText}`,
+            impact, mmdd(last[0]));
+        check("금융 스트레스 평균 이하(OFR FSI < 0)", last[1] < 0 ? "met" : "unmet", `${fmt(last[1])} · 20거래일 ${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)}`);
+    } else add("금융여건 · OFR 금융 스트레스", "미확인", "OFR 자료 없음", "미확인", "");
 
     // 유가(WTI·브렌트)
     const wti = liveCreditSeries("wti"), brent = liveCreditSeries("brent");
@@ -4168,6 +4250,58 @@ function renderUsEquityLens() {
         period:series.points[0][0] + " ~ " + series.points.at(-1)[0],
         points:series.points.map(([date, value]) => ({date, value})),
     })), date => date, date => date.slice(5));
+
+    // 달러(연준 H.10)
+    const usd = liveCreditSeries("dollar");
+    if (usd && usd.points.length > 21) {
+        const d = oilStat(usd);
+        const impact = d.gap >= 1.5 ? "부담" : d.gap <= -1.5 ? "지지" : "중립";
+        add("달러 · 광의 달러지수", fmt(d.last[1]),
+            `50거래일 평균 대비 ${signedPct(d.gap)} · 1개월 ${signedPct(d.month)} · 달러 강세는 미국 기업 해외이익·신흥국 자금에 부담`,
+            impact, mmdd(d.last[0]));
+    } else add("달러 · 광의 달러지수", "미확인", "연준 H.10 자료 없음", "미확인", "");
+
+    // 변동성(VIX) · 밸류에이션(선행 P/E) · 수기
+    const vix = market.vix;
+    if (vix && Number.isFinite(vix.close)) {
+        const impact = vix.close > 25 ? "부담" : vix.close < 20 ? "지지" : "중립";
+        add("변동성 · VIX", fmt(vix.close),
+            `${Number.isFinite(vix.changePct) ? `전일 대비 ${signedPct(vix.changePct)} · ` : ""}20 미만 안정 · 25 초과 불안 구간`,
+            impact, sourceNote(vix));
+        check("변동성 진정(VIX 20 미만)", vix.close < 20 ? "met" : "unmet", `${fmt(vix.close)} · ${mmdd(vix.asOf)} · 웹 확인 수기`);
+    } else add("변동성 · VIX", "미확인", "수기 입력 없음", "미확인", "");
+    const valuation = market.valuation;
+    if (valuation && Number.isFinite(valuation.forwardPE)) {
+        const gap = Number.isFinite(valuation.avg10y) ? valuation.forwardPE - valuation.avg10y : null;
+        const impact = gap === null ? "중립" : gap <= -1 ? "지지" : gap >= 1 ? "부담" : "중립";
+        add("밸류에이션 · S&P 500 선행 P/E", fmt(valuation.forwardPE, 1) + "배",
+            `5년 평균 ${fmt(valuation.avg5y, 1)} · 10년 평균 ${fmt(valuation.avg10y, 1)}${Number.isFinite(valuation.epsGrowthNextYear) ? ` · ${valuation.nextYear}년 EPS 증가율 전망 ${signedPct(valuation.epsGrowthNextYear)}` : ""} · 평균보다 낮으면 하락 완충 여지(애널리스트 전망 기준)`,
+            impact, sourceNote(valuation));
+    } else add("밸류에이션 · S&P 500 선행 P/E", "미확인", "수기 입력 없음", "미확인", "");
+
+    const manualSources = byId("us-lens-manual-sources");
+    if (manualSources) {
+        manualSources.replaceChildren();
+        Object.values(market).flatMap(block => block?.sources || []).forEach((source, index) => {
+            if (index) manualSources.append(" · ");
+            element(manualSources, "a", source.label).href = source.url;
+        });
+        if (!manualSources.childElementCount) manualSources.textContent = "없음";
+    }
+
+    // 추가 지표 차트(공공 자료)
+    const extra = byId("us-extra-charts");
+    if (extra) {
+        extra.replaceChildren();
+        const specs = [["신규 실업수당 청구(주별 합계·계절조정 전)", "claims", "미 노동부 · 주간", "건"], ["미 국채 10년 실질금리", "real10y", "미 재무부 · 일간", "%"],
+                       ["OFR 금융 스트레스 지수", "fsi", "미 재무부 OFR · 일간", "0=평균"], ["광의 달러지수", "dollar", "연준 H.10 · 일간", "지수"]];
+        const ready = specs.map(([metric, key, provider, unit]) => [metric, liveCreditSeries(key), provider, unit]).filter(([, series]) => series);
+        if (ready.length) renderSeriesCharts(extra, ready.map(([metric, series, provider, unit]) => ({
+            metric, provider, unit, basis:"관측치",
+            period:series.points[0][0] + " ~ " + series.points.at(-1)[0],
+            points:series.points.slice(-26 * (series.frequency === "주간" ? 1 : 2.5)).map(([date, value]) => ({date, value})),
+        })), date => date, date => date.slice(5));
+    }
 
     // 주가 추세(S&P 500, 수기 입력)
     const eq = usEquity();
