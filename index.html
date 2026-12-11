@@ -518,14 +518,16 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <li><strong>저신용</strong> · 같은 날 하이일드 스프레드 확대와 유통수익률 보합. 국채금리 하락이 저신용 회사채 비용 완화로 이어지는 흐름 미확인.</li>
 <li><strong>주택</strong> · 2분기 MBS 잔액 증가에도 12월 10일 신규 주택대출 금리 7.23%로 전주 대비 상승. 구매·대환 부담 지속.</li>
 </ul>
+<p class="note" id="us-credit-reading-basis">코멘트 작성 기준 · 국채금리 12.09 · 주택대출 12.10 · 수동 작성</p>
 <p class="note">기업 조달 개선 확인 조건 · 하이일드 스프레드 축소와 유통수익률 동반 하락 · <a href="https://fred.stlouisfed.org/series/BAMLC0A0CMEY">투자등급 유통수익률</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2EY">하이일드 유통수익률</a></p>
 </section>
 <section aria-labelledby="us-credit-rates-title">
 <h3 id="us-credit-rates-title">미국 금리 동향</h3>
-<p><strong>기준금리 4.00–4.25%</strong> · 12.09 +25bp<br><strong>미 국채 2년 4.78% · 10년 4.92%</strong> · 12.09 전일 대비 각각 −5bp, −9bp<br><strong>30년 고정 주택대출 7.23%</strong> · 12.10 전주 대비 +2bp</p>
+<p id="us-credit-rate-summary"><strong>기준금리 4.00–4.25%</strong> · 12.09 +25bp<br><strong>미 국채 2년 4.78% · 10년 4.92%</strong> · 12.09 전일 대비 각각 −5bp, −9bp<br><strong>30년 고정 주택대출 7.23%</strong> · 12.10 전주 대비 +2bp</p>
+<p id="us-credit-rate-status" class="note"></p>
 <div id="us-credit-rates"></div>
 <p class="note">2년물 · 연준 정책 기대에 민감 / 10년물 · 장기 조달비용 기준 / 주택대출 · 신규 대출 주간 평균</p>
-<p class="note"><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm">연준</a> · <a href="https://www.goodman-macro.com/en/articles/20261210-main/">12.08–09 국채금리</a> · <a href="https://www.freddiemac.com/pmms/pmms_archives">Freddie Mac 주택대출</a></p>
+<p class="note"><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">연준 FOMC 성명</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">미 재무부 국채금리</a> · <a href="https://www.freddiemac.com/pmms">Freddie Mac PMMS 주택대출</a>(수동 입력 · 약관상 자동 수집 보류)</p>
 </section>
 <section aria-labelledby="credit-balances-title">
 <h3 id="credit-balances-title">분기별 잔액</h3>
@@ -542,7 +544,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 </section>
 <section aria-labelledby="credit-spreads-title">
 <h3 id="credit-spreads-title">회사채 신용스프레드</h3>
-<p>국채 대비 회사채 추가 금리 · 10월 연준 추정 스프레드 1.00%p로 9월 0.93%p 대비 확대 · 초과 채권 프리미엄 −0.27%p로 장기 평균 아래</p>
+<p id="us-credit-spread-summary">국채 대비 회사채 추가 금리 · 10월 연준 추정 스프레드 1.00%p로 9월 0.93%p 대비 확대 · 초과 채권 프리미엄 −0.27%p로 장기 평균 아래</p>
 <div id="us-credit-spread-charts"></div>
 <script id="us-credit-spread-data" type="application/json">[["2025-11-01",0.9452,-0.1973],["2025-12-01",0.9095,-0.2062],["2026-01-01",0.8558,-0.2572],["2026-02-01",0.974,-0.2554],["2026-03-01",1.0323,-0.2606],["2026-04-01",0.9206,-0.198],["2026-05-01",0.8349,-0.3718],["2026-06-01",0.8621,-0.2834],["2026-07-01",0.8415,-0.3081],["2026-08-01",0.8794,-0.2245],["2026-09-01",0.9269,-0.3834],["2026-10-01",1.0046,-0.2653]]</script>
 <p class="note">연준 GZ 월간 추정치 · 초과 채권 프리미엄은 예상 부도 손실을 제외한 추가 위험 보상 · <a href="https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/files/ebp_csv.csv">연준 원자료</a></p>
@@ -3744,24 +3746,89 @@ const usCreditRates = [
     ["30년 고정 주택대출", "Freddie Mac PMMS · 주간", [["2026-11-19",7.28],["2026-11-25",7.21],["2026-12-03",7.21],["2026-12-10",7.23]]],
 ];
 
-function renderUsCredit() {
+// us-credit/data.json(GitHub Actions 자동 수집)이 있으면 그 관측치를, 없으면 위 내장 값을 쓴다.
+function liveCreditSeries(key) {
+    const row = siteData.usCredit?.series?.[key];
+    const points = Array.isArray(row?.points) ? row.points.filter(([date, value]) => validBandDate(date) && Number.isFinite(value)) : [];
+    return points.length >= 2 ? {...row, points} : null;
+}
+
+const bpText = value => (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(Math.round(value)) + "bp";
+const mmdd = date => date.slice(5).replace("-", ".");
+const pctText = (value, digits = 2) => value.toFixed(digits);
+
+function renderUsCreditRates() {
+    const embedded = Object.fromEntries(usCreditRates.map(([metric, provider, rows]) => [metric, {provider, rows}]));
+    const live2 = liveCreditSeries("ust2y"), live10 = liveCreditSeries("ust10y");
+    const treasury = [["미 국채 2년", live2], ["미 국채 10년", live10]].map(([metric, live]) => live
+        ? {metric, provider:"미 재무부 · 일간", rows:live.points, live}
+        : {metric, provider:embedded[metric].provider + " · 내장 자료", rows:embedded[metric].rows});
+    const mortgage = {metric:"30년 고정 주택대출", provider:embedded["30년 고정 주택대출"].provider + " · 수동 입력", rows:embedded["30년 고정 주택대출"].rows};
     const rates = byId("us-credit-rates");
-    if (!rates.childElementCount) {
-        renderSeriesCharts(rates, usCreditRates.map(([metric, provider, rows]) => ({
-            metric, provider, unit:"%", basis:"관측치",
-            period:rows[0][0] + " ~ " + rows.at(-1)[0],
-            points:rows.map(([date, value]) => ({date, value})),
-        })), date => date, date => date.slice(5));
+    rates.replaceChildren();
+    renderSeriesCharts(rates, [...treasury, mortgage].map(({metric, provider, rows}) => ({
+        metric, provider, unit:"%", basis:"관측치",
+        period:rows[0][0] + " ~ " + rows.at(-1)[0],
+        points:rows.map(([date, value]) => ({date, value})),
+    })), date => date, date => date.slice(5));
+
+    const summary = byId("us-credit-rate-summary");
+    const policy = siteData.usCredit?.policy;
+    const [two, ten] = treasury.map(item => item.rows);
+    if (siteData.usCredit && policy?.range?.length === 2 && live2 && live10) {
+        const [low, high] = policy.range;
+        const decided = String(policy.decidedAt || "").slice(0, 10);
+        const day = two.at(-1)[0];
+        const sameDay = ten.at(-1)[0] === day && two.at(-2)[0] === ten.at(-2)[0];
+        const mortgageRows = mortgage.rows;
+        const strong = (parent, text) => element(parent, "strong", text);
+        summary.replaceChildren();
+        strong(summary, `기준금리 ${pctText(low)}–${pctText(high)}%`);
+        summary.append(` · ${decided ? mmdd(decided) + " " : ""}${Number.isFinite(policy.changeBp) ? (policy.changeBp ? bpText(policy.action === "cut" ? -policy.changeBp : policy.changeBp) : "동결") : ""}`);
+        element(summary, "br");
+        strong(summary, `미 국채 2년 ${pctText(two.at(-1)[1])}% · 10년 ${pctText(ten.at(-1)[1])}%`);
+        summary.append(sameDay
+            ? ` · ${mmdd(day)} 전 거래일 대비 각각 ${bpText((two.at(-1)[1] - two.at(-2)[1]) * 100)}, ${bpText((ten.at(-1)[1] - ten.at(-2)[1]) * 100)}`
+            : ` · 2년 ${mmdd(two.at(-1)[0])} · 10년 ${mmdd(ten.at(-1)[0])}`);
+        element(summary, "br");
+        strong(summary, `30년 고정 주택대출 ${pctText(mortgageRows.at(-1)[1])}%`);
+        summary.append(` · ${mmdd(mortgageRows.at(-1)[0])} 전주 대비 ${bpText((mortgageRows.at(-1)[1] - mortgageRows.at(-2)[1]) * 100)} · 수동 입력`);
     }
+    const status = byId("us-credit-rate-status");
+    const live = siteData.usCredit;
+    if (!live) status.textContent = siteData.loaded ? "자동 수집 자료를 읽지 못해 내장 자료로 표시" : "";
+    else {
+        const delayed = ["ust2y", "ust10y"].filter(key => live.series?.[key]?.status === "delayed");
+        status.textContent = "국채금리 자동 수집 · 마지막 확인 " + (live.run?.at ? usMacroTime(live.run.at) : "미확인") +
+            (delayed.length ? " · 갱신 지연(마지막 확인 자료 유지)" : "") + " · 기준금리는 FOMC 성명 자동 수집값";
+    }
+}
+
+function renderUsCreditSpreads() {
+    const embeddedRows = JSON.parse(byId("us-credit-spread-data").textContent);
+    const gz = liveCreditSeries("gz"), ebp = liveCreditSeries("ebp");
+    const rows = gz && ebp
+        ? gz.points.slice(-12).map(([date, value]) => [date, value, ebp.points.find(point => point[0] === date)?.[1] ?? null])
+        : embeddedRows;
     const spreadCharts = byId("us-credit-spread-charts");
-    if (!spreadCharts.childElementCount) {
-        const rows = JSON.parse(byId("us-credit-spread-data").textContent);
-        renderSeriesCharts(spreadCharts, ["회사채 신용스프레드", "초과 채권 프리미엄"].map((metric, index) => ({
-            metric, provider:"연준 연구자료", basis:"GZ 월간 추정치", unit:"%p",
-            period:rows[0][0].slice(0,7) + " ~ " + rows.at(-1)[0].slice(0,7),
-            points:rows.map(([date, ...values]) => ({date, value:values[index]})),
-        })), date => date.slice(0,7), date => date.slice(5,7) + "월");
-    }
+    spreadCharts.replaceChildren();
+    renderSeriesCharts(spreadCharts, ["회사채 신용스프레드", "초과 채권 프리미엄"].map((metric, index) => ({
+        metric, provider:"연준 연구자료" + (gz && ebp ? "" : " · 내장 자료"), basis:"GZ 월간 추정치", unit:"%p",
+        period:rows[0][0].slice(0,7) + " ~ " + rows.at(-1)[0].slice(0,7),
+        points:rows.map(([date, ...values]) => ({date, value:values[index]})),
+    })), date => date.slice(0,7), date => date.slice(5,7) + "월");
+    if (!(gz && ebp)) return;
+    const [lastDate, last, lastEbp] = rows.at(-1), [prevDate, prev] = rows.at(-2);
+    const month = date => Number(date.slice(5, 7)) + "월";
+    const move = last - prev >= 0.005 ? "확대" : prev - last >= 0.005 ? "축소" : "보합";
+    const summary = byId("us-credit-spread-summary");
+    summary.textContent = `국채 대비 회사채 추가 금리 · ${month(lastDate)} 연준 추정 스프레드 ${last.toFixed(2)}%p로 ${month(prevDate)} ${prev.toFixed(2)}%p 대비 ${move}` +
+        (Number.isFinite(lastEbp) ? ` · 초과 채권 프리미엄 ${lastEbp < 0 ? "−" : ""}${Math.abs(lastEbp).toFixed(2)}%p${lastEbp < 0 ? "로 장기 평균(0) 아래" : lastEbp > 0 ? "로 장기 평균(0) 위" : ""}` : "");
+}
+
+function renderUsCredit() {
+    renderUsCreditRates();
+    renderUsCreditSpreads();
     const balances=byId("us-credit-balances");
     const issuance=byId("us-credit-net-issuance");
     balances.replaceChildren();
@@ -4169,8 +4236,9 @@ async function loadSiteData() {
             return response.ok ? await response.json() : null;
         } catch { return null; }
     };
-    const [prices,fundamentals,consensus,policy]=await Promise.all(
-        ["prices/data.json","fundamentals/data.json","consensus/data.json","policy/buy-policy.json"].map(get));
+    const [prices,fundamentals,consensus,policy,usCreditRates]=await Promise.all(
+        ["prices/data.json","fundamentals/data.json","consensus/data.json","policy/buy-policy.json","us-credit/data.json"].map(get));
+    if(usCreditRates?.schemaVersion===1) siteData.usCredit=usCreditRates;
     if(prices?.schemaVersion===1) { siteData.prices=prices; applyPriceData(prices); }
     if(fundamentals?.schemaVersion===1) siteData.fundamentals=fundamentals;
     if(consensus?.schemaVersion===1) siteData.consensus=consensus;
