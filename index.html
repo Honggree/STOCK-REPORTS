@@ -517,7 +517,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <h2 id="us-trend">하락 추세 유지 · 반등 전환 미확인</h2>
 <p id="us-trend-price">S&amp;P 500 <strong>7,046.57</strong> · <strong class="research-negative">−2.91%</strong> · 직전 거래일 50일·200일선 하회</p>
 <h3>핵심 코멘트</h3>
-<ul>
+<ul id="us-trend-comments">
 <li>정제유·IT 가격 하락으로 물가 우려 일부 완화</li>
 <li>주거비 재가속·연준 인상·S&amp;P 500 주요 이동평균선 하회로 긴축과 증시 약세 우려 지속</li>
 <li>ISM 신규 주문 확대와 낮은 고객 재고에 따른 제조업 재고 보충 가능성</li>
@@ -525,7 +525,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <div class="macro-scenarios">
 <section aria-labelledby="us-rebound">
 <h3 id="us-rebound">반등하려면?</h3>
-<ul>
+<ul id="us-rebound-list">
 <li>근원·주거비 둔화 지속과 금리선물의 추가 인상 기대 후퇴</li>
 <li>S&amp;P 500 50일선 회복과 하이일드 스프레드 축소</li>
 </ul>
@@ -538,6 +538,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 </ul>
 </section>
 </div>
+<p class="note" id="us-trend-comment-basis">코멘트 작성 기준 · 수동 작성</p>
 <p class="note">점도표는 연준 전망 · 선물은 시장 기대 · CPI 발표 전후 동일 기준 선물 비교 미확인 · <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html">CME FedWatch</a></p>
 <p class="note"><span id="us-trend-sources"><a href="https://apnews.com/article/e236400c210bfe20ab0fd642a35c89a8">S&amp;P 500 종가</a> · <a href="https://streetstats.finance/markets/breadth-momentum/SP500">12.09 이동평균</a></span> · <a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm">연준 점도표</a></p>
 </section>
@@ -563,15 +564,15 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <section aria-labelledby="us-cpi-title">
 <h2 id="us-cpi-title">월별 CPI</h2>
 <div id="us-cpi-charts" class="macro-charts"></div>
-<p><strong>완화 신호</strong> · 휘발유 −8.6% · 연료유 −12.0% · IT 상품 −0.1% · 근원 CPI +0.2%</p>
-<p><strong>긴축 부담</strong> · 주거비 +0.4% · 연준 25bp 인상 · 기준금리 4.00–4.25% · 2027년 말 점도표 중간값 4.6%</p>
-<p class="note">물가 증감률 · 전월비 · 컴퓨터·주변기기·스마트홈만 비계절조정 · 11월 전년비 헤드라인 +3.7%, 근원 +2.9%, 주거비 +3.7%, 에너지 +13.9% · <a href="https://www.bls.gov/news.release/cpi.htm">BLS</a></p>
+<p id="us-cpi-ease"><strong>완화 신호</strong> · 휘발유 −8.6% · 연료유 −12.0% · IT 상품 −0.1% · 근원 CPI +0.2%</p>
+<p id="us-cpi-burden"><strong>긴축 부담</strong> · 주거비 +0.4% · 연준 25bp 인상 · 기준금리 4.00–4.25% · 2027년 말 점도표 중간값 4.6%</p>
+<p class="note" id="us-cpi-note">물가 증감률 · 전월비 · 컴퓨터·주변기기·스마트홈만 비계절조정 · 11월 전년비 헤드라인 +3.7%, 근원 +2.9%, 주거비 +3.7%, 에너지 +13.9% · <a href="https://www.bls.gov/news.release/cpi.htm">BLS</a></p>
 </section>
 <section aria-labelledby="us-ism-title">
 <h2 id="us-ism-title">ISM 제조업 · 주문 확대와 낮은 고객 재고</h2>
 <div id="us-ism-charts" class="macro-charts"></div>
-<p><strong>경기 지지</strong> · ISM 신규 주문 56.9 · 고객 재고 42.6 · 재고 보충 가능성</p>
-<p class="note">50 기준 · 신규 주문 53.7→56.9 · 고객 재고 4개월 연속 50 미만 · 제조업체 자체 재고 51.0 · <a href="https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html">ISM 11월 발표</a></p>
+<p id="us-ism-support"><strong>경기 지지</strong> · ISM 신규 주문 56.9 · 고객 재고 42.6 · 재고 보충 가능성</p>
+<p class="note" id="us-ism-note">50 기준 · 신규 주문 53.7→56.9 · 고객 재고 4개월 연속 50 미만 · 제조업체 자체 재고 51.0 · <a href="https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html">ISM 11월 발표</a></p>
 </section>
 <section aria-labelledby="us-calendar-title">
 <h2 id="us-calendar-title">발표 예정 지표</h2>
@@ -3867,13 +3868,32 @@ const usCreditRates = [
     ["30년 고정 주택대출", "Freddie Mac PMMS · 주간", [["2026-11-19",7.28],["2026-11-25",7.21],["2026-12-03",7.21],["2026-12-10",7.23]]],
 ];
 
-// 미국 매크로 상단 · 월별 CPI·ISM 작은 차트(us-macro-data 내장 자료)
+// 수집 자료(us-credit/data.json의 cpiDetail·ismHistory)를 작은 차트 형식 [이름, 첫 달, 값들, 단위, 기준선]으로 바꾼다.
+const usIsmCharts = [["제조업 PMI", "pmi"], ["신규 주문", "newOrders"], ["고객 재고", "customersInventories"], ["제조업체 자체 재고", "inventories"], ["가격지수", "prices"]];
+function usMacroChartData() {
+    const fallback = JSON.parse(byId("us-macro-data").textContent);
+    const cpi = siteData.usCredit?.cpiDetail;
+    const ism = siteData.usCredit?.ismHistory?.months;
+    const out = {cpi:fallback.cpi, ism:fallback.ism, cpiLive:false, ismLive:false};
+    if (Array.isArray(cpi?.series) && cpi.series.every(row => row.mom?.length >= 2)) {
+        out.cpi = cpi.series.map(row => [row.label, Number(row.mom[0][0].slice(5)), row.mom.map(point => point[1]), "%", 0]);
+        out.cpiLive = true;
+    }
+    const months = ism ? Object.keys(ism).sort().slice(-6) : [];
+    if (months.length >= 2) {
+        out.ism = usIsmCharts.map(([name, key]) => [name, Number(months[0].slice(5)), months.map(month => ism[month][key]), "", 50]);
+        out.ismLive = true;
+    }
+    return out;
+}
+
+// 미국 매크로 상단 · 월별 CPI·ISM 작은 차트(자동 수집 자료, 없으면 us-macro-data 내장 자료)
 function renderUsMacroCharts() {
-    const data = JSON.parse(byId("us-macro-data").textContent);
+    const data = usMacroChartData();
     const signed = value => (value > 0 ? "+" : "") + value.toFixed(1);
     const show = (id, series) => {
         const parent = byId(id);
-        if (parent.childElementCount) return;
+        parent.replaceChildren();
         for (const [name, firstMonth, values, unit, baseline] of series) {
             const figure = element(parent, "figure");
             figure.className = "macro-chart";
@@ -4012,7 +4032,7 @@ function usEquity() {
     return live && Number.isFinite(live.close) && validBandDate(live.day) ? live : usEquityManual;
 }
 
-// 상단 판단 박스의 S&P 500 줄·추세 제목·기준일을 수기 입력 자료로 갱신한다(핵심 코멘트는 수동 작성 그대로).
+// 상단 판단 박스의 S&P 500 줄·추세 제목·기준일을 수기 입력 자료로 갱신한다(핵심 코멘트는 renderUsAutoComments).
 function renderUsTrendBox() {
     const eq = usEquity();
     const priceNode = byId("us-trend-price");
@@ -4339,6 +4359,8 @@ function renderUsEquityLens() {
     const priceTurn = !eq.below50;
     const support = count("지지"), burden = count("부담");
     const macroLabel = support > burden ? "거시 여건 개선 우위" : burden > support ? "거시 부담 우위" : "거시 여건 혼재";
+    renderUsMacroCharts();
+    renderUsAutoComments(rows, checks, fomc, eq);
     const verdict = byId("us-lens-verdict");
     verdict.replaceChildren();
     element(verdict, "strong", macroLabel + (priceTurn ? " · 주가 50일선 회복" : " · 주가 반등 전환 미확인"));
@@ -4350,6 +4372,121 @@ function renderUsEquityLens() {
     verdict.append((parts.length ? parts.join(", ") + "입니다. " : "") + (priceTurn
         ? "S&P 500이 50일선 위로 올라섰으므로 금리·신용·물가 조건이 뒤따르는지 확인이 필요합니다."
         : "S&P 500이 50일·200일선 아래라 가격 추세 전환은 아직 확인되지 않았습니다."));
+}
+
+// 상단 핵심 코멘트·반등 조건과 CPI·ISM 해설을 점검표 판정과 수집 자료로 만든다(규칙 기반 · 수동 작성 아님).
+const usLensPhrase = {
+    "물가 · CPI": ["물가 둔화", "물가 재가속"], "고용 · 비농업 고용·실업률": ["고용 견조", "실업률 상승"],
+    "고용 · 신규 실업수당 청구": ["실업수당 청구 안정", "실업수당 청구 증가"], "경기 · ISM 제조업": ["제조업 확장", "제조업 위축"],
+    "원가 · ISM 가격지수": ["제조업 가격 압력 둔화", "제조업 가격 압력 확대"], "통화정책 · FOMC": ["연준 인하", "연준 인상"],
+    "금리 기대 · 금리선물(FedWatch)": ["금리선물 인하 기대", "금리선물 추가 인상 기대"], "장기금리 · 미 국채 10년": ["장기금리 하락", "장기금리 상승"],
+    "실질금리 · 10년 TIPS": ["실질금리 하락", "실질금리 상승"], "신용 · 회사채 스프레드(GZ)": ["회사채 스프레드 축소", "회사채 스프레드 확대"],
+    "신용 · 하이일드 스프레드": ["하이일드 스프레드 축소", "하이일드 스프레드 확대"], "금융여건 · OFR 금융 스트레스": ["낮은 금융 스트레스", "금융 스트레스 상승"],
+    "에너지 · 국제유가": ["유가 하락", "유가 상승"], "달러 · 광의 달러지수": ["달러 약세", "달러 강세"],
+    "변동성 · VIX": ["변동성 진정", "변동성 확대"], "밸류에이션 · S&P 500 선행 P/E": ["선행 P/E 10년 평균 하회", "높은 밸류에이션"],
+    "주가 추세 · S&P 500": ["S&P 500 이동평균선 회복", "S&P 500 주요 이동평균선 하회"],
+};
+// 받침에 따라 조사를 고른다(으로/로 · 은/는). 'ㄹ' 받침은 '로'.
+function josa(word, withFinal, withoutFinal) {
+    const code = word.trim().slice(-1).charCodeAt(0) - 0xAC00;
+    if (code < 0 || code > 11171) return withFinal;
+    const final = code % 28;
+    return word + (final && !(withFinal === "으로" && final === 8) ? withFinal : withoutFinal);
+}
+function renderUsAutoComments(rows, checks, fomc, eq) {
+    const pct =value => (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(1) + "%";
+    const phrases = impact => rows.filter(row => row.impact === impact && usLensPhrase[row.factor])
+        .map(row => usLensPhrase[row.factor][impact === "지지" ? 0 : 1]);
+    const list = (id, items) => {
+        const node = byId(id);
+        if (!node || !items.length) return;
+        node.replaceChildren();
+        for (const item of items) element(node, "li", item);
+    };
+    const cpi = siteData.usCredit?.cpiDetail;
+    const byKey = Object.fromEntries((cpi?.series || []).map(row => [row.key, row]));
+    const last = key => byKey[key]?.mom?.at(-1)?.[1];
+    const prev = key => byKey[key]?.mom?.at(-2)?.[1];
+    const cpiMonth = cpi?.asOf ? Number(cpi.asOf.slice(5)) + "월" : "";
+    const easing = ["gasoline", "fuelOil", "energy", "itGoods"].filter(key => last(key) < 0 && !(key === "energy" && (last("gasoline") < 0 || last("fuelOil") < 0)));
+    const shelterUp = Number.isFinite(last("shelter")) && last("shelter") > prev("shelter");
+    const coreDown = Number.isFinite(last("core")) && last("core") < prev("core");
+    const ismMonths = siteData.usCredit?.ismHistory?.months || {};
+    const ismKeys = Object.keys(ismMonths).sort();
+    const ism = ismMonths[ismKeys.at(-1)], ismPrev = ismMonths[ismKeys.at(-2)];
+    const ismMonth = ismKeys.length ? Number(ismKeys.at(-1).slice(5)) + "월" : "";
+
+    // 핵심 코멘트
+    const comments = [];
+    if (cpi) {
+        comments.push(easing.length
+            ? `${cpiMonth} CPI ${easing.map(key => byKey[key].label + " " + pct(last(key))).join("·")} 하락${coreDown ? `과 근원 둔화(${pct(prev("core"))} → ${pct(last("core"))})` : ""}로 물가 우려 일부 완화`
+            : `${cpiMonth} CPI 에너지·IT 가격 하락 없음 · 근원 ${pct(prev("core"))} → ${pct(last("core"))}${coreDown ? " 둔화" : last("core") > prev("core") ? " 재가속" : " 유지"}`);
+    }
+    const burdens = phrases("부담").filter(text => text !== "물가 재가속");
+    if (shelterUp) burdens.unshift(`주거비 재가속(${pct(prev("shelter"))} → ${pct(last("shelter"))})`);
+    comments.push(burdens.length ? `${josa(burdens.slice(0, 8).join("·"), "으로", "로")} 긴축과 증시 약세 우려 지속` : "긴축·증시 약세 신호 뚜렷하지 않음");
+    if (ism && ismPrev) {
+        const ordersUp = ism.newOrders > ismPrev.newOrders;
+        comments.push(ism.pmi >= 50
+            ? `ISM 제조업 ${ism.pmi.toFixed(1)}로 확장 · 신규 주문 ${ordersUp ? "확대" : "둔화"}(${ismPrev.newOrders.toFixed(1)} → ${ism.newOrders.toFixed(1)})${ism.customersInventories < 50 ? `와 낮은 고객 재고(${ism.customersInventories.toFixed(1)})에 따른 재고 보충 가능성` : ""}`
+            : `ISM 제조업 ${ism.pmi.toFixed(1)}로 50 하회 · 신규 주문 ${ism.newOrders.toFixed(1)} · 제조업 위축 신호`);
+    }
+    const supports = phrases("지지").filter(text => !["제조업 확장", "물가 둔화"].includes(text));
+    if (supports.length) comments.push(`${josa(supports.join("·"), "은", "는")} 하락 완충 요인`);
+    list("us-trend-comments", comments);
+
+    // 반등하려면? · 아직 충족하지 못한 조건
+    const unmet = checks.filter(item => item.state === "unmet").map(item => item.label);
+    const macroUnmet = unmet.filter(label => !label.startsWith("S&P") && !label.startsWith("변동성"));
+    const marketUnmet = unmet.filter(label => label.startsWith("S&P") || label.startsWith("변동성"));
+    const rebound = [];
+    if (macroUnmet.length) rebound.push(macroUnmet.join(" · "));
+    if (marketUnmet.length) rebound.push(marketUnmet.join(" · "));
+    list("us-rebound-list", rebound.length ? rebound : ["반등 확인 조건을 모두 충족 · 50일선 위 안착 여부 확인"]);
+    const basis = byId("us-trend-comment-basis");
+    if (basis) basis.textContent = `코멘트·반등 조건 자동 작성 · 아래 점검표 판정 기준${cpiMonth ? " · CPI " + cpiMonth : ""}${ismMonth ? " · ISM " + ismMonth : ""} · S&P 500 ${mmdd(eq.day)}`;
+
+    // CPI 해설
+    if (cpi) {
+        const ease = byId("us-cpi-ease"), burden = byId("us-cpi-burden"), note = byId("us-cpi-note");
+        const down = cpi.series.filter(row => row.mom.at(-1)[1] < 0 && row.key !== "headline").map(row => `${row.label} ${pct(row.mom.at(-1)[1])}`);
+        if (coreDown || last("core") <= 0.2) down.push(`근원 CPI ${pct(last("core"))}`);
+        ease.replaceChildren();
+        element(ease, "strong", "완화 신호");
+        ease.append(" · " + (down.length ? down.join(" · ") : "없음"));
+        const up = cpi.series.filter(row => ["core", "shelter"].includes(row.key) && row.mom.at(-1)[1] > row.mom.at(-2)[1]).map(row => `${row.label} ${pct(row.mom.at(-1)[1])}`);
+        if (fomc?.range?.length === 2) {
+            const medians = fomc.fedFundsMedians || {};
+            const nextYear = Object.keys(medians).filter(key => /^\d{4}$/.test(key)).sort()[1];
+            if (fomc.action === "raise") up.push(`연준 ${fomc.changeBp}bp 인상`);
+            up.push(`기준금리 ${usMacroRate(fomc.range)}`);
+            if (nextYear) up.push(`${nextYear}년 말 점도표 중간값 ${medians[nextYear]}%`);
+        }
+        burden.replaceChildren();
+        element(burden, "strong", "긴축 부담");
+        burden.append(" · " + (up.length ? up.join(" · ") : "없음"));
+        const yoy = ["headline", "core", "shelter", "energy"].filter(key => Number.isFinite(byKey[key]?.yoy)).map(key => `${byKey[key].label} ${pct(byKey[key].yoy)}`);
+        note.replaceChildren(`물가 증감률 · 전월비(계절조정, ${cpi.series.filter(row => !row.seasonallyAdjusted).map(row => row.label).join("·")}만 비계절조정) · ${cpiMonth} 전년비(비계절조정) ${yoy.join(", ")} · BLS 지수로 계산 · `);
+        element(note, "a", "BLS").href = cpi.sourceUrl || "https://www.bls.gov/news.release/cpi.htm";
+    }
+
+    // ISM 해설
+    if (ism && ismPrev) {
+        const ordersUp = ism.newOrders > ismPrev.newOrders;
+        const lowCustomers = ism.customersInventories < 50;
+        let streak = 0;
+        for (const key of [...ismKeys].reverse()) { if (ismMonths[key].customersInventories < 50) streak++; else break; }
+        byId("us-ism-title").textContent = `ISM 제조업 · 주문 ${ordersUp ? "확대" : "둔화"}${lowCustomers ? "와 낮은 고객 재고" : ""}`;
+        const support = byId("us-ism-support");
+        support.replaceChildren();
+        element(support, "strong", ism.pmi >= 50 ? "경기 지지" : "경기 부담");
+        support.append(` · ${ismMonth} PMI ${ism.pmi.toFixed(1)} · 신규 주문 ${ism.newOrders.toFixed(1)} · 고객 재고 ${ism.customersInventories.toFixed(1)}${lowCustomers && ism.newOrders >= 50 ? " · 재고 보충 가능성" : ""} · 가격지수 ${ism.prices.toFixed(1)}`);
+        const first = ismMonths[ismKeys.at(-Math.min(4, ismKeys.length))];
+        const note = byId("us-ism-note");
+        note.replaceChildren(`50 기준 · 신규 주문 ${first.newOrders.toFixed(1)}→${ism.newOrders.toFixed(1)} · 고객 재고 ${streak >= ismKeys.length ? streak + "개월 이상" : streak + "개월"} 연속 50 미만 · 제조업체 자체 재고 ${ism.inventories.toFixed(1)} · `);
+        element(note, "a", `ISM ${ismMonth} 발표`).href = ism.url;
+    }
 }
 
 function renderUsCredit() {
