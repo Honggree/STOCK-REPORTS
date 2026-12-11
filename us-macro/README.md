@@ -56,6 +56,6 @@ python3 us-macro/collect.py --validate --data /tmp/us-macro.json
 
 ## 권한과 Secrets
 
-- 워크플로 권한: `contents: write`(data.json 커밋), `pages: write`(Pages 빌드 요청). 저장소 기본 워크플로 권한이 `read`여도 워크플로 파일의 `permissions`가 적용된다. 조직 정책으로 막혀 있으면 `Settings → Actions → General → Workflow permissions`에서 읽기·쓰기를 허용한다.
+- 워크플로 권한: `contents: write`(data.json 커밋). 봇의 `main` 푸시가 기존 `pages-build-deployment`를 실행한다(2026-12-11 첫 실행에서 확인). 저장소 기본 워크플로 권한이 `read`여도 워크플로 파일의 `permissions`가 적용된다. 조직 정책으로 막혀 있으면 `Settings → Actions → General → Workflow permissions`에서 읽기·쓰기를 허용한다.
 - `BLS_API_KEY`(선택): BLS API v2 등록 키. 없으면 v1(일일 호출 제한이 낮음)을 쓴다. 호출 제한에 걸리면 CPI가 `갱신 지연`으로 표시되므로, 지연이 반복되면 `Settings → Secrets and variables → Actions`에 등록한다.
 - 공개 저장소의 예약 워크플로는 60일 동안 저장소 활동이 없으면 GitHub가 비활성화할 수 있다. 이 워크플로는 자료를 커밋하므로 보통 유지되지만, `Actions` 화면에서 비활성화 안내가 보이면 다시 켠다.

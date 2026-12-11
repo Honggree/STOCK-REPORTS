@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
 
+# main 푸시가 기존 pages-build-deployment를 자동으로 실행하므로 별도 Pages 권한은 필요 없다.
 permissions:
   contents: write
-  pages: write
 
 # 예약·수동 실행이 겹치면 순서대로 실행한다(진행 중 작업은 취소하지 않음).
 concurrency:
@@ -112,10 +112,3 @@ jobs:
             sleep $((attempt * 5))
           done
           exit 1
-
-      - name: Request GitHub Pages build
-        if: ${{ steps.publish.outputs.pushed == 'true' }}
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/${{ github.repository }}/pages/builds" --silent
