@@ -1,22 +1,22 @@
 {
  "schemaVersion": 1,
  "run": {
-  "at": "2026-12-12T12:19:17Z",
+  "at": "2026-12-13T09:59:03Z",
   "succeeded": 12,
   "failed": 0
  },
  "series": {
   "ust2y": {
-   "label": "새 관측치 반영",
+   "label": "새 관측치 없음",
    "source": "미 재무부 Daily Treasury Par Yield Curve",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
    "frequency": "일간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "updated",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-12-11",
    "points": [
     [
@@ -283,16 +283,16 @@
    "error": null
   },
   "ust10y": {
-   "label": "새 관측치 반영",
+   "label": "새 관측치 없음",
    "source": "미 재무부 Daily Treasury Par Yield Curve",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
    "frequency": "일간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "updated",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-12-11",
    "points": [
     [
@@ -559,16 +559,16 @@
    "error": null
   },
   "gz": {
-   "label": "새 관측치 반영",
+   "label": "새 관측치 없음",
    "source": "연준 FEDS Notes · GZ spread",
    "sourceUrl": "https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/files/ebp_csv.csv",
    "frequency": "월간",
    "unit": "%p",
    "license": "연준 공개 연구자료",
-   "status": "updated",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -671,16 +671,16 @@
    "error": null
   },
   "ebp": {
-   "label": "새 관측치 반영",
+   "label": "새 관측치 없음",
    "source": "연준 FEDS Notes · Excess Bond Premium",
    "sourceUrl": "https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/files/ebp_csv.csv",
    "frequency": "월간",
    "unit": "%p",
    "license": "연준 공개 연구자료",
-   "status": "updated",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -790,9 +790,9 @@
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-11T06:42:59Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-12-08",
    "points": [
     [
@@ -1066,9 +1066,9 @@
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-11T06:42:59Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-12-08",
    "points": [
     [
@@ -1342,9 +1342,9 @@
    "unit": "천 명",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1454,9 +1454,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1559,16 +1559,16 @@
    "error": null
   },
   "claims": {
-   "label": "과거 값 수정 반영",
+   "label": "새 관측치 없음",
    "source": "미 노동부 ETA 539 · 주별 합계",
    "sourceUrl": "https://oui.doleta.gov/unemploy/claims.asp",
    "frequency": "주간",
    "unit": "건",
    "license": "미국 정부 저작물",
-   "status": "revised",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-12-05",
    "points": [
     [
@@ -1815,16 +1815,16 @@
    "error": null
   },
   "real10y": {
-   "label": "새 관측치 반영",
+   "label": "새 관측치 없음",
    "source": "미 재무부 Daily Treasury Real Yield Curve",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
    "frequency": "일간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "updated",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-12-11",
    "points": [
     [
@@ -2091,16 +2091,16 @@
    "error": null
   },
   "fsi": {
-   "label": "새 관측치 반영",
+   "label": "새 관측치 없음",
    "source": "미 재무부 금융조사국(OFR) Financial Stress Index",
    "sourceUrl": "https://www.financialresearch.gov/financial-stress-index/",
    "frequency": "일간",
    "unit": "지수(0=평균)",
    "license": "미국 정부 저작물",
-   "status": "updated",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-12-09",
    "points": [
     [
@@ -2374,9 +2374,9 @@
    "unit": "지수(2006.1=100)",
    "license": "연준 공개 통계",
    "status": "no-new",
-   "checkedAt": "2026-12-12T12:19:17Z",
+   "checkedAt": "2026-12-13T09:59:03Z",
    "collectedAt": "2026-12-11T07:10:44Z",
-   "lastSuccessAt": "2026-12-12T12:19:17Z",
+   "lastSuccessAt": "2026-12-13T09:59:03Z",
    "asOf": "2026-12-04",
    "points": [
     [
@@ -2965,7 +2965,7 @@
    }
   ],
   "status": "updated",
-  "checkedAt": "2026-12-12T12:19:17Z"
+  "checkedAt": "2026-12-13T09:59:03Z"
  },
  "ismHistory": {
   "source": "ISM 제조업 보고서 'Manufacturing at a Glance' 표(PR Newswire 배포 원문)",
@@ -3044,9 +3044,8 @@
     "url": "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html"
    }
   },
-  "status": "delayed",
-  "checkedAt": "2026-12-11T07:22:36Z",
-  "error": "HTTPError: HTTP Error 403: Forbidden"
+  "status": "updated",
+  "checkedAt": "2026-12-13T09:59:03Z"
  },
  "mortgage": {
   "status": "manual",
