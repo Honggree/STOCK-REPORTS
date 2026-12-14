@@ -485,6 +485,12 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .us-change-table td { white-space:nowrap; font-variant-numeric:tabular-nums }
 .us-change-table td:nth-child(n+3):nth-child(-n+5) { text-align:right }
 #us-regime { margin-top:28px }
+.us-regime-stages { list-style:none; margin:0 0 12px; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+.us-regime-stages li { border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:8px 10px; color:var(--muted) }
+.us-regime-stages li strong { display:block; font-size:.95rem }
+.us-regime-stages li small { display:block; font-size:.76rem; line-height:1.35; margin-top:2px }
+.us-regime-stages li[aria-current="step"] { border-color:#bc9cff; background:#2a2140; color:#f3eaff; box-shadow:inset 0 -3px 0 #bc9cff }
+@media (max-width:640px) { .us-regime-stages { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 #us-lens h3 { margin:20px 0 8px }
 .usmacro-auto { margin:28px 0 8px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
 .usmacro-auto > summary { color:var(--muted); font-size:.92rem }
@@ -604,8 +610,11 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <p class="note">웹 확인 수기(라이선스 자료 · 하루 값만 출처와 함께 표시) · S&amp;P 500 종가·이동평균, 금리선물 확률, VIX, 하이일드 스프레드, 선행 P/E · 확인 출처 <span id="us-lens-manual-sources"></span></p>
 </section>
 <section id="us-regime" aria-labelledby="us-regime-title">
-<h2 id="us-regime-title">축별 시장 여건 · 국면 판단 준비</h2>
+<h2 id="us-regime-title">시장 국면 · 축별 여건</h2>
 <p id="us-regime-summary" class="us-lens-verdict">자동 수집 자료 확인 중</p>
+<ol id="us-regime-stages" class="us-regime-stages" aria-label="국면 단계"></ol>
+<h3>국면 판단 조건</h3>
+<ul id="us-regime-conditions" class="usmacro-checks"></ul>
 <div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-regime-table">
 <colgroup><col data-kind="label"><col style="width:12%"><col></colgroup>
 <thead><tr><th scope="col">축</th><th scope="col">상태</th><th scope="col">구성 지표 판정(기준)</th></tr></thead>
@@ -618,6 +627,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <thead><tr><th scope="col">지표</th><th scope="col">최신</th><th scope="col">1주</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">보관 구간 고점·저점</th></tr></thead>
 <tbody id="us-change-rows"></tbody>
 </table></div>
+<p class="note">국면 단계 · A 거시 개선 시작(경기·물가·금리·채권·신용·위험 축 중 개선 1개 이상, 신용·위험 축 악화 아님) · B 가격 단기 회복(S&amp;P 500 50일선 위) · C 가격 장기 회복(200일선 위) · D 정책 부담 완화(유동성·정책 축 악화 아님) · A·B 모두 미충족이면 하락 지속, 하나만 충족이면 바닥 형성 시도, 둘 다 충족이면 반등 초기, A~D 모두 충족이면 추세 전환 확인 · S&amp;P 500 이평 위치는 수기 입력값.</p>
 <p class="note">축 상태 · 위 점검표의 지표 판정(기존 임계값)을 축별로 묶어 지지(또는 중립)만 있으면 개선, 부담(또는 중립)만 있으면 악화, 지지·부담이 섞이거나 혼재 판정이 있으면 혼재 · 축 사이 점수·가중치는 두지 않습니다.</p>
 <p class="note">변화 계산 · 최신 관측일에서 7·30·91일 전 이전의 마지막 관측치와 비교(빈 구간이 7일, 월간은 5일을 넘으면 자료 부족) · 일간 자료는 최근 약 3개월만 보관 · 금리·스프레드는 bp, 지수·유가·청구는 % · 셀에 마우스를 올리면 비교한 날짜와 값 표시 · 수기 지표(S&amp;P 500·금리선물·VIX·하이일드·선행 P/E)는 하루치 값이라 변화를 계산하지 않습니다.</p>
 </section>
@@ -4886,9 +4896,9 @@ function renderUsEquityLens() {
         : "S&P 500이 50일·200일선 아래라 가격 추세 전환은 아직 확인되지 않았습니다."));
 }
 
-// 시장 국면 판단 엔진 1~3단계(설계 · US-MACRO-ENGINE-SURVEY.md 11장).
+// 시장 국면 판단 엔진 1~4단계(설계 · US-MACRO-ENGINE-SURVEY.md 11장).
 // 점검표 판정(사용자 승인 기존 임계값)을 7개 축으로 묶고, 축 사이 상충과 지표별 1주·1개월·3개월 변화를 표시한다.
-// 축 사이 점수·가중치와 국면 단계(바닥 형성·반등 초기 등)는 단계 정의 전이라 만들지 않는다.
+// 국면 단계는 조건 A~D의 충족 여부로만 정한다. 축 사이 점수·가중치는 두지 않는다.
 const usRegimeAxes = [
     ["유동성·정책", ["통화정책 · FOMC", "금리 기대 · 금리선물(FedWatch)", "달러 · 광의 달러지수"]],
     ["금리·채권", ["장기금리 · 미 국채 10년", "실질금리 · 10년 TIPS"]],
@@ -4975,13 +4985,59 @@ function renderUsRegime(rows) {
         element(text, "small", " · " + item.note).className = "note";
     }
 
+    // 4단계 · 국면 단계(2026-12-14 사용자 지정 4단계) · 조건 A~D는 축 판정과 S&P 500 이평 위치만 쓴다(새 임계값·가중치 없음).
+    const eq = usEquity();
+    const priceKnown = typeof eq?.below50 === "boolean" && typeof eq?.below200 === "boolean";
+    const macroNames = ["경기", "물가", "금리·채권", "신용·위험"];
+    const macroKnown = macroNames.some(name => stateOf(name) !== "미확인");
+    const macroBetter2 = macroNames.filter(name => stateOf(name) === "개선");
+    const cond = {
+        A: {label:"거시 개선 시작", ok: macroKnown && stateOf("신용·위험") !== "미확인" ? macroBetter2.length > 0 && stateOf("신용·위험") !== "악화" : null,
+            note:`경기·물가·금리·채권·신용·위험 중 개선 ${macroBetter2.length ? macroBetter2.join("·") : "없음"} · 신용·위험 ${stateOf("신용·위험")}(악화가 아니어야 함)`},
+        B: {label:"가격 단기 회복", ok: priceKnown ? !eq.below50 : null, note:`S&P 500 50일선 ${priceKnown ? (eq.below50 ? "아래" : "위") : "미확인"}(${mmdd(eq.maDay || eq.day)} 기준 · 수기)`},
+        C: {label:"가격 장기 회복", ok: priceKnown ? !eq.below200 : null, note:`S&P 500 200일선 ${priceKnown ? (eq.below200 ? "아래" : "위") : "미확인"}`},
+        D: {label:"정책 부담 완화", ok: stateOf("유동성·정책") === "미확인" ? null : stateOf("유동성·정책") !== "악화", note:`유동성·정책 축 ${stateOf("유동성·정책")}(악화가 아니어야 함)`},
+    };
+    const {A, B, C, D} = cond;
+    const stages = [
+        ["하락 지속", "A·B 모두 미충족"],
+        ["바닥 형성 시도", "A·B 중 하나만 충족(거시 선행 또는 가격 선행)"],
+        ["반등 초기", "A·B 모두 충족, C·D 중 미충족 있음"],
+        ["추세 전환 확인", "A·B·C·D 모두 충족"],
+    ];
+    let stage = null, stageNote = "";
+    if (A.ok !== null && B.ok !== null) {
+        if (A.ok && B.ok) stage = C.ok && D.ok ? 3 : 2;
+        else if (A.ok || B.ok) stage = 1;
+        else stage = 0;
+        if (stage === 1) stageNote = A.ok ? "거시가 먼저 개선 · 가격 확인 대기" : "가격이 먼저 회복 · 거시 확인 대기";
+        if (stage === 1 && A.ok && C.ok) stageNote = "200일선 위 단기 조정 · 거시 개선 유지";
+        if (stage === 2) stageNote = [C.ok ? "" : "200일선 회복 대기", D.ok ? "" : "정책 부담 지속"].filter(Boolean).join(" · ");
+    }
+    const ladder = byId("us-regime-stages");
+    ladder.replaceChildren();
+    stages.forEach(([name, rule], index) => {
+        const li = element(ladder, "li");
+        if (index === stage) li.setAttribute("aria-current", "step");
+        element(li, "strong", name);
+        element(li, "small", rule);
+    });
+    const condNode = byId("us-regime-conditions");
+    condNode.replaceChildren();
+    for (const [key, item] of Object.entries(cond)) {
+        const li = element(condNode, "li");
+        usMacroChip(li, item.ok === null ? "review" : item.ok ? "met" : "unmet", item.ok === null ? "미확인" : item.ok ? "충족" : "미충족");
+        const text = element(li, "span", `${key} · ${item.label}`);
+        element(text, "small", " · " + item.note).className = "note";
+    }
+
     const count = state => axes.filter(axis => axis.state === state).length;
     const summary = byId("us-regime-summary");
     summary.replaceChildren();
-    element(summary, "strong", `개선 ${count("개선")} · 악화 ${count("악화")} · 혼재 ${count("혼재")} · 중립 ${count("중립")}` + (count("미확인") ? ` · 미확인 ${count("미확인")}` : "") + " (7개 축)");
-    summary.append(` · 축 사이 상충 ${conflicts.filter(item => item.state === "unmet").length}건 해당`);
+    element(summary, "strong", "국면 단계 · " + (stage === null ? "미확인" : stages[stage][0]) + (stageNote ? ` (${stageNote})` : ""));
     element(summary, "br");
-    summary.append("국면 단계(바닥 형성·반등 초기·추세 전환 등)는 단계 정의가 정해진 뒤 표시합니다. 축 개수는 가중치 없는 집계이며 매수·매도 신호가 아닙니다.");
+    summary.append(`축 상태 개선 ${count("개선")} · 악화 ${count("악화")} · 혼재 ${count("혼재")} · 중립 ${count("중립")}` + (count("미확인") ? ` · 미확인 ${count("미확인")}` : "") + " (7개 축)");
+    summary.append(` · 축 사이 상충 ${conflicts.filter(item => item.state === "unmet").length}건 해당 · 단계는 아래 조건 A~D로 정하며 가중치·점수를 쓰지 않습니다 · 매수·매도 신호가 아닙니다.`);
 
     renderUsChangeTable();
 }
