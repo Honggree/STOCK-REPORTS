@@ -435,8 +435,6 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .macro-chart figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 12px; font-weight:650 }
 .macro-chart svg { display:block; width:100%; overflow:visible }
 .macro-chart text { fill:var(--muted); font:12px system-ui,sans-serif }
-.us-lens-verdict { margin:0 0 12px; padding:12px 16px; border:1px solid #6c548e; border-radius:12px; background:#2a2140; font-size:1.02rem; line-height:1.55 }
-.us-lens-verdict strong { color:#f3eaff }
 .bat-page { --bat-1:#338ced; --bat-2:#e76624; --bat-3:#00a888; --bat-other:#5d6a85 }
 .bat-tone { margin:0 }
 .bat-chip { display:inline-block; padding:2px 10px; border-radius:999px; font-weight:750; border:1px solid var(--line); background:var(--raised) }
@@ -502,6 +500,24 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .us-engine-table th[scope=row] { min-width:150px }
 .us-engine-detail { margin:12px 0 }
 .us-engine-detail .scroll { margin-top:8px }
+.us-summary-axes { margin:4px 0 8px; line-height:1.9 }
+.us-heatmap { min-width:720px }
+.us-heatmap td[data-state] { text-align:center }
+.us-heatmap td[data-state="긍정"],.us-heatmap td[data-state="개선"] { background:rgba(63,127,105,.22) }
+.us-heatmap td[data-state="부정"],.us-heatmap td[data-state="악화"] { background:rgba(138,75,85,.26) }
+.us-heatmap td[data-state="미확인"] { background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(138,116,64,.16) 6px 9px) }
+.us-heatmap td div { font-size:.84rem; line-height:1.45 }
+.us-heatmap-legend .usmacro-chip { margin-right:4px }
+.us-area-jump { all:unset; cursor:pointer; font-weight:700; text-decoration:underline dotted; text-underline-offset:3px }
+.us-area-jump:focus-visible { outline:2px solid #bc9cff; outline-offset:2px }
+.us-area { margin:10px 0 }
+.us-area > summary { font-size:1rem; color:var(--text, inherit) }
+.us-area-badge { margin-left:6px; font-size:.82rem; color:var(--muted) }
+.us-area-badge .usmacro-chip { margin-right:4px }
+.us-area-indicators { margin:10px 0 14px }
+.us-area-toggle { margin-left:4px; padding:2px 10px; border:1px solid var(--line); border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:.8rem; cursor:pointer }
+#us-heatmap-section,#us-factors,#us-checklist,#us-history,#us-calendar,#us-detail { margin-top:26px }
+@media (max-width:640px) { .us-engine-states { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 #us-lens h3 { margin:20px 0 8px }
 .usmacro-auto { margin:28px 0 8px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
 .usmacro-auto > summary { color:var(--muted); font-size:.92rem }
@@ -572,138 +588,87 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <a href="#macro">한국</a><a href="#macro/us" aria-current="page">미국</a>
 </nav>
 <section class="macro-signal" aria-labelledby="us-trend">
-<p id="us-trend-basis" class="research-basis">2026.12.11 KST · 미국 12.10 종가 기준</p>
-<h2 id="us-trend">하락 추세 유지 · 반등 전환 미확인</h2>
-<p id="us-trend-price">S&amp;P 500 <strong>7,046.57</strong> · <strong class="research-negative">−2.91%</strong> · 직전 거래일 50일·200일선 하회</p>
+<p id="us-trend-basis" class="research-basis">통합 매크로 판단 엔진 결과 확인 중</p>
+<h2 id="us-trend">시장 종합 판단 확인 중</h2>
+<p id="us-summary-axes" class="us-summary-axes"></p>
+<p id="us-trend-price">S&amp;P 500 수기 입력 확인 중</p>
+<ol id="us-engine-states" class="us-regime-stages us-engine-states" aria-label="시장 국면 단계"></ol>
 <h3>핵심 코멘트</h3>
-<ul id="us-trend-comments">
-<li>정제유·IT 가격 하락으로 물가 우려 일부 완화</li>
-<li>주거비 재가속·연준 인상·S&amp;P 500 주요 이동평균선 하회로 긴축과 증시 약세 우려 지속</li>
-<li>ISM 신규 주문 확대와 낮은 고객 재고에 따른 제조업 재고 보충 가능성</li>
-</ul>
+<ul id="us-trend-comments" class="us-engine-comment"><li>판단 엔진 결과 확인 중</li></ul>
 <div class="macro-scenarios">
 <section aria-labelledby="us-rebound">
 <h3 id="us-rebound">반등하려면?</h3>
-<ul id="us-rebound-list">
-<li>근원·주거비 둔화 지속과 금리선물의 추가 인상 기대 후퇴</li>
-<li>S&amp;P 500 50일선 회복과 하이일드 스프레드 축소</li>
-</ul>
+<ul id="us-rebound-list"><li>판단 엔진 결과 확인 중</li></ul>
 </section>
 <section aria-labelledby="us-next-trend">
-<h3 id="us-next-trend">앞으로 하락/상승이면?</h3>
-<ul id="us-scenario-list">
-<li><strong>하락 지속</strong> · 근원·주거비 재가속, 인상 기대 확대, S&amp;P 500 저점 하향</li>
-<li><strong>상승 전환</strong> · 50일선 위 안착과 고점·저점 상향, 신용스프레드 안정</li>
-</ul>
+<h3 id="us-next-trend">상승 추세로 전환하려면?</h3>
+<ul id="us-scenario-list"><li>판단 엔진 결과 확인 중</li></ul>
 </section>
 </div>
-<p class="note" id="us-trend-comment-basis">코멘트 작성 기준 · 수동 작성</p>
-<p class="note">점도표는 연준 전망 · 선물은 시장 기대 · CPI 발표 전후 동일 기준 선물 비교 미확인 · <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html">CME FedWatch</a></p>
-<p class="note"><span id="us-trend-sources"><a href="https://apnews.com/article/e236400c210bfe20ab0fd642a35c89a8">S&amp;P 500 종가</a> · <a href="https://streetstats.finance/markets/breadth-momentum/SP500">12.09 이동평균</a></span> · <a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm">연준 점도표</a></p>
+<p class="note" id="us-trend-comment-basis">코멘트·조건 자동 작성 · 통합 매크로 판단 엔진(us-engine) 결과</p>
+<p class="note">점도표는 연준 전망 · 선물은 시장 기대 · CPI 발표 전후 동일 기준 선물 비교 미확인 · <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html">CME FedWatch</a> · S&amp;P 500 <span id="us-trend-sources"></span> · <a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm">연준 점도표</a></p>
 </section>
-<section id="us-lens" aria-labelledby="us-lens-title">
-<h2 id="us-lens-title">매크로가 주식시장에 주는 영향 · 반등 점검</h2>
-<p id="us-lens-verdict" class="us-lens-verdict">자동 수집 자료 확인 중</p>
-<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table">
-<colgroup><col data-kind="label"><col data-kind="metric"><col><col style="width:12%"></colgroup>
-<thead><tr><th scope="col">요인</th><th scope="col">현재</th><th scope="col">최근 변화 · 해석</th><th scope="col">주식 영향</th></tr></thead>
-<tbody id="us-lens-rows"></tbody>
-</table></div>
-<h3>반등 확인 조건</h3>
-<ul id="us-lens-checks" class="usmacro-checks"></ul>
-<h3 id="us-oil-title">국제유가 · WTI·브렌트 현물</h3>
-<p id="us-oil-summary" class="note"></p>
-<div id="us-oil-charts"></div>
-<h3>고용·실질금리·금융 스트레스·달러</h3>
-<div id="us-extra-charts"></div>
-<p class="note">판정 규칙 · 10년 명목·실질금리 20거래일 ±15bp · GZ 3개월 ±10bp · 하이일드 1주 ±10bp · 유가 50거래일 평균 대비 ±5% · 달러 ±1.5% · 고용 3개월 평균 +5만 명 이상·당월 증가·실업률 비상승이면 지지, 실업률 3개월 저점 대비 +0.3%p면 부담 · 실업수당 청구 전년 대비 +10%/−5% · OFR 스트레스 0 기준 · VIX 20/25 · 선행 P/E 10년 평균 ±1 · 금리선물 인상·인하 확률 50% · 근원·주거비 전월비 방향 · ISM 50 기준 · 거시 판단 참고용이며 매수·매도 신호가 아닙니다.</p>
-<p class="note">자동 수집(공공 자료) · <a href="https://www.bls.gov/news.release/empsit.toc.htm">BLS 고용</a> · <a href="https://oui.doleta.gov/unemploy/claims.asp">노동부 실업수당 청구</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">재무부 명목</a>·<a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve">실질금리</a> · <a href="https://www.financialresearch.gov/financial-stress-index/">OFR 금융 스트레스</a> · <a href="https://www.federalreserve.gov/releases/h10/">연준 H.10 달러</a> · <a href="https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm">EIA 현물유가</a> · <a href="https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html">연준 GZ·EBP</a> · BLS·ISM·FOMC 원문</p>
-<p class="note">웹 확인 수기(라이선스 자료 · 하루 값만 출처와 함께 표시) · S&amp;P 500 종가·이동평균, 금리선물 확률, VIX, 하이일드 스프레드, 선행 P/E · 확인 출처 <span id="us-lens-manual-sources"></span></p>
-</section>
-<section id="us-regime" aria-labelledby="us-regime-title">
-<h2 id="us-regime-title">시장 국면 · 축별 여건</h2>
-<p id="us-regime-summary" class="us-lens-verdict">자동 수집 자료 확인 중</p>
-<ol id="us-regime-stages" class="us-regime-stages" aria-label="국면 단계"></ol>
-<h3>국면 판단 조건</h3>
-<ul id="us-regime-conditions" class="usmacro-checks"></ul>
-<h3>판정 이력</h3>
-<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-regime-history">
-<thead><tr><th scope="col">판정일(KST)</th><th scope="col">단계</th><th scope="col">조건</th><th scope="col">바뀐 내용</th></tr></thead>
-<tbody id="us-regime-history"></tbody>
-</table></div>
-<p id="us-regime-history-note" class="note"></p>
-<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-regime-table">
-<colgroup><col data-kind="label"><col style="width:12%"><col></colgroup>
-<thead><tr><th scope="col">축</th><th scope="col">상태</th><th scope="col">구성 지표 판정(기준)</th></tr></thead>
-<tbody id="us-regime-axes"></tbody>
-</table></div>
-<h3>축 사이 상충 점검</h3>
-<ul id="us-regime-conflicts" class="usmacro-checks"></ul>
-<h3>지표별 1주·1개월·3개월 변화</h3>
-<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-change-table">
-<thead><tr><th scope="col">지표</th><th scope="col">최신</th><th scope="col">1주</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">보관 구간 고점·저점</th></tr></thead>
-<tbody id="us-change-rows"></tbody>
-</table></div>
-<p class="note">국면 단계 · A 거시 개선 시작(경기·물가·금리·채권·신용·위험 축 중 개선 1개 이상, 신용·위험 축 악화 아님) · B 가격 단기 회복(S&amp;P 500 50일선 위) · C 가격 장기 회복(200일선 위) · D 정책 부담 완화(유동성·정책 축 악화 아님) · A·B 모두 미충족이면 하락 지속, 하나만 충족이면 바닥 형성 시도, 둘 다 충족이면 반등 초기, A~D 모두 충족이면 추세 전환 확인 · S&amp;P 500 이평 위치는 수기 입력값.</p>
-<p class="note">축 상태 · 위 점검표의 지표 판정(기존 임계값)을 축별로 묶어 지지(또는 중립)만 있으면 개선, 부담(또는 중립)만 있으면 악화, 지지·부담이 섞이거나 혼재 판정이 있으면 혼재 · 축 사이 점수·가중치는 두지 않습니다.</p>
-<p class="note">변화 계산 · 최신 관측일에서 7·30·91일 전 이전의 마지막 관측치와 비교(빈 구간이 7일, 월간은 5일을 넘으면 자료 부족) · 일간 자료는 최근 약 3개월만 보관 · 금리·스프레드는 bp, 지수·유가·청구는 % · 셀에 마우스를 올리면 비교한 날짜와 값 표시 · 수기 지표(S&amp;P 500·금리선물·VIX·하이일드·선행 P/E)는 하루치 값이라 변화를 계산하지 않습니다.</p>
-</section>
-<section id="us-engine" aria-labelledby="us-engine-title">
-<h2 id="us-engine-title">매크로 판단 엔진 · 영역별 종합</h2>
-<p id="us-engine-summary" class="us-lens-verdict">판단 엔진 결과 확인 중</p>
-<ol id="us-engine-states" class="us-regime-stages us-engine-states" aria-label="엔진 시장 국면"></ol>
-<h3>자동 종합 코멘트</h3>
-<ul id="us-engine-comment" class="usmacro-checks us-engine-comment"></ul>
-<h3>하락 원인 · 해소 상태</h3>
-<ul id="us-engine-causes" class="usmacro-checks"></ul>
-<h3>영역별 판단 · 현재 환경과 최근 방향</h3>
-<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-engine-areas">
-<colgroup><col data-kind="label"><col style="width:12%"><col style="width:17%"><col></colgroup>
-<thead><tr><th scope="col">영역</th><th scope="col">현재 환경</th><th scope="col">최근 방향 · 변화 속도</th><th scope="col">그룹별 대표 지표(환경 / 방향)</th></tr></thead>
+<section id="us-heatmap-section" aria-labelledby="us-heatmap-title">
+<h2 id="us-heatmap-title">영역별 매크로 히트맵</h2>
+<p class="note">현재 환경 · 최근 방향 · 변화 속도를 따로 판정합니다. 환경이 부정이어도 방향은 개선일 수 있고(반등 선행 신호 후보), 환경이 긍정이어도 방향은 악화일 수 있습니다. 미확인은 중립이 아니라 자료 부족·기준 없음입니다.</p>
+<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-heatmap">
+<colgroup><col data-kind="label"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col></colgroup>
+<thead><tr><th scope="col">영역</th><th scope="col">현재 환경</th><th scope="col">최근 방향</th><th scope="col">변화 속도</th><th scope="col">근거 대표 지표(환경 / 방향 · 기준일)</th></tr></thead>
 <tbody id="us-engine-areas"></tbody>
 </table></div>
+<p class="note us-heatmap-legend"><span class="usmacro-chip" data-status="met">긍정 · 개선</span><span class="usmacro-chip">중립 · 유지</span><span class="usmacro-chip" data-status="unmet">부정 · 악화</span><span class="usmacro-chip" data-status="review">미확인</span> 색은 판정 구분이며 점수가 아닙니다.</p>
+</section>
+<section id="us-factors" aria-labelledby="us-factors-title">
+<h2 id="us-factors-title">주요 개선 요인 및 위험 요인</h2>
+<h3>하락 원인 · 해소 상태</h3>
+<ul id="us-engine-causes" class="usmacro-checks"></ul>
+<div class="macro-scenarios">
+<div><h3>주요 개선 요인</h3><ul id="us-engine-positives" class="usmacro-checks"></ul></div>
+<div><h3>주요 위험 요인</h3><ul id="us-engine-negatives" class="usmacro-checks"></ul></div>
+</div>
 <div class="macro-scenarios">
 <div><h3>반등 선행 신호 후보</h3><ul id="us-engine-leading" class="usmacro-checks"></ul></div>
 <div><h3>새롭게 개선·악화된 지표</h3><ul id="us-engine-turns" class="usmacro-checks"></ul></div>
 </div>
-<div class="macro-scenarios">
-<div><h3>주요 긍정 요인</h3><ul id="us-engine-positives" class="usmacro-checks"></ul></div>
-<div><h3>주요 부정 요인</h3><ul id="us-engine-negatives" class="usmacro-checks"></ul></div>
-</div>
+<details class="usmacro-auto us-engine-detail">
+<summary>지표 간 교차 검증 · 상충 · 매크로와 주가의 괴리</summary>
 <h3>지표 간 교차 검증</h3>
 <ul id="us-engine-checks" class="usmacro-checks"></ul>
 <h3>지표 간 상충 · 매크로와 주가의 괴리</h3>
 <ul id="us-engine-conflicts" class="usmacro-checks"></ul>
+</details>
+</section>
+<section id="us-checklist" aria-labelledby="us-checklist-title">
+<h2 id="us-checklist-title">반등·추세 전환 체크리스트</h2>
 <div class="macro-scenarios">
 <div><h3>반등 확인 조건</h3><ul id="us-engine-rebound" class="usmacro-checks"></ul></div>
 <div><h3>상승 추세 전환 조건</h3><ul id="us-engine-trend" class="usmacro-checks"></ul></div>
 <div><h3>현재 판단이 틀렸다고 볼 조건</h3><ul id="us-engine-invalid" class="usmacro-checks"></ul></div>
 </div>
-<details class="usmacro-auto us-engine-detail">
-<summary id="us-engine-detail-summary">지표별 분석 보기</summary>
-<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-engine-table">
-<thead><tr><th scope="col">지표</th><th scope="col">현재 · 기준일</th><th scope="col">과거 대비 수준</th><th scope="col">변화</th><th scope="col">환경 · 방향 · 속도</th><th scope="col">주식 영향 · 근거</th></tr></thead>
-<tbody id="us-engine-indicators"></tbody>
+<p class="note">충족·미충족·미확인으로만 표시합니다. 충족 개수로 점수나 반등 확률을 만들지 않습니다. 50·200일선은 주가 추세 확인 항목 중 하나입니다.</p>
+</section>
+<section id="us-history" aria-labelledby="us-history-title">
+<h2 id="us-history-title">시장 국면 변화 이력</h2>
+<p id="us-history-summary" class="note"></p>
+<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-phase-history">
+<thead><tr><th scope="col">판단일(KST)</th><th scope="col">국면</th><th scope="col">환경 · 방향 · 주가</th><th scope="col">하락 원인(해소 상태)</th><th scope="col">규칙</th></tr></thead>
+<tbody id="us-phase-history"></tbody>
 </table></div>
+<h3>참고 · 보관 자료를 현재 규칙으로 다시 적용한 국면 구간</h3>
+<ul id="us-phase-segments" class="usmacro-checks"></ul>
+<p class="note">실제 판단 이력이 아니라 보관 중인 관측치에 현재 규칙을 날짜별로 다시 적용한 참고 계열입니다(당시 공개 시점·수정 전 값 미반영). 날짜별 국면 자료는 us-engine/timeline.json에 있으며 S&amp;P 500 차트 위 표시용으로 설계했습니다.</p>
+<details class="usmacro-auto">
+<summary id="us-regime-archive-summary">이전 4단계 규칙 기록(2026-12-14 통합 전 · 보관)</summary>
+<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-regime-history">
+<thead><tr><th scope="col">판정일(KST)</th><th scope="col">단계</th><th scope="col">조건</th><th scope="col">바뀐 내용</th></tr></thead>
+<tbody id="us-regime-history"></tbody>
+</table></div>
+<p id="us-regime-history-note" class="note"></p>
+<p class="note">이전 규칙 · A 거시 개선 시작 · B S&amp;P 500 50일선 위 · C 200일선 위 · D 유동성·정책 축 악화 아님 · A·B 미충족이면 하락 지속, 하나만 충족이면 바닥 형성 시도, 둘 다면 반등 초기, 모두면 추세 전환 확인. 50일선 회복을 필수 조건으로 쓰던 이 규칙은 통합 엔진으로 대체되어 더 이상 판정하지 않습니다.</p>
 </details>
-<p id="us-engine-coverage" class="note"></p>
-<p class="note">엔진 규칙 · 지표 판정은 위 점검표와 같은 기존 임계값(2026-12-14 승인) · 같은 성격 지표는 한 그룹으로 묶어 대표 지표만 영역 판단에 한 번 반영하고, 보조 지표는 방향과 교차 검증에만 씀 · 각 지표·그룹·영역은 현재 환경(긍정·중립·부정), 최근 방향(개선·유지·악화), 변화 속도(가속·둔화)를 따로 판정하며 승인 임계값보다 작은 변화는 '유지' · 그룹·영역은 일치·상충으로만 묶으며 가중치·점수·확률을 쓰지 않음 · 일간·주간 지표는 1주·1개월·3개월(방향은 1개월), 월간 지표는 1·3·6개월(방향은 3개월) 변화만 계산 · 미확인은 자료 부족·기준 없음 등 이유를 함께 표시하며 중립과 구분 · 국면은 매크로 환경(A)·매크로 방향(B)·주가 추세(C)와 직전 국면으로 정하고, S&amp;P 500 50·200일선은 주가 추세의 상승·반등 구분에만 씀(필수 아님) · 하락 원인은 8개 범주에서 부정 지표나 교차 검증 스트레스가 있을 때만 표시하고 근거가 없으면 원인 미확인 · 위 '시장 국면 · 축별 여건'의 A~D 4단계와는 별도 규칙 · GitHub Actions가 자료 갱신 뒤 다시 판정해 날짜별로 저장 · 매수·매도 신호가 아닙니다.</p>
 </section>
-<section aria-labelledby="us-cpi-title">
-<h2 id="us-cpi-title">월별 CPI</h2>
-<div id="us-cpi-charts" class="macro-charts"></div>
-<p id="us-cpi-ease"><strong>완화 신호</strong> · 휘발유 −8.6% · 연료유 −12.0% · IT 상품 −0.1% · 근원 CPI +0.2%</p>
-<p id="us-cpi-burden"><strong>긴축 부담</strong> · 주거비 +0.4% · 연준 25bp 인상 · 기준금리 4.00–4.25% · 2027년 말 점도표 중간값 4.6%</p>
-<p class="note" id="us-cpi-note">물가 증감률 · 전월비 · 컴퓨터·주변기기·스마트홈만 비계절조정 · 11월 전년비 헤드라인 +3.7%, 근원 +2.9%, 주거비 +3.7%, 에너지 +13.9% · <a href="https://www.bls.gov/news.release/cpi.htm">BLS</a></p>
-</section>
-<section aria-labelledby="us-ism-title">
-<h2 id="us-ism-title">ISM 제조업 · 주문 확대와 낮은 고객 재고</h2>
-<div id="us-ism-charts" class="macro-charts"></div>
-<p id="us-ism-support"><strong>경기 지지</strong> · ISM 신규 주문 56.9 · 고객 재고 42.6 · 재고 보충 가능성</p>
-<p class="note" id="us-ism-note">50 기준 · 신규 주문 53.7→56.9 · 고객 재고 4개월 연속 50 미만 · 제조업체 자체 재고 51.0 · <a href="https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html">ISM 11월 발표</a></p>
-</section>
-<section aria-labelledby="us-calendar-title">
-<h2 id="us-calendar-title">발표 예정 지표</h2>
+<section id="us-calendar" aria-labelledby="us-calendar-title">
+<h2 id="us-calendar-title">발표 예정 경제지표</h2>
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th scope="col">한국시간</th><th scope="col">지표</th><th scope="col">예상치</th></tr></thead>
 <tbody>
@@ -715,7 +680,110 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <tr data-release="2027-01-13T22:30:00+09:00"><td>01.13 22:30</td><td>12월 CPI</td><td>미확인</td></tr>
 </tbody></table></div>
 <p class="note">예상치 기준 2026.12.11 · <a href="https://www.mql5.com/en/economic-calendar/united-states">MQL5 예상치</a> · <a href="https://www.bls.gov/schedule/news_release/cpi.htm">BLS 발표 일정</a></p>
+<h3 id="usmacro-next-title">자동 추적 발표와 확인 조건</h3>
+<ul id="usmacro-next" class="usmacro-events"></ul>
+<p class="note"><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">연준 FOMC 일정</a> · <a href="https://www.bls.gov/schedule/news_release/cpi.htm">BLS CPI 일정</a> · <a href="https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/">ISM 발표 일정</a></p>
 </section>
+<section id="us-detail" aria-labelledby="us-detail-title">
+<h2 id="us-detail-title">영역별 세부 지표 및 차트</h2>
+<p class="note">영역을 펼치면 통합 엔진의 지표별 분석(현재 수치·과거 대비 수준·1주/1개월/3개월 또는 1/3/6개월 변화·환경·방향·속도·근거·기준일·출처)과 기존 차트를 볼 수 있습니다. <button type="button" class="us-area-toggle" data-open="1">모두 펼치기</button> <button type="button" class="us-area-toggle" data-open="0">모두 접기</button></p>
+<details class="usmacro-auto us-area" id="us-area-liquidity" data-area="유동성">
+<summary><strong>유동성</strong> <span class="us-area-badge"></span></summary>
+<div class="us-area-indicators"></div>
+<div id="us-chart-dollar"></div>
+</details>
+<details class="usmacro-auto us-area" id="us-area-policy" data-area="통화정책">
+<summary><strong>통화정책</strong> <span class="us-area-badge"></span></summary>
+<div class="us-area-indicators"></div>
+<h4 id="us-credit-rates-title">미국 금리 동향</h4>
+<p id="us-credit-rate-summary"><strong>기준금리 4.00–4.25%</strong> · 12.09 +25bp<br><strong>미 국채 2년 4.78% · 10년 4.92%</strong> · 12.09 전일 대비 각각 −5bp, −9bp<br><strong>30년 고정 주택대출 7.23%</strong> · 12.10 전주 대비 +2bp</p>
+<p id="us-credit-rate-status" class="note"></p>
+<div id="us-credit-rates"></div>
+<p class="note">2년물 · 연준 정책 기대에 민감 / 10년물 · 장기 조달비용 기준 / 주택대출 · 신규 대출 주간 평균</p>
+<p class="note"><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">연준 FOMC 성명</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">미 재무부 국채금리</a> · <a href="https://www.freddiemac.com/pmms">Freddie Mac PMMS 주택대출</a>(수동 입력 · 약관상 자동 수집 보류)</p>
+<div id="us-chart-real10y"></div>
+</details>
+<details class="usmacro-auto us-area" id="us-area-inflation" data-area="물가">
+<summary><strong>물가</strong> <span class="us-area-badge"></span></summary>
+<div class="us-area-indicators"></div>
+<h3 id="us-cpi-title">월별 CPI</h3>
+
+<div id="us-cpi-charts" class="macro-charts"></div>
+<p id="us-cpi-ease"><strong>완화 신호</strong> · 휘발유 −8.6% · 연료유 −12.0% · IT 상품 −0.1% · 근원 CPI +0.2%</p>
+<p id="us-cpi-burden"><strong>긴축 부담</strong> · 주거비 +0.4% · 연준 25bp 인상 · 기준금리 4.00–4.25% · 2027년 말 점도표 중간값 4.6%</p>
+<p class="note" id="us-cpi-note">물가 증감률 · 전월비 · 컴퓨터·주변기기·스마트홈만 비계절조정 · 11월 전년비 헤드라인 +3.7%, 근원 +2.9%, 주거비 +3.7%, 에너지 +13.9% · <a href="https://www.bls.gov/news.release/cpi.htm">BLS</a></p>
+<h3 id="us-oil-title">국제유가 · WTI·브렌트 현물</h3>
+<p id="us-oil-summary" class="note"></p>
+<div id="us-oil-charts"></div>
+</details>
+<details class="usmacro-auto us-area" id="us-area-growth" data-area="경기">
+<summary><strong>경기</strong> <span class="us-area-badge"></span></summary>
+<div class="us-area-indicators"></div>
+<h3 id="us-ism-title">ISM 제조업 · 주문 확대와 낮은 고객 재고</h3>
+<div id="us-ism-charts" class="macro-charts"></div>
+<p id="us-ism-support"><strong>경기 지지</strong> · ISM 신규 주문 56.9 · 고객 재고 42.6 · 재고 보충 가능성</p>
+<p class="note" id="us-ism-note">50 기준 · 신규 주문 53.7→56.9 · 고객 재고 4개월 연속 50 미만 · 제조업체 자체 재고 51.0 · <a href="https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html">ISM 11월 발표</a></p>
+</details>
+<details class="usmacro-auto us-area" id="us-area-jobs" data-area="고용">
+<summary><strong>고용</strong> <span class="us-area-badge"></span></summary>
+<div class="us-area-indicators"></div>
+<div id="us-chart-claims"></div>
+</details>
+<details class="usmacro-auto us-area" id="us-area-credit" data-area="신용 및 기업 자금조달">
+<summary><strong>신용 및 기업 자금조달</strong> <span class="us-area-badge"></span></summary>
+<div class="us-area-indicators"></div>
+<h3 id="us-credit-title">기업 자금조달과 신용환경</h3>
+<p id="us-credit-status" class="research-basis" role="status"></p>
+<section class="macro-signal" aria-labelledby="us-credit-reading">
+<h4 id="us-credit-reading">신용 세부 해설 · 우량채 부담 완화, 저신용·주택 부담 지속</h4>
+<ul id="us-credit-comments">
+<li><strong>우량채</strong> · 12월 9일 국채금리 하락과 투자등급 스프레드 보합, 투자등급 회사채 유통수익률 하락. 2분기 회사채 순발행 818억 달러로 조달 지속.</li>
+<li><strong>저신용</strong> · 같은 날 하이일드 스프레드 확대와 유통수익률 보합. 국채금리 하락이 저신용 회사채 비용 완화로 이어지는 흐름 미확인.</li>
+<li><strong>주택</strong> · 2분기 MBS 잔액 증가에도 12월 10일 신규 주택대출 금리 7.23%로 전주 대비 상승. 구매·대환 부담 지속.</li>
+</ul>
+<p class="note" id="us-credit-reading-basis">코멘트 작성 기준 · 국채금리 12.09 · 주택대출 12.10 · 수동 작성</p>
+<p class="note">기업 조달 개선 확인 조건 · 하이일드 스프레드 축소와 유통수익률 동반 하락 · <a href="https://fred.stlouisfed.org/series/BAMLC0A0CMEY">투자등급 유통수익률</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2EY">하이일드 유통수익률</a></p>
+</section>
+<section aria-labelledby="credit-balances-title">
+<h4 id="credit-balances-title">분기별 잔액</h4>
+<div id="us-credit-balances"></div>
+<p class="note">회사채는 미국 비금융법인의 부채 잔액입니다. MBS는 연준의 기관·GSE 모기지 풀 계정에 기록된 증권만 포함합니다. 패니메이·프레디맥 연결재무제표로 이전된 대부분의 풀과 비기관 MBS는 이 계정에서 제외됩니다. 두 계열 모두 Bloomberg US Aggregate 지수와 집계 범위가 다릅니다.</p>
+<p class="note">분기 잔액과 일간·주간 금리의 기준일 차이 · 조달 여건 확인 지표는 신규 순발행과 신용스프레드</p>
+</section>
+<section aria-labelledby="credit-issuance-title">
+<h4 id="credit-issuance-title">회사채 신규 발행</h4>
+<p>월간 신규 발행은 SIFMA 원본에서 확인할 수 있습니다. 통계 페이지에서 ‘Download (xls)’를 선택하고 안내에 따라 파일을 받으세요.</p>
+<p class="note"><a href="https://www.sifma.org/research/statistics/us-corporate-bonds-statistics">SIFMA 회사채 통계 · 월간 발행</a> · <a href="https://www.sifma.org/research/fixed-income-and-data/us-mortgage-backed-securities-statistics">SIFMA MBS 통계 · 기관·비기관</a> · <a href="https://www.sifma.org/terms-of-use">SIFMA 이용조건</a></p>
+<div id="us-credit-net-issuance"></div>
+<p class="note">연준의 분기 순발행은 상환 등을 반영한 순거래입니다. 월간 총발행은 위 SIFMA 자료에서 따로 확인합니다.</p>
+</section>
+<section aria-labelledby="credit-spreads-title">
+<h4 id="credit-spreads-title">회사채 신용스프레드</h4>
+<p id="us-credit-spread-summary">국채 대비 회사채 추가 금리 · 10월 연준 추정 스프레드 1.00%p로 9월 0.93%p 대비 확대 · 초과 채권 프리미엄 −0.27%p로 장기 평균 아래</p>
+<div id="us-credit-spread-charts"></div>
+<script id="us-credit-spread-data" type="application/json">[["2025-11-01",0.9452,-0.1973],["2025-12-01",0.9095,-0.2062],["2026-01-01",0.8558,-0.2572],["2026-02-01",0.974,-0.2554],["2026-03-01",1.0323,-0.2606],["2026-04-01",0.9206,-0.198],["2026-05-01",0.8349,-0.3718],["2026-06-01",0.8621,-0.2834],["2026-07-01",0.8415,-0.3081],["2026-08-01",0.8794,-0.2245],["2026-09-01",0.9269,-0.3834],["2026-10-01",1.0046,-0.2653]]</script>
+<p class="note">연준 GZ 월간 추정치 · 초과 채권 프리미엄은 예상 부도 손실을 제외한 추가 위험 보상 · <a href="https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/files/ebp_csv.csv">연준 원자료</a></p>
+<p class="research-related">FRED 일간 원본 차트 · <a href="https://fred.stlouisfed.org/series/BAMLC0A0CM">투자등급</a> · <a href="https://fred.stlouisfed.org/series/BAMLC0A4CBBB">BBB</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2">하이일드</a></p>
+</section>
+<p class="note">출처 · <a href="https://www.federalreserve.gov/releases/z1/">미 연준 Financial Accounts Z.1</a> · <a href="https://www.federalreserve.gov/releases/z1/current/z1_csv_files.zip">공식 표 CSV(ZIP)</a> · <a href="https://www.federalreserve.gov/disclaimer.htm">연준 자료 이용조건</a></p>
+</details>
+<details class="usmacro-auto us-area" id="us-area-risk" data-area="금융시장 위험">
+<summary><strong>금융시장 위험</strong> <span class="us-area-badge"></span></summary>
+<div class="us-area-indicators"></div>
+<div id="us-chart-fsi"></div>
+</details>
+<details class="usmacro-auto us-area" id="us-area-equity" data-area="주식시장 추세 및 밸류에이션">
+<summary><strong>주식시장 추세 및 밸류에이션</strong> <span class="us-area-badge"></span></summary>
+<div class="us-area-indicators"></div>
+<p class="note">S&amp;P 500 종가·이동평균·선행 P/E는 웹 확인 수기 하루 값입니다. 지수 시계열은 재배포 권한이 확인되지 않아 차트로 누적하지 않습니다. 가격 모멘텀은 S&amp;P 500 기록이 1개월치 미만이면 나스닥 종합(이용 조건 확인 필요)으로 대리합니다.</p>
+</details>
+<details class="usmacro-auto" id="us-rules">
+<summary id="us-engine-detail-summary">판정 규칙 · 자료 출처 · 데이터 충족률</summary>
+<p id="us-engine-coverage" class="note"></p>
+<p class="note">통합 매크로 판단 엔진(us-engine) · 미국 매크로 화면의 유일한 판정 규칙입니다. 지표 판정은 2026-12-14 승인 임계값(10년 명목·실질금리 20거래일 ±15bp · GZ 3개월 ±10bp · 하이일드 1주 ±10bp · 유가 50거래일 평균 대비 ±5% · 달러 ±1.5% · 고용 3개월 평균 +5만 명 이상·당월 증가·실업률 비상승이면 우호, 실업률 3개월 저점 대비 +0.3%p면 비우호 · 실업수당 청구 전년 대비 +10%/−5% · OFR 스트레스 0 기준 · VIX 20/25 · 선행 P/E 10년 평균 ±1 · 금리선물 인상·인하 확률 50% · 근원·주거비 전월비 방향 · ISM 50 기준). 같은 성격 지표는 한 그룹으로 묶어 대표 지표만 영역 판단에 한 번 반영하고, 보조 지표는 방향과 교차 검증에만 씁니다. 각 지표·그룹·영역은 현재 환경·최근 방향·변화 속도를 따로 판정하며 승인 임계값보다 작은 변화는 '유지'입니다. 국면은 매크로 환경(A)·매크로 방향(B)·주가 추세(C)와 직전 국면으로 정하고, S&amp;P 500 50·200일선은 주가 추세의 상승·반등 구분에만 씁니다(필수 아님). 가중치·점수·확률을 쓰지 않으며 매수·매도 신호가 아닙니다. 규칙 버전과 이전 규칙과의 차이는 저장소 us-engine/rules.json의 changelog.</p>
+<p class="note">자동 수집(공공 자료) · <a href="https://www.bls.gov/news.release/empsit.toc.htm">BLS 고용</a> · <a href="https://oui.doleta.gov/unemploy/claims.asp">노동부 실업수당 청구</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">재무부 명목</a>·<a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve">실질금리</a> · <a href="https://www.financialresearch.gov/financial-stress-index/">OFR 금융 스트레스</a> · <a href="https://www.federalreserve.gov/releases/h10/">연준 H.10 달러</a> · <a href="https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm">EIA 현물유가</a> · <a href="https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html">연준 GZ·EBP</a> · BLS·ISM·FOMC 원문 · 공공 자료는 수집 때마다 과거 관측치를 지우지 않고 누적합니다.</p>
+<p class="note">웹 확인 수기(라이선스 자료 · 하루 값만 출처와 함께 표시) · S&amp;P 500 종가·이동평균, 금리선물 확률, VIX, 하이일드 스프레드, 선행 P/E · 확인 출처 <span id="us-lens-manual-sources"></span></p>
+</details>
 <script id="us-macro-data" type="application/json">
 {
   "cpi": [
@@ -737,70 +805,22 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 }
 </script>
 <details class="usmacro-auto">
-<summary>자동 추적 자료 · CPI·ISM·FOMC 원문 수집과 판단 이력</summary>
+<summary>자동 추적 자료 · CPI·ISM·FOMC 원문 수집 상태와 발표 기록</summary>
 <p id="usmacro-status" class="research-basis" role="status"></p>
 <section id="usmacro-judgment" class="research-metric usmacro-judgment" aria-labelledby="usmacro-judgment-title">
-<h2 id="usmacro-judgment-title">현재 판단</h2>
+<h3 id="usmacro-judgment-title">발표 해석 메모 · 수집 상태</h3>
 <div id="usmacro-judgment-body"></div>
 </section>
 <section aria-labelledby="usmacro-cards-title">
-<h2 id="usmacro-cards-title">지표</h2>
+<h3 id="usmacro-cards-title">발표 지표</h3>
 <div id="usmacro-cards" class="research-metrics"></div>
 </section>
-<section aria-labelledby="usmacro-next-title">
-<h2 id="usmacro-next-title">다음 발표</h2>
-<ul id="usmacro-next" class="usmacro-events"></ul>
-<p class="note"><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">연준 FOMC 일정</a> · <a href="https://www.bls.gov/schedule/news_release/cpi.htm">BLS CPI 일정</a> · <a href="https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/">ISM 발표 일정</a></p>
-</section>
 <section aria-labelledby="usmacro-history-title">
-<h2 id="usmacro-history-title">판단 이력</h2>
+<h3 id="usmacro-history-title">발표·연설 기록</h3>
 <ul id="usmacro-history" class="usmacro-history"></ul>
-<p class="note">거시 지표는 판단 참고용입니다. 이 화면은 매수·매도 신호를 만들지 않습니다.</p>
+<p class="note">발표 수집 기록입니다. 시장 국면 판단은 위 통합 매크로 판단 엔진만 합니다. 매수·매도 신호가 아닙니다.</p>
 </section>
 </details>
-<section aria-labelledby="us-credit-title">
-<h2 id="us-credit-title">기업 자금조달과 신용환경</h2>
-<p id="us-credit-status" class="research-basis" role="status"></p>
-<section class="macro-signal" aria-labelledby="us-credit-reading">
-<h3 id="us-credit-reading">핵심 코멘트 · 우량채 부담 완화, 저신용·주택 부담 지속</h3>
-<ul id="us-credit-comments">
-<li><strong>우량채</strong> · 12월 9일 국채금리 하락과 투자등급 스프레드 보합, 투자등급 회사채 유통수익률 하락. 2분기 회사채 순발행 818억 달러로 조달 지속.</li>
-<li><strong>저신용</strong> · 같은 날 하이일드 스프레드 확대와 유통수익률 보합. 국채금리 하락이 저신용 회사채 비용 완화로 이어지는 흐름 미확인.</li>
-<li><strong>주택</strong> · 2분기 MBS 잔액 증가에도 12월 10일 신규 주택대출 금리 7.23%로 전주 대비 상승. 구매·대환 부담 지속.</li>
-</ul>
-<p class="note" id="us-credit-reading-basis">코멘트 작성 기준 · 국채금리 12.09 · 주택대출 12.10 · 수동 작성</p>
-<p class="note">기업 조달 개선 확인 조건 · 하이일드 스프레드 축소와 유통수익률 동반 하락 · <a href="https://fred.stlouisfed.org/series/BAMLC0A0CMEY">투자등급 유통수익률</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2EY">하이일드 유통수익률</a></p>
-</section>
-<section aria-labelledby="us-credit-rates-title">
-<h3 id="us-credit-rates-title">미국 금리 동향</h3>
-<p id="us-credit-rate-summary"><strong>기준금리 4.00–4.25%</strong> · 12.09 +25bp<br><strong>미 국채 2년 4.78% · 10년 4.92%</strong> · 12.09 전일 대비 각각 −5bp, −9bp<br><strong>30년 고정 주택대출 7.23%</strong> · 12.10 전주 대비 +2bp</p>
-<p id="us-credit-rate-status" class="note"></p>
-<div id="us-credit-rates"></div>
-<p class="note">2년물 · 연준 정책 기대에 민감 / 10년물 · 장기 조달비용 기준 / 주택대출 · 신규 대출 주간 평균</p>
-<p class="note"><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">연준 FOMC 성명</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">미 재무부 국채금리</a> · <a href="https://www.freddiemac.com/pmms">Freddie Mac PMMS 주택대출</a>(수동 입력 · 약관상 자동 수집 보류)</p>
-</section>
-<section aria-labelledby="credit-balances-title">
-<h3 id="credit-balances-title">분기별 잔액</h3>
-<div id="us-credit-balances"></div>
-<p class="note">회사채는 미국 비금융법인의 부채 잔액입니다. MBS는 연준의 기관·GSE 모기지 풀 계정에 기록된 증권만 포함합니다. 패니메이·프레디맥 연결재무제표로 이전된 대부분의 풀과 비기관 MBS는 이 계정에서 제외됩니다. 두 계열 모두 Bloomberg US Aggregate 지수와 집계 범위가 다릅니다.</p>
-<p class="note">분기 잔액과 일간·주간 금리의 기준일 차이 · 조달 여건 확인 지표는 신규 순발행과 신용스프레드</p>
-</section>
-<section aria-labelledby="credit-issuance-title">
-<h3 id="credit-issuance-title">회사채 신규 발행</h3>
-<p>월간 신규 발행은 SIFMA 원본에서 확인할 수 있습니다. 통계 페이지에서 ‘Download (xls)’를 선택하고 안내에 따라 파일을 받으세요.</p>
-<p class="note"><a href="https://www.sifma.org/research/statistics/us-corporate-bonds-statistics">SIFMA 회사채 통계 · 월간 발행</a> · <a href="https://www.sifma.org/research/fixed-income-and-data/us-mortgage-backed-securities-statistics">SIFMA MBS 통계 · 기관·비기관</a> · <a href="https://www.sifma.org/terms-of-use">SIFMA 이용조건</a></p>
-<div id="us-credit-net-issuance"></div>
-<p class="note">연준의 분기 순발행은 상환 등을 반영한 순거래입니다. 월간 총발행은 위 SIFMA 자료에서 따로 확인합니다.</p>
-</section>
-<section aria-labelledby="credit-spreads-title">
-<h3 id="credit-spreads-title">회사채 신용스프레드</h3>
-<p id="us-credit-spread-summary">국채 대비 회사채 추가 금리 · 10월 연준 추정 스프레드 1.00%p로 9월 0.93%p 대비 확대 · 초과 채권 프리미엄 −0.27%p로 장기 평균 아래</p>
-<div id="us-credit-spread-charts"></div>
-<script id="us-credit-spread-data" type="application/json">[["2025-11-01",0.9452,-0.1973],["2025-12-01",0.9095,-0.2062],["2026-01-01",0.8558,-0.2572],["2026-02-01",0.974,-0.2554],["2026-03-01",1.0323,-0.2606],["2026-04-01",0.9206,-0.198],["2026-05-01",0.8349,-0.3718],["2026-06-01",0.8621,-0.2834],["2026-07-01",0.8415,-0.3081],["2026-08-01",0.8794,-0.2245],["2026-09-01",0.9269,-0.3834],["2026-10-01",1.0046,-0.2653]]</script>
-<p class="note">연준 GZ 월간 추정치 · 초과 채권 프리미엄은 예상 부도 손실을 제외한 추가 위험 보상 · <a href="https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/files/ebp_csv.csv">연준 원자료</a></p>
-<p class="research-related">FRED 일간 원본 차트 · <a href="https://fred.stlouisfed.org/series/BAMLC0A0CM">투자등급</a> · <a href="https://fred.stlouisfed.org/series/BAMLC0A4CBBB">BBB</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2">하이일드</a></p>
-</section>
-<p class="note">출처 · <a href="https://www.federalreserve.gov/releases/z1/">미 연준 Financial Accounts Z.1</a> · <a href="https://www.federalreserve.gov/releases/z1/current/z1_csv_files.zip">공식 표 CSV(ZIP)</a> · <a href="https://www.federalreserve.gov/disclaimer.htm">연준 자료 이용조건</a></p>
 </section>
 </section>
 <section id="semiconductors-view" class="research-page" aria-labelledby="semiconductors-view-title" hidden>
@@ -4611,8 +4631,40 @@ function usEquity() {
     return live && Number.isFinite(live.close) && validBandDate(live.day) ? live : usEquityManual;
 }
 
-// 상단 판단 박스의 S&P 500 줄·추세 제목·기준일을 수기 입력 자료로 갱신한다(핵심 코멘트는 renderUsAutoComments).
-function renderUsTrendBox() {
+// ───────── 미국 매크로 · 통합 매크로 판단 엔진(us-engine) 결과 표시
+// 판정(지표 우호·비우호, 영역 환경·방향·속도, 하락 원인, 국면, 반등·추세 전환·반증 조건, 코멘트)은 저장소 us-engine/engine.py 한 곳에서만 한다.
+// 화면은 us-engine/latest.json·index.json·timeline.json을 그리기만 한다. 아래에서 수집 자료로 직접 만드는 것은 차트와 사실 서술(CPI·ISM·유가 설명)뿐이다.
+// (2026-12-14 통합 · 이전 화면 점검표 JS 판정, 7개 축·A~D 4단계, 지지·부담 개수 판정, 규칙 문장 코멘트는 폐지)
+const usEngineTone = state => ({"우호":"met","비우호":"unmet","긍정":"met","부정":"unmet","개선":"met","악화":"unmet",
+    "상승":"met","하락":"unmet","판단 유보":"review","미확인":"review","혼재":"review","미연결":"review"})[state] || "";
+const usDay = text => (text || "").replaceAll("-", ".");
+const usSigned = (value, digits = 2) => typeof value !== "number" ? "–" :
+    (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toLocaleString("ko-KR", {maximumFractionDigits: digits});
+const usPhaseStates = ["하락 초기","하락 심화","하락 둔화","바닥 탐색","반등 초기","상승 추세 전환","상승 가속","상승 둔화","판단 유보"];
+const usPhaseNotes = {
+    "상승 가속":"주가 상승 가속 · 매크로 비우호·악화 아님", "상승 둔화":"상승 모멘텀 둔화 또는 매크로 부담",
+    "하락 초기":"상승 국면·200일선 위에서 하락 전환", "하락 심화":"하락 가속 또는 매크로 비우호·악화 동반",
+    "하락 둔화":"하락 속도 둔화 · 매크로 개선 미확인", "바닥 탐색":"가격 약세 속 매크로 방향 개선",
+    "반등 초기":"1개월 상승 · 이평 미회복(단기/중기 구분)", "상승 추세 전환":"반등 뒤 이평 회복 · 매크로 확인",
+    "판단 유보":"주가 추세·매크로 환경 자료 부족"};
+const usAreaIds = {"유동성":"us-area-liquidity", "통화정책":"us-area-policy", "물가":"us-area-inflation", "경기":"us-area-growth", "고용":"us-area-jobs",
+    "신용 및 기업 자금조달":"us-area-credit", "금융시장 위험":"us-area-risk", "주식시장 추세 및 밸류에이션":"us-area-equity"};
+
+function usList(id, items, chip, empty = "해당 없음") {
+    const node = byId(id);
+    if (!node) return;
+    node.replaceChildren();
+    if (!items.length) { element(node, "li", empty).className = "note"; return; }
+    for (const item of items) {
+        const li = element(node, "li");
+        if (chip) usMacroChip(li, chip.status(item), chip.label(item));
+        const text = element(li, "span", item.label || item.title || item.text);
+        if (item.detail) element(text, "small", " · " + item.detail).className = "note";
+    }
+}
+
+// S&P 500 하루 값(웹 확인 수기) · 이동평균 위치는 참고 표시이며 국면의 필수 조건이 아니다.
+function renderUsPrice() {
     const eq = usEquity();
     const priceNode = byId("us-trend-price");
     if (!priceNode) return;
@@ -4622,490 +4674,270 @@ function renderUsTrendBox() {
     priceNode.append(" · ");
     const change = element(priceNode, "strong", sign + Math.abs(eq.changePct).toFixed(2) + "%");
     change.className = eq.changePct > 0 ? "research-positive" : eq.changePct < 0 ? "research-negative" : "";
-    const position = eq.below50 && eq.below200 ? "50일·200일선 하회" : !eq.below50 && !eq.below200 ? "50일·200일선 상회"
-        : eq.below50 ? "50일선 하회 · 200일선 상회" : "50일선 상회 · 200일선 하회";
-    priceNode.append(` · ${mmdd(eq.maDay || eq.day)} 기준 ${position}`);
-    byId("us-trend").textContent = eq.below50 && eq.below200 ? "하락 추세 유지 · 반등 전환 미확인"
-        : !eq.below50 && eq.below200 ? "반등 시도 · 50일선 회복 · 200일선 아래"
-        : !eq.below50 ? "상승 추세 · 50일·200일선 위" : "단기 조정 · 50일선 아래 · 200일선 위";
-    byId("us-trend-basis").textContent = `미국 ${mmdd(eq.day)} 종가 기준 · S&P 500 수기 입력` +
-        (eq.updatedAt ? ` · 확인 ${usMacroTime(eq.updatedAt)}` : "");
+    const position = eq.below50 && eq.below200 ? "50일·200일선 아래" : !eq.below50 && !eq.below200 ? "50일·200일선 위"
+        : eq.below50 ? "50일선 아래 · 200일선 위" : "50일선 위 · 200일선 아래";
+    priceNode.append(` · ${mmdd(eq.day)} 종가 · 이동평균(${mmdd(eq.maDay || eq.day)} 기준) ${position} · 웹 확인 수기 · 이평은 참고 확인 항목`);
     const sources = byId("us-trend-sources");
     sources.replaceChildren();
     (eq.sources || []).forEach((source, index) => {
         if (index) sources.append(" · ");
-        const link = element(sources, "a", source.label);
-        link.href = source.url;
+        element(sources, "a", source.label).href = source.url;
     });
 }
 
-function lensRelease(kind) {
-    const data = usMacro.data;
-    const id = data?.current?.[kind];
-    return (data?.releases || []).find(release => release.id === id) || null;
-}
-
-// 매크로 → 주식시장 영향 점검표 · 수집 자료로 규칙에 따라 판정하고, 자료가 없으면 '미확인'으로 둔다.
-function renderUsEquityLens() {
-    const rowsNode = byId("us-lens-rows");
-    if (!rowsNode) return;
-    const fmt = (value, digits = 2) => Number.isFinite(value) ? value.toLocaleString("ko-KR", {minimumFractionDigits:digits, maximumFractionDigits:digits}) : "미확인";
-    const signedPct = value => (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(1) + "%";
-    const rows = [];
-    const checks = [];
-    const add = (factor, current, detail, impact, basis) => rows.push({factor, current, detail, impact, basis});
-    const check = (label, state, note) => checks.push({label, state, note});
-
-    // 물가(CPI)
-    const cpi = lensRelease("cpi")?.values;
-    const cpiDay = lensRelease("cpi")?.period;
-    if (cpi && Number.isFinite(cpi.coreMoM) && Number.isFinite(cpi.coreMoMPrev)) {
-        const coreDown = cpi.coreMoM < cpi.coreMoMPrev, coreUp = cpi.coreMoM > cpi.coreMoMPrev;
-        const shelterUp = Number.isFinite(cpi.shelterMoMPrev) && cpi.shelterMoM > cpi.shelterMoMPrev;
-        const impact = coreUp ? "부담" : coreDown && !shelterUp ? "지지" : "혼재";
-        add("물가 · CPI", `근원 ${usMacroPct(cpi.coreMoM)} · 주거비 ${usMacroPct(cpi.shelterMoM)}`,
-            `근원 전월 ${usMacroPct(cpi.coreMoMPrev)} → ${usMacroPct(cpi.coreMoM)}, 주거비 ${usMacroPct(cpi.shelterMoMPrev)} → ${usMacroPct(cpi.shelterMoM)} · 헤드라인 ${usMacroPct(cpi.headlineMoM)}(에너지 ${usMacroPct(cpi.energyMoM)})`,
-            impact, usMacroMonth(cpiDay));
-        check("근원 CPI 둔화", coreDown ? "met" : "unmet", `전월비 ${usMacroPct(cpi.coreMoMPrev)} → ${usMacroPct(cpi.coreMoM)}`);
-        check("주거비 둔화", shelterUp ? "unmet" : "met", `전월비 ${usMacroPct(cpi.shelterMoMPrev)} → ${usMacroPct(cpi.shelterMoM)}`);
-    } else {
-        add("물가 · CPI", "미확인", "CPI 자동 수집 자료 없음", "미확인", "");
-        check("근원·주거비 둔화", "review", "CPI 자료 미확인");
-    }
-    const market = usEquity().market || {};
-    const sourceNote = block => block?.asOf ? `${mmdd(block.asOf)} · 웹 확인 수기` : "";
-
-    // 고용(BLS 월간 · 노동부 주간)
-    const payrolls = liveCreditSeries("payrolls"), unrate = liveCreditSeries("unrate");
-    if (payrolls && payrolls.points.length >= 4 && unrate && unrate.points.length >= 4) {
-        const p = payrolls.points, u = unrate.points;
-        const monthly = (p.at(-1)[1] - p.at(-2)[1]), avg3 = (p.at(-1)[1] - p.at(-4)[1]) / 3;
-        const low3 = Math.min(...u.slice(-4, -1).map(point => point[1]));
-        const rise = u.at(-1)[1] - low3;
-        const impact = rise >= 0.3 ? "부담" : avg3 >= 50 && monthly > 0 && rise <= 0 ? "지지" : "중립";
-        const month = date => `${Number(date.slice(5, 7))}월`;
-        add("고용 · 비농업 고용·실업률", `${monthly >= 0 ? "+" : "−"}${Math.abs(Math.round(monthly))}천 명 · 실업률 ${u.at(-1)[1].toFixed(1)}%`,
-            `${month(p.at(-1)[0])} 고용 증감 · 3개월 평균 ${avg3 >= 0 ? "+" : "−"}${Math.abs(Math.round(avg3))}천 명 · 실업률 ${u.at(-4)[1].toFixed(1)}% → ${u.at(-1)[1].toFixed(1)}% · 실업률이 3개월 저점보다 0.3%p 이상 오르면 경기 둔화 신호`,
-            impact, usMacroMonth(p.at(-1)[0].slice(0, 7)));
-        check("고용 유지(실업률 3개월 저점 대비 +0.3%p 미만)", rise < 0.3 ? "met" : "unmet", `실업률 ${u.at(-1)[1].toFixed(1)}% · 3개월 저점 ${low3.toFixed(1)}%`);
-    } else add("고용 · 비농업 고용·실업률", "미확인", "BLS 자동 수집 자료 없음", "미확인", "");
-    const claimSeries = liveCreditSeries("claims");
-    if (claimSeries && claimSeries.points.length >= 56) {
-        const c = claimSeries.points;
-        const avg = rows4 => rows4.reduce((sum, point) => sum + point[1], 0) / rows4.length;
-        const recent = avg(c.slice(-4));
-        const target = Date.parse(c.at(-1)[0]) - 364 * 864e5;
-        const index = c.findIndex(point => Math.abs(Date.parse(point[0]) - target) <= 3 * 864e5);
-        const yoy = index >= 3 ? (recent / avg(c.slice(index - 3, index + 1)) - 1) * 100 : null;
-        const impact = yoy === null ? "미확인" : yoy >= 10 ? "부담" : yoy <= -5 ? "지지" : "중립";
-        add("고용 · 신규 실업수당 청구", `4주 평균 ${Math.round(recent / 1000).toLocaleString("ko-KR")}천 건`,
-            `${yoy === null ? "전년 비교 자료 부족" : "전년 같은 4주 대비 " + signedPct(yoy)} · 주별 합계(계절조정 전) · 해고 증가는 경기 둔화 선행 신호`,
-            impact, mmdd(c.at(-1)[0]) + " 주");
-        check("실업수당 청구 안정(전년 대비 +10% 미만)", yoy === null ? "review" : yoy < 10 ? "met" : "unmet", yoy === null ? "자료 부족" : `4주 평균 전년 대비 ${signedPct(yoy)}`);
-    } else add("고용 · 신규 실업수당 청구", "미확인", "노동부 주간 자료 없음", "미확인", "");
-
-    // 경기(ISM)·제조업 가격
-    const ism = lensRelease("ism")?.values;
-    const ismDay = usMacroMonth(lensRelease("ism")?.period);
-    if (ism && Number.isFinite(ism.pmi) && Number.isFinite(ism.newOrders)) {
-        const impact = ism.pmi >= 50 && ism.newOrders >= 50 ? "지지" : ism.pmi < 50 && ism.newOrders < 50 ? "부담" : "혼재";
-        add("경기 · ISM 제조업", `PMI ${ism.pmi.toFixed(1)} · 신규 주문 ${ism.newOrders.toFixed(1)}`,
-            `50 기준 확장 · 신규 주문 ${fmt(ism.newOrdersPrev, 1)} → ${ism.newOrders.toFixed(1)} · 고객 재고 ${fmt(ism.customersInventories, 1)}(낮을수록 재고 보충 여지)`,
-            impact, ismDay);
-        if (Number.isFinite(ism.prices) && Number.isFinite(ism.pricesPrev)) {
-            const easing = ism.prices < ism.pricesPrev;
-            add("원가 · ISM 가격지수", ism.prices.toFixed(1),
-                `${fmt(ism.pricesPrev, 1)} → ${ism.prices.toFixed(1)} · ${easing ? "가격 상승 압력 둔화" : "가격 상승 압력 확대"}${ism.prices > 60 ? " · 다만 60 초과로 상승 압력 여전" : ""}`,
-                !easing ? "부담" : ism.prices <= 60 ? "지지" : "혼재", ismDay);
-        }
-    } else add("경기 · ISM 제조업", "미확인", "ISM 자동 수집 자료 없음", "미확인", "");
-
-    // 통화정책(FOMC)
-    const fomc = lensRelease("fomc")?.values;
-    if (fomc?.range?.length === 2) {
-        const impact = fomc.action === "raise" ? "부담" : fomc.action === "cut" ? "지지" : "중립";
-        const medians = fomc.fedFundsMedians || {};
-        const nextYear = Object.keys(medians).filter(key => /^\d{4}$/.test(key)).sort()[1];
-        add("통화정책 · FOMC", usMacroRate(fomc.range),
-            `${fomc.action === "raise" ? "인상" : fomc.action === "cut" ? "인하" : "동결"} ${fomc.changeBp ? fomc.changeBp + "bp" : ""}${nextYear ? ` · 점도표 ${nextYear}년 말 중간값 ${medians[nextYear]}%` : ""} · 할인율 상승은 주식 가치평가에 부담`,
-            impact, lensRelease("fomc")?.period?.replaceAll("-", ".") || "");
-    } else add("통화정책 · FOMC", "미확인", "FOMC 자동 수집 자료 없음", "미확인", "");
-    const fed = market.fedwatch;
-    if (fed && Number.isFinite(fed.hikeProb)) {
-        const cut = fed.cutProb || 0;
-        const impact = fed.hikeProb >= 50 ? "부담" : cut >= 50 ? "지지" : "중립";
-        const prev = Number.isFinite(fed.prevHikeProb) ? ` · ${mmdd(fed.prevAsOf)} ${fed.prevHikeProb.toFixed(1)}% → ${fed.hikeProb.toFixed(1)}%` : "";
-        add("금리 기대 · 금리선물(FedWatch)", `${mmdd(fed.meeting)} 인상 ${fed.hikeProb.toFixed(1)}%`,
-            `동결 ${fmt(fed.holdProb, 1)}% · 인하 ${fmt(cut, 1)}%${prev} · 시장이 다음 회의 결과로 가격에 반영한 확률`,
-            impact, sourceNote(fed));
-        const fading = Number.isFinite(fed.prevHikeProb) ? fed.hikeProb < fed.prevHikeProb : null;
-        check("금리선물의 추가 인상 기대 후퇴", fading === null ? "review" : fading ? "met" : "unmet",
-            `${mmdd(fed.meeting)} 회의 인상 확률 ${prev ? prev.slice(3) : fed.hikeProb.toFixed(1) + "%"} · 웹 확인 수기`);
-    } else {
-        add("금리 기대 · 금리선물(FedWatch)", "미확인", "수기 입력 없음 · CME FedWatch에서 확인", "미확인", "");
-        check("금리선물의 추가 인상 기대 후퇴", "review", "수기 입력 없음 · CME FedWatch에서 확인");
-    }
-
-    // 장기금리(10년)
-    const ten = liveCreditSeries("ust10y"), two = liveCreditSeries("ust2y");
-    if (ten && ten.points.length > 21) {
-        const last = ten.points.at(-1), base = ten.points.at(-21);
-        const change = (last[1] - base[1]) * 100;
-        const high = ten.points.reduce((best, point) => point[1] > best[1] ? point : best);
-        const impact = change <= -15 ? "지지" : change >= 15 ? "부담" : "중립";
-        const curve = two && two.points.at(-1)[0] === last[0] ? ` · 10년−2년 ${((last[1] - two.points.at(-1)[1]) * 100).toFixed(0)}bp` : "";
-        add("장기금리 · 미 국채 10년", fmt(last[1]) + "%",
-            `20거래일 ${bpText(change)} · 최근 3개월 고점 ${fmt(high[1])}%(${mmdd(high[0])}) 대비 ${bpText((last[1] - high[1]) * 100)}${curve}`,
-            impact, mmdd(last[0]));
-        check("10년 금리 하락(20거래일 −15bp 이상)", change <= -15 ? "met" : "unmet", `${bpText(change)} · ${mmdd(base[0])} → ${mmdd(last[0])}`);
-    } else {
-        add("장기금리 · 미 국채 10년", "미확인", "국채금리 자동 수집 자료 없음", "미확인", "");
-        check("10년 금리 하락", "review", "자료 미확인");
-    }
-    const real = liveCreditSeries("real10y");
-    if (real && real.points.length > 21 && ten) {
-        const r = real.points, last = r.at(-1), base = r.at(-21);
-        const nominal = new Map(ten.points);
-        const breakeven = day => nominal.has(day) ? nominal.get(day) - (r.find(point => point[0] === day)?.[1] ?? NaN) : NaN;
-        const change = (last[1] - base[1]) * 100;
-        const be = breakeven(last[0]), beBase = breakeven(base[0]);
-        const impact = change <= -15 ? "지지" : change >= 15 ? "부담" : "중립";
-        add("실질금리 · 10년 TIPS", fmt(last[1]) + "%",
-            `20거래일 ${bpText(change)} · 기대인플레이션(10년 명목−실질) ${fmt(be)}%${Number.isFinite(beBase) ? ` (${bpText((be - beBase) * 100)})` : ""} · 실질금리 상승은 성장주 가치평가에 부담`,
-            impact, mmdd(last[0]));
-    } else add("실질금리 · 10년 TIPS", "미확인", "재무부 실질금리 자료 없음", "미확인", "");
-
-    // 신용스프레드(GZ, 월간)
-    const gz = liveCreditSeries("gz"), ebpSeries = liveCreditSeries("ebp");
-    if (gz && gz.points.length > 3) {
-        const last = gz.points.at(-1), prev = gz.points.at(-2), base = gz.points.at(-4);
-        const change3 = (last[1] - base[1]) * 100, change1 = (last[1] - prev[1]) * 100;
-        const impact = change3 >= 10 ? "부담" : change3 <= -10 ? "지지" : "중립";
-        const ebpLast = ebpSeries?.points.at(-1);
-        add("신용 · 회사채 스프레드(GZ)", fmt(last[1]) + "%p",
-            `3개월 ${bpText(change3)} · 전월 ${bpText(change1)}${ebpLast ? ` · 초과 채권 프리미엄 ${fmt(ebpLast[1])}%p(음수면 위험 선호 유지)` : ""}`,
-            impact, last[0].slice(0, 7).replace("-", "."));
-        if (!Number.isFinite(market.hyOas?.value)) check("신용스프레드 축소", change1 < 0 ? "met" : "unmet", `GZ 전월 ${bpText(change1)}(${last[0].slice(0, 7)}) · 하이일드 수기 입력 없음`);
-    } else {
-        add("신용 · 회사채 스프레드(GZ)", "미확인", "신용스프레드 자동 수집 자료 없음", "미확인", "");
-        if (!Number.isFinite(market.hyOas?.value)) check("신용스프레드 축소", "review", "자료 미확인");
-    }
-    const hy = market.hyOas;
-    if (hy && Number.isFinite(hy.value)) {
-        const change = Number.isFinite(hy.weekAgo) ? (hy.value - hy.weekAgo) * 100 : null;
-        const impact = change === null ? "중립" : change >= 10 ? "부담" : change <= -10 ? "지지" : "중립";
-        add("신용 · 하이일드 스프레드", fmt(hy.value) + "%p",
-            `${change === null ? "" : `${mmdd(hy.weekAgoDate)} ${fmt(hy.weekAgo)}%p 대비 ${bpText(change)} · `}저신용 기업 조달 비용 · ICE BofA OAS`,
-            impact, sourceNote(hy));
-        check("하이일드 스프레드 축소", change === null ? "review" : change < 0 ? "met" : "unmet",
-            change === null ? "비교값 없음" : `1주 ${bpText(change)} · ${mmdd(hy.asOf)} 기준 · 웹 확인 수기`);
-    } else add("신용 · 하이일드 스프레드", "미확인", "수기 입력 없음", "미확인", "");
-    const stress = liveCreditSeries("fsi");
-    if (stress && stress.points.length > 21) {
-        const s = stress.points, last = s.at(-1), change = last[1] - s.at(-21)[1];
-        const parts = siteData.usCredit?.fsiParts;
-        const impact = last[1] > 0 || change >= 1 ? "부담" : last[1] <= 0 && change < 0.5 ? "지지" : "중립";
-        const partText = parts && parts.date === last[0]
-            ? ` · 신용 ${fmt(parts.Credit)} · 변동성 ${fmt(parts.Volatility)} · 주식 가치 ${fmt(parts["Equity valuation"])}` : "";
-        add("금융여건 · OFR 금융 스트레스", fmt(last[1]),
-            `0=장기 평균, 음수면 스트레스 낮음 · 20거래일 ${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)}${partText}`,
-            impact, mmdd(last[0]));
-        check("금융 스트레스 평균 이하(OFR FSI < 0)", last[1] < 0 ? "met" : "unmet", `${fmt(last[1])} · 20거래일 ${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)}`);
-    } else add("금융여건 · OFR 금융 스트레스", "미확인", "OFR 자료 없음", "미확인", "");
-
-    // 유가(WTI·브렌트)
-    const wti = liveCreditSeries("wti"), brent = liveCreditSeries("brent");
-    const oilStat = series => {
-        if (!series || series.points.length < 22) return null;
-        const values = series.points.map(point => point[1]);
-        const recent = values.slice(-50);
-        const average = recent.reduce((sum, value) => sum + value, 0) / recent.length;
-        const last = series.points.at(-1);
-        return {last, average, gap:(last[1] / average - 1) * 100, month:(last[1] / values.at(-22) - 1) * 100,
-                low:series.points.reduce((best, point) => point[1] < best[1] ? point : best)};
-    };
-    const w = oilStat(wti), b = oilStat(brent);
-    if (w) {
-        const below = s => s && s.gap <= -5, above = s => s && s.gap >= 5;
-        const impact = below(w) && (!b || below(b)) ? "지지" : above(w) || above(b) ? "부담" : below(w) || below(b) ? "혼재" : "중립";
-        add("에너지 · 국제유가", `WTI $${fmt(w.last[1])}${b ? ` · 브렌트 $${fmt(b.last[1])}` : ""}`,
-            `WTI 50거래일 평균 대비 ${signedPct(w.gap)} · 1개월 ${signedPct(w.month)}${b ? ` · 브렌트 평균 대비 ${signedPct(b.gap)} · 1개월 ${signedPct(b.month)}` : ""} · 유가 하락은 물가·원가 부담 완화`,
-            impact, mmdd(w.last[0]));
-        check("유가 안정(WTI 50거래일 평균 아래)", w.gap < 0 ? "met" : "unmet", `평균 $${fmt(w.average)} 대비 ${signedPct(w.gap)}${b && b.month > 5 ? ` · 브렌트는 1개월 ${signedPct(b.month)} 반등` : ""}`);
-        const summary = byId("us-oil-summary");
-        summary.textContent = `WTI $${fmt(w.last[1])}(${mmdd(w.last[0])}) · 최근 3개월 저점 $${fmt(w.low[1])}(${mmdd(w.low[0])})` +
-            (b ? ` · 브렌트 $${fmt(b.last[1])} · 브렌트−WTI $${fmt(b.last[1] - w.last[1])}` : "") +
-            " · 미 EIA 일간 현물가격 · 주 1회 갱신";
-    } else {
-        add("에너지 · 국제유가", "미확인", "유가 자동 수집 자료 없음", "미확인", "");
-        check("유가 안정", "review", "자료 미확인");
-        byId("us-oil-summary").textContent = "유가 자동 수집 자료를 읽지 못했습니다";
-    }
-    const oilCharts = byId("us-oil-charts");
-    oilCharts.replaceChildren();
-    const oilSeries = [["WTI 현물(쿠싱)", wti], ["브렌트 현물(유럽)", brent]].filter(([, series]) => series);
-    if (oilSeries.length) renderSeriesCharts(oilCharts, oilSeries.map(([metric, series]) => ({
-        metric, provider:"미 EIA · 일간", unit:"달러/배럴", basis:"관측치",
-        period:series.points[0][0] + " ~ " + series.points.at(-1)[0],
-        points:series.points.map(([date, value]) => ({date, value})),
-    })), date => date, date => date.slice(5));
-
-    // 달러(연준 H.10)
-    const usd = liveCreditSeries("dollar");
-    if (usd && usd.points.length > 21) {
-        const d = oilStat(usd);
-        const impact = d.gap >= 1.5 ? "부담" : d.gap <= -1.5 ? "지지" : "중립";
-        add("달러 · 광의 달러지수", fmt(d.last[1]),
-            `50거래일 평균 대비 ${signedPct(d.gap)} · 1개월 ${signedPct(d.month)} · 달러 강세는 미국 기업 해외이익·신흥국 자금에 부담`,
-            impact, mmdd(d.last[0]));
-    } else add("달러 · 광의 달러지수", "미확인", "연준 H.10 자료 없음", "미확인", "");
-
-    // 변동성(VIX) · 밸류에이션(선행 P/E) · 수기
-    const vix = market.vix;
-    if (vix && Number.isFinite(vix.close)) {
-        const impact = vix.close > 25 ? "부담" : vix.close < 20 ? "지지" : "중립";
-        add("변동성 · VIX", fmt(vix.close),
-            `${Number.isFinite(vix.changePct) ? `전일 대비 ${signedPct(vix.changePct)} · ` : ""}20 미만 안정 · 25 초과 불안 구간`,
-            impact, sourceNote(vix));
-        check("변동성 진정(VIX 20 미만)", vix.close < 20 ? "met" : "unmet", `${fmt(vix.close)} · ${mmdd(vix.asOf)} · 웹 확인 수기`);
-    } else add("변동성 · VIX", "미확인", "수기 입력 없음", "미확인", "");
-    const valuation = market.valuation;
-    if (valuation && Number.isFinite(valuation.forwardPE)) {
-        const gap = Number.isFinite(valuation.avg10y) ? valuation.forwardPE - valuation.avg10y : null;
-        const impact = gap === null ? "중립" : gap <= -1 ? "지지" : gap >= 1 ? "부담" : "중립";
-        add("밸류에이션 · S&P 500 선행 P/E", fmt(valuation.forwardPE, 1) + "배",
-            `5년 평균 ${fmt(valuation.avg5y, 1)} · 10년 평균 ${fmt(valuation.avg10y, 1)}${Number.isFinite(valuation.epsGrowthNextYear) ? ` · ${valuation.nextYear}년 EPS 증가율 전망 ${signedPct(valuation.epsGrowthNextYear)}` : ""} · 평균보다 낮으면 하락 완충 여지(애널리스트 전망 기준)`,
-            impact, sourceNote(valuation));
-    } else add("밸류에이션 · S&P 500 선행 P/E", "미확인", "수기 입력 없음", "미확인", "");
-
-    const manualSources = byId("us-lens-manual-sources");
-    if (manualSources) {
-        manualSources.replaceChildren();
-        Object.values(market).flatMap(block => block?.sources || []).forEach((source, index) => {
-            if (index) manualSources.append(" · ");
-            element(manualSources, "a", source.label).href = source.url;
-        });
-        if (!manualSources.childElementCount) manualSources.textContent = "없음";
-    }
-
-    // 추가 지표 차트(공공 자료)
-    const extra = byId("us-extra-charts");
-    if (extra) {
-        extra.replaceChildren();
-        const specs = [["신규 실업수당 청구(주별 합계·계절조정 전)", "claims", "미 노동부 · 주간", "건"], ["미 국채 10년 실질금리", "real10y", "미 재무부 · 일간", "%"],
-                       ["OFR 금융 스트레스 지수", "fsi", "미 재무부 OFR · 일간", "0=평균"], ["광의 달러지수", "dollar", "연준 H.10 · 일간", "지수"]];
-        const ready = specs.map(([metric, key, provider, unit]) => [metric, liveCreditSeries(key), provider, unit]).filter(([, series]) => series);
-        if (ready.length) renderSeriesCharts(extra, ready.map(([metric, series, provider, unit]) => ({
-            metric, provider, unit, basis:"관측치",
-            period:series.points[0][0] + " ~ " + series.points.at(-1)[0],
-            points:series.points.slice(-26 * (series.frequency === "주간" ? 1 : 2.5)).map(([date, value]) => ({date, value})),
-        })), date => date, date => date.slice(5));
-    }
-
-    // 주가 추세(S&P 500, 수기 입력)
-    const eq = usEquity();
-    renderUsTrendBox();
-    add("주가 추세 · S&P 500", fmt(eq.close),
-        `${mmdd(eq.day)} ${signedPct(eq.changePct)} · ${eq.below50 ? "50일선 하회" : "50일선 위"} · ${eq.below200 ? "200일선 하회" : "200일선 위"}(${mmdd(eq.maDay)} 기준) · 수동 입력`,
-        eq.below50 && eq.below200 ? "부담" : !eq.below50 && !eq.below200 ? "지지" : "혼재", mmdd(eq.day));
-    check("S&P 500 50일선 회복", eq.below50 ? "unmet" : "met", `${mmdd(eq.day)} 종가 기준 · 수동 입력`);
-
-    rowsNode.replaceChildren();
-    for (const row of rows) {
-        const tr = element(rowsNode, "tr");
-        const th = element(tr, "th", row.factor);
-        th.scope = "row";
-        if (row.basis) element(th, "small", row.basis);
-        element(tr, "td", row.current).dataset.kind = "metric";
-        element(tr, "td", row.detail);
-        element(tr, "td", row.impact).dataset.impact = row.impact;
-    }
-    const checksNode = byId("us-lens-checks");
-    checksNode.replaceChildren();
-    const chipLabel = {met:"충족", unmet:"미충족", review:"미확인"};
-    for (const item of checks) {
-        const li = element(checksNode, "li");
-        usMacroChip(li, item.state, chipLabel[item.state]);
-        const text = element(li, "span", item.label);
-        element(text, "small", " · " + item.note).className = "note";
-    }
-
-    const macroRows = rows.filter(row => !row.factor.startsWith("주가"));
-    const count = impact => macroRows.filter(row => row.impact === impact).length;
-    const names = impact => macroRows.filter(row => row.impact === impact).map(row => row.factor.split(" · ")[1] || row.factor);
-    const macroChecks = checks.filter(item => !item.label.startsWith("S&P"));
-    const met = macroChecks.filter(item => item.state === "met").length;
-    const priceTurn = !eq.below50;
-    const support = count("지지"), burden = count("부담");
-    const macroLabel = support > burden ? "거시 여건 개선 우위" : burden > support ? "거시 부담 우위" : "거시 여건 혼재";
-    renderUsMacroCharts();
-    renderUsAutoComments(rows, checks, fomc, eq);
-    renderUsRegime(rows);
-    const verdict = byId("us-lens-verdict");
-    verdict.replaceChildren();
-    element(verdict, "strong", macroLabel + (priceTurn ? " · 주가 50일선 회복" : " · 주가 반등 전환 미확인"));
-    verdict.append(` · 지지 ${support} · 부담 ${burden} · 혼재 ${count("혼재")}${count("미확인") ? " · 미확인 " + count("미확인") : ""} · 반등 조건 ${met}/${macroChecks.length} 충족(주가 제외)`);
-    element(verdict, "br");
-    const parts = [];
-    if (names("지지").length) parts.push(names("지지").join("·") + "은(는) 주식에 우호적");
-    if (names("부담").length) parts.push(names("부담").join("·") + "은(는) 부담");
-    verdict.append((parts.length ? parts.join(", ") + "입니다. " : "") + (priceTurn
-        ? "S&P 500이 50일선 위로 올라섰으므로 금리·신용·물가 조건이 뒤따르는지 확인이 필요합니다."
-        : "S&P 500이 50일·200일선 아래라 가격 추세 전환은 아직 확인되지 않았습니다."));
-}
-
-// 시장 국면 판단 엔진 1~4단계(설계 · US-MACRO-ENGINE-SURVEY.md 11장).
-// 점검표 판정(사용자 승인 기존 임계값)을 7개 축으로 묶고, 축 사이 상충과 지표별 1주·1개월·3개월 변화를 표시한다.
-// 국면 단계는 조건 A~D의 충족 여부로만 정한다. 축 사이 점수·가중치는 두지 않는다.
-const usRegimeAxes = [
-    ["유동성·정책", ["통화정책 · FOMC", "금리 기대 · 금리선물(FedWatch)", "달러 · 광의 달러지수"]],
-    ["금리·채권", ["장기금리 · 미 국채 10년", "실질금리 · 10년 TIPS"]],
-    ["경기", ["경기 · ISM 제조업", "고용 · 비농업 고용·실업률", "고용 · 신규 실업수당 청구"]],
-    ["물가", ["물가 · CPI", "원가 · ISM 가격지수", "에너지 · 국제유가"]],
-    ["신용·위험", ["신용 · 회사채 스프레드(GZ)", "신용 · 하이일드 스프레드", "금융여건 · OFR 금융 스트레스"]],
-    ["시장 내부 강도", ["주가 추세 · S&P 500"]],
-    ["심리·밸류에이션", ["변동성 · VIX", "밸류에이션 · S&P 500 선행 P/E"]],
-];
-// 축 상태 · 지지(또는 중립)만 있으면 개선, 부담(또는 중립)만 있으면 악화, 지지·부담이 섞이거나 혼재 판정이 있으면 혼재.
-function usAxisState(items) {
-    const known = items.filter(row => row.impact !== "미확인");
-    if (!known.length) return "미확인";
-    const up = known.some(row => row.impact === "지지" || row.impact === "혼재");
-    const down = known.some(row => row.impact === "부담" || row.impact === "혼재");
-    return up && down ? "혼재" : up ? "개선" : down ? "악화" : "중립";
-}
-const usAxisImpact = {개선:"지지", 악화:"부담", 혼재:"혼재", 중립:"중립", 미확인:"미확인"};
-
-// 기준일에서 days일 전 이전의 마지막 관측치(빈 구간이 tolerance일을 넘으면 null).
-function usPointBefore(points, days, tolerance = 7) {
-    const target = Date.parse(points.at(-1)[0]) - days * 864e5;
-    let base = null;
-    for (const point of points) { if (Date.parse(point[0]) <= target) base = point; else break; }
-    return base && target - Date.parse(base[0]) <= tolerance * 864e5 ? base : null;
-}
-
-function renderUsRegime(rows) {
-    const axesNode = byId("us-regime-axes");
-    if (!axesNode) return;
-    const byFactor = new Map(rows.map(row => [row.factor, row]));
-    const impactOf = factor => byFactor.get(factor)?.impact || "미확인";
-    const short = factor => factor.split(" · ")[1] || factor;
-
-    // 2단계 · 축 판정
-    const axes = usRegimeAxes.map(([name, factors]) => {
-        const items = factors.map(factor => byFactor.get(factor) || {factor, impact:"미확인", basis:""});
-        return {name, items, state:usAxisState(items)};
-    });
-    const stateOf = name => axes.find(axis => axis.name === name)?.state || "미확인";
-    axesNode.replaceChildren();
-    for (const axis of axes) {
-        const tr = element(axesNode, "tr");
-        element(tr, "th", axis.name).scope = "row";
-        element(tr, "td", axis.state).dataset.impact = usAxisImpact[axis.state];
-        element(tr, "td", axis.items.map(row => `${short(row.factor)} ${row.impact}${row.basis ? `(${row.basis})` : ""}`).join(" · "));
-    }
-
-    // 3단계 · 축 사이 상충(설계안 8-2) · 지표 판정과 수집값만 사용
-    const ism = lensRelease("ism")?.values;
-    const economyWeak = ["경기 · ISM 제조업", "고용 · 비농업 고용·실업률", "고용 · 신규 실업수당 청구"].filter(factor => impactOf(factor) === "부담");
-    const known = (...factors) => factors.every(factor => impactOf(factor) !== "미확인");
-    const conflicts = [];
-    const rule = (label, applies, note) => conflicts.push({label, state:applies === null ? "review" : applies ? "unmet" : "met", note});
-    rule("경기 둔화형 금리 하락", known("장기금리 · 미 국채 10년") ? impactOf("장기금리 · 미 국채 10년") === "지지" && economyWeak.length > 0 : null,
-        impactOf("장기금리 · 미 국채 10년") !== "지지" ? `장기금리 판정 ${impactOf("장기금리 · 미 국채 10년")} · 금리 하락 구간 아님`
-            : economyWeak.length ? `금리 하락과 함께 ${economyWeak.map(short).join("·")} 부담 · 반등 근거로 보기 어려움` : "경기 지표 악화 없이 금리 하락");
-    const newOrders = Number.isFinite(ism?.newOrders) ? ism.newOrders : null;
-    rule("수요 둔화형 유가 하락", known("에너지 · 국제유가") && newOrders !== null ? impactOf("에너지 · 국제유가") === "지지" && newOrders < 50 : null,
-        impactOf("에너지 · 국제유가") !== "지지" ? `유가 판정 ${impactOf("에너지 · 국제유가")} · 유가 하락 구간 아님`
-            : `유가 하락 · ISM 신규 주문 ${newOrders === null ? "미확인" : newOrders.toFixed(1)}${newOrders !== null && newOrders < 50 ? "(50 미만, 수요 둔화 동반)" : ""}`);
-    const tight = ["통화정책 · FOMC", "금리 기대 · 금리선물(FedWatch)"].filter(factor => impactOf(factor) === "부담");
-    rule("고용 견조와 긴축 부담 동시", known("고용 · 비농업 고용·실업률") ? impactOf("고용 · 비농업 고용·실업률") === "지지" && tight.length > 0 : null,
-        `고용 ${impactOf("고용 · 비농업 고용·실업률")} · ${tight.length ? tight.map(short).join("·") + " 부담" : "긴축 부담 없음"} · 경기엔 지지, 금리엔 부담이 될 수 있음`);
-    const credit = axes.find(axis => axis.name === "신용·위험").items.filter(row => row.impact !== "미확인");
-    const creditSplit = credit.some(row => row.impact === "지지") && credit.some(row => row.impact === "부담");
-    rule("신용 지표 방향 엇갈림", credit.length >= 2 ? creditSplit : null,
-        credit.map(row => `${short(row.factor)} ${row.impact}${row.basis ? `(${row.basis})` : ""}`).join(" · ") + " · 주기·기준일 차이 확인");
-    const fsi = impactOf("금융여건 · OFR 금융 스트레스"), vix = impactOf("변동성 · VIX");
-    rule("금융 스트레스와 변동성 엇갈림", known("금융여건 · OFR 금융 스트레스", "변동성 · VIX") ? (fsi === "지지" && vix === "부담") || (fsi === "부담" && vix === "지지") : null,
-        `OFR ${fsi}(${byFactor.get("금융여건 · OFR 금융 스트레스")?.basis || "미확인"}) · VIX ${vix}(${byFactor.get("변동성 · VIX")?.basis || "미확인"})`);
-    const market = stateOf("시장 내부 강도");
-    const macroBetter = ["경기", "물가", "신용·위험"].filter(name => stateOf(name) === "개선");
-    rule("거시 개선과 가격 추세 엇갈림", market === "미확인" ? null : (market === "악화" && macroBetter.length > 0) || (market === "개선" && stateOf("신용·위험") === "악화"),
-        market === "악화" ? (macroBetter.length ? `${macroBetter.join("·")} 축 개선 · S&P 500은 주요 이동평균선 아래` : "거시 개선 축 없음 · 가격도 약세")
-            : market === "개선" ? `S&P 500 이동평균선 위 · 신용·위험 축 ${stateOf("신용·위험")}` : `시장 내부 강도 ${market}`);
-    const conflictNode = byId("us-regime-conflicts");
-    conflictNode.replaceChildren();
-    const label = {unmet:"해당", met:"해당 없음", review:"미확인"};
-    for (const item of conflicts) {
-        const li = element(conflictNode, "li");
-        usMacroChip(li, item.state, label[item.state]);
-        const text = element(li, "span", item.label);
-        element(text, "small", " · " + item.note).className = "note";
-    }
-
-    // 4단계 · 국면 단계(2026-12-14 사용자 지정 4단계) · 조건 A~D는 축 판정과 S&P 500 이평 위치만 쓴다(새 임계값·가중치 없음).
-    const eq = usEquity();
-    const priceKnown = typeof eq?.below50 === "boolean" && typeof eq?.below200 === "boolean";
-    const macroNames = ["경기", "물가", "금리·채권", "신용·위험"];
-    const macroKnown = macroNames.some(name => stateOf(name) !== "미확인");
-    const macroBetter2 = macroNames.filter(name => stateOf(name) === "개선");
-    const cond = {
-        A: {label:"거시 개선 시작", ok: macroKnown && stateOf("신용·위험") !== "미확인" ? macroBetter2.length > 0 && stateOf("신용·위험") !== "악화" : null,
-            note:`경기·물가·금리·채권·신용·위험 중 개선 ${macroBetter2.length ? macroBetter2.join("·") : "없음"} · 신용·위험 ${stateOf("신용·위험")}(악화가 아니어야 함)`},
-        B: {label:"가격 단기 회복", ok: priceKnown ? !eq.below50 : null, note:`S&P 500 50일선 ${priceKnown ? (eq.below50 ? "아래" : "위") : "미확인"}(${mmdd(eq.maDay || eq.day)} 기준 · 수기)`},
-        C: {label:"가격 장기 회복", ok: priceKnown ? !eq.below200 : null, note:`S&P 500 200일선 ${priceKnown ? (eq.below200 ? "아래" : "위") : "미확인"}`},
-        D: {label:"정책 부담 완화", ok: stateOf("유동성·정책") === "미확인" ? null : stateOf("유동성·정책") !== "악화", note:`유동성·정책 축 ${stateOf("유동성·정책")}(악화가 아니어야 함)`},
-    };
-    const {A, B, C, D} = cond;
-    const stages = [
-        ["하락 지속", "A·B 모두 미충족"],
-        ["바닥 형성 시도", "A·B 중 하나만 충족(거시 선행 또는 가격 선행)"],
-        ["반등 초기", "A·B 모두 충족, C·D 중 미충족 있음"],
-        ["추세 전환 확인", "A·B·C·D 모두 충족"],
-    ];
-    let stage = null, stageNote = "";
-    if (A.ok !== null && B.ok !== null) {
-        if (A.ok && B.ok) stage = C.ok && D.ok ? 3 : 2;
-        else if (A.ok || B.ok) stage = 1;
-        else stage = 0;
-        if (stage === 1) stageNote = A.ok ? "거시가 먼저 개선 · 가격 확인 대기" : "가격이 먼저 회복 · 거시 확인 대기";
-        if (stage === 1 && A.ok && C.ok) stageNote = "200일선 위 단기 조정 · 거시 개선 유지";
-        if (stage === 2) stageNote = [C.ok ? "" : "200일선 회복 대기", D.ok ? "" : "정책 부담 지속"].filter(Boolean).join(" · ");
-    }
-    const ladder = byId("us-regime-stages");
+// 1. 시장 종합 판단 · 국면·A/B/C·핵심 코멘트·반등/추세 전환 조건 모두 엔진 결과 그대로
+function renderUsSummary(data) {
+    const title = byId("us-trend"), basis = byId("us-trend-basis"), axes = byId("us-summary-axes");
+    const ladder = byId("us-engine-states");
+    axes.replaceChildren();
     ladder.replaceChildren();
-    stages.forEach(([name, rule], index) => {
-        const li = element(ladder, "li");
-        if (index === stage) li.setAttribute("aria-current", "step");
-        element(li, "strong", name);
-        element(li, "small", rule);
-    });
-    const condNode = byId("us-regime-conditions");
-    condNode.replaceChildren();
-    for (const [key, item] of Object.entries(cond)) {
-        const li = element(condNode, "li");
-        usMacroChip(li, item.ok === null ? "review" : item.ok ? "met" : "unmet", item.ok === null ? "미확인" : item.ok ? "충족" : "미충족");
-        const text = element(li, "span", `${key} · ${item.label}`);
-        element(text, "small", " · " + item.note).className = "note";
+    if (!data) {
+        title.textContent = "시장 종합 판단 미확인";
+        basis.textContent = siteData.loaded ? "통합 매크로 판단 엔진 결과(us-engine/latest.json)를 읽지 못했습니다 · 판단을 화면에서 따로 만들지 않습니다" : "통합 매크로 판단 엔진 결과 확인 중";
+        for (const id of ["us-trend-comments", "us-rebound-list", "us-scenario-list"]) {
+            const node = byId(id);
+            node.replaceChildren();
+            element(node, "li", siteData.loaded ? "미확인 · 엔진 결과 없음" : "확인 중").className = "note";
+        }
+        return;
     }
+    const phase = data.phase || {}, sep = data.separation || {}, mom = phase.momentum || {};
+    title.textContent = `시장 국면 · ${phase.state}` + (phase.rebound ? ` (${phase.rebound})` : "");
+    basis.textContent = `통합 매크로 판단 엔진 · 판단 기준일 ${usDay(data.asOf)} · 최신 관측 ${usDay(data.latestData)} · 판정 ${usMacroTime(data.judgedAt) || "미확인"} · 규칙 ${data.ruleVersion}`;
+    [["A 매크로 환경", sep.environment, sep.environmentReason], ["B 매크로 방향", sep.direction, sep.directionReason],
+     ["C 주가 추세", sep.trend, sep.trendReason]].forEach(([name, value, why]) => {
+        const chip = usMacroChip(axes, usEngineTone(value), `${name} ${value || "미확인"}`);
+        if (chip && why) chip.title = why;
+    });
+    if (mom.label && mom.label !== "미확인") axes.append(` 모멘텀 ${mom.label}(${mom.source === "nasdaq" ? "나스닥 대리" : "S&P 500"} 1주 ${usSigned(mom.week)}%·1개월 ${usSigned(mom.month)}% · ${usDay(mom.asOf)})`);
+    for (const d of sep.divergences || []) { axes.append(" "); usMacroChip(axes, "review", `괴리 · ${d.label}`); }
+    element(axes, "br");
+    const changes = data.changes || {};
+    axes.append(`전주 대비 ${changes.week?.text || "비교 기록 없음"} · 전월 대비 ${changes.month?.text || "비교 기록 없음"} · 데이터 충족률 ${data.coverage?.ratio ?? "–"}%(개수 비율) · 가중치·점수·확률 없음 · 매수·매도 신호 아님`);
+    for (const name of usPhaseStates) {
+        const li = element(ladder, "li");
+        if (name === phase.state) li.setAttribute("aria-current", "step");
+        element(li, "strong", name);
+        element(li, "small", usPhaseNotes[name]);
+    }
+    const indicators = Object.fromEntries((data.indicators || []).map(item => [item.id, item]));
+    const comments = byId("us-trend-comments");
+    comments.replaceChildren();
+    for (const line of (data.comment || []).filter(line => !["rebound", "trend", "invalidation"].includes(line.key))) {
+        const li = element(comments, "li");
+        const span = element(li, "span");
+        element(span, "strong", line.title);
+        span.append(" · " + line.text);
+        const refs = (line.refs || []).filter(r => r.asOf).slice(0, 8).map(r => `${indicators[r.id]?.label || r.id} ${usDay(r.asOf)}`).join(", ");
+        if (refs) element(span, "small", " · 근거 지표·기준일: " + refs).className = "note";
+    }
+    if (!comments.childElementCount) element(comments, "li", "자동 코멘트 없음(엔진 결과에 코멘트 미포함)").className = "note";
+    const open = items => (items || []).filter(item => item.met !== true);
+    const state = item => item.met === null ? "review" : "unmet";
+    const label = item => item.met === null ? "미확인" : "미충족";
+    usList("us-rebound-list", open(data.conditions?.rebound).map(item => ({label: item.text, met: item.met})),
+        {status: state, label}, "반등 확인 조건을 모두 충족 · 아래 체크리스트 참고");
+    const trend = open(data.conditions?.trend).map(item => ({label: item.text, met: item.met}));
+    const invalid = (data.conditions?.invalidation || []).map(item => ({label: "반증 · " + item.text, met: item.met, invalid: true}));
+    usList("us-scenario-list", [...trend, ...invalid], {
+        status: item => item.met === null ? "review" : item.invalid ? (item.met ? "unmet" : "") : "unmet",
+        label: item => item.met === null ? "미확인" : item.invalid ? (item.met ? "발생" : "미발생") : "미충족"},
+        "추세 전환 조건을 모두 충족");
+    byId("us-trend-comment-basis").textContent = `코멘트·조건은 통합 매크로 판단 엔진이 자동 작성(규칙 ${data.ruleVersion} · 판단 기준일 ${usDay(data.asOf)}) · 수기 해설은 아래 영역별 세부에만 두며 국면 판단에 쓰지 않습니다`;
+}
 
-    const count = state => axes.filter(axis => axis.state === state).length;
-    const summary = byId("us-regime-summary");
-    summary.replaceChildren();
-    element(summary, "strong", "국면 단계 · " + (stage === null ? "미확인" : stages[stage][0]) + (stageNote ? ` (${stageNote})` : ""));
-    element(summary, "br");
-    summary.append(`축 상태 개선 ${count("개선")} · 악화 ${count("악화")} · 혼재 ${count("혼재")} · 중립 ${count("중립")}` + (count("미확인") ? ` · 미확인 ${count("미확인")}` : "") + " (7개 축)");
-    summary.append(` · 축 사이 상충 ${conflicts.filter(item => item.state === "unmet").length}건 해당 · 단계는 아래 조건 A~D로 정하며 가중치·점수를 쓰지 않습니다 · 매수·매도 신호가 아닙니다.`);
+// 2. 영역별 히트맵 · 환경·방향·속도를 따로 표시(색은 판정 구분이며 점수가 아님)
+function renderUsHeatmap(data) {
+    const body = byId("us-engine-areas");
+    body.replaceChildren();
+    if (!data) { const tr = element(body, "tr"); const td = element(tr, "td", siteData.loaded ? "미확인 · 엔진 결과 없음" : "확인 중"); td.colSpan = 5; return; }
+    const indicators = Object.fromEntries((data.indicators || []).map(item => [item.id, item]));
+    for (const [area, info] of Object.entries(data.areas || {})) {
+        const tr = element(body, "tr");
+        const th = element(tr, "th");
+        th.scope = "row";
+        const jump = element(th, "button", area);
+        jump.type = "button";
+        jump.className = "us-area-jump";
+        jump.title = "영역별 세부 지표 열기";
+        jump.addEventListener("click", () => {
+            const node = byId(usAreaIds[area]);
+            if (!node) return;
+            node.open = true;
+            node.scrollIntoView({block:"start"});
+        });
+        const env = element(tr, "td");
+        env.dataset.state = info.environment;
+        usMacroChip(env, usEngineTone(info.environment), info.environment);
+        if (info.environmentConflict) element(env, "small", "그룹 간 상충");
+        const dir = element(tr, "td");
+        dir.dataset.state = info.direction;
+        usMacroChip(dir, usEngineTone(info.direction), info.direction);
+        if (info.directionConflict) element(dir, "small", "지표 방향 엇갈림");
+        if (info.leading) element(dir, "small", "반등 선행 신호 후보");
+        element(tr, "td", info.speed || "미확인");
+        const used = element(tr, "td");
+        for (const row of info.used || []) {
+            const item = indicators[row.id];
+            element(used, "div", `${item?.label || row.id} ${row.environment} / ${row.direction}${row.asOf ? " · " + usDay(row.asOf) : ""}`);
+        }
+        if (!(info.used || []).length) used.textContent = "사용 가능한 대표 지표 없음";
+    }
+}
 
-    // 5단계 · 판정 이력(us-regime/history.json · GitHub Actions가 같은 규칙으로 판정해 바뀐 때만 기록)
-    const historyNode = byId("us-regime-history");
-    const historyNote = byId("us-regime-history-note");
-    const entries = siteData.usRegime?.entries || [];
-    historyNode.replaceChildren();
+// 3. 주요 개선·위험 요인 · 하락 원인과 해소 상태, 선행 신호, 새로 바뀐 지표, 교차 검증·상충·괴리
+function renderUsFactors(data) {
+    const ids = ["us-engine-causes","us-engine-positives","us-engine-negatives","us-engine-leading","us-engine-turns","us-engine-checks","us-engine-conflicts"];
+    if (!data) { ids.forEach(id => usList(id, [], null, siteData.loaded ? "미확인 · 엔진 결과 없음" : "확인 중")); return; }
+    const resTone = {"해소":"met","일부 해소":"met","미해소":"unmet","악화":"unmet","미확인":"review"};
+    usList("us-engine-causes", (data.causes || []).filter(c => c.status !== "해당 없음").map(c => ({...c,
+        label: c.label + (c.role ? ` · ${c.role}` : ""),
+        detail: c.status === "원인 미확인" ? "관련 지표 자료 부족" :
+            [c.resolutionReason, ...(c.evidence || []).map(e => (e.basis.startsWith(e.label) ? e.basis : `${e.label} ${e.basis}`) + (e.directionBasis ? `(방향 ${e.direction} · ${e.directionBasis})` : ` (방향 ${e.direction})`) + ` · ${usDay(e.asOf)}`),
+             ...(c.checks || []).map(x => `교차 검증 ${x.title} ${x.status}`)].filter(Boolean).join(" · ")})),
+        {status: c => c.status === "원인 미확인" ? "review" : resTone[c.resolution] ?? "", label: c => c.status === "원인 미확인" ? "원인 미확인" : c.resolution},
+        "해당하는 하락 원인 없음");
+    const none = (data.causes || []).filter(c => c.status === "해당 없음").map(c => c.label);
+    if (none.length) element(byId("us-engine-causes"), "li", `해당 없음(부정 지표·스트레스 없음): ${none.join(" · ")}`).className = "note";
+    usList("us-engine-positives", (data.positives || []).map(item => ({label: item.label, detail: `${item.text}${item.asOf ? " · " + usDay(item.asOf) : ""}`, area: item.area})),
+        {status: () => "met", label: item => item.area});
+    usList("us-engine-negatives", (data.negatives || []).map(item => ({label: item.label, detail: `${item.text}${item.asOf ? " · " + usDay(item.asOf) : ""}`, area: item.area})),
+        {status: () => "unmet", label: item => item.area});
+    usList("us-engine-leading", (data.leading?.indicators || []).map(item => ({label: item.label,
+        detail: `${item.area} · 환경 부정·방향 개선` + (item.directionBasis ? ` · ${item.directionBasis}` : "") + ` · ${usDay(item.asOf)}`})),
+        {status: () => "met", label: () => "선행 후보"}, "없음 · 환경이 부정인 영역에서 방향이 개선된 대표 지표가 아직 없습니다");
+    const turns = data.turns || {};
+    usList("us-engine-turns", [...(turns.improved || []).map(t => ({...t, kind: "새로 개선"})), ...(turns.worsened || []).map(t => ({...t, kind: "새로 악화"}))]
+        .map(t => ({...t, detail: `${t.area} · ${t.role} · ${t.basis} · ${usDay(t.asOf)}`})),
+        {status: t => t.kind === "새로 개선" ? "met" : "unmet", label: t => t.kind}, "없음");
+    const checkTone = {"동반 개선":"met","동반 악화":"unmet","상충":"review","부분 확인":"","자료 부족":"review"};
+    usList("us-engine-checks", (data.crossChecks || []).map(item => ({...item, label: item.title,
+        detail: item.text + (item.notes?.length ? " · " + item.notes.join(" · ") : "")})),
+        {status: item => checkTone[item.status] ?? "", label: item => item.status});
+    usList("us-engine-conflicts", (data.conflicts || []).map(item => ({label: item.title, detail: item.text, kind: item.kind})),
+        {status: () => "review", label: item => item.kind}, "없음");
+}
+
+// 4. 반등·추세 전환 체크리스트 · 충족·미충족·미확인만 표시(개수로 점수·확률을 만들지 않음)
+function renderUsChecklist(data) {
+    const cond = (id, items, invalid) => usList(id, (items || []).map(item => ({...item, label: item.text})), {
+        status: item => item.met === null ? "review" : item.met ? (invalid ? "unmet" : "met") : "",
+        label: item => item.met === null ? "미확인" : invalid ? (item.met ? "발생" : "미발생") : (item.met ? "충족" : "미충족")},
+        data ? "조건 없음" : (siteData.loaded ? "미확인 · 엔진 결과 없음" : "확인 중"));
+    cond("us-engine-rebound", data?.conditions?.rebound);
+    cond("us-engine-trend", data?.conditions?.trend);
+    cond("us-engine-invalid", data?.conditions?.invalidation, true);
+}
+
+// 7. 영역별 세부 · 접힌 영역마다 엔진의 지표별 분석 표와 기존 차트
+function renderUsAreaDetails(data) {
+    const fmt = value => typeof value === "number" ? value.toLocaleString("ko-KR", {maximumFractionDigits: Math.abs(value) >= 1000 ? 0 : 3}) : "–";
+    for (const [area, id] of Object.entries(usAreaIds)) {
+        const box = byId(id);
+        if (!box) continue;
+        const badge = box.querySelector(".us-area-badge");
+        const holder = box.querySelector(".us-area-indicators");
+        badge.replaceChildren();
+        holder.replaceChildren();
+        const info = data?.areas?.[area];
+        if (!info) { badge.textContent = "미확인"; continue; }
+        usMacroChip(badge, usEngineTone(info.environment), "환경 " + info.environment);
+        usMacroChip(badge, usEngineTone(info.direction), "방향 " + info.direction);
+        if (info.speed && info.speed !== "미확인") badge.append(info.speed);
+        const items = (data.indicators || []).filter(item => item.area === area);
+        if (!items.length) continue;
+        const scroll = element(holder, "div");
+        scroll.className = "scroll";
+        scroll.tabIndex = 0;
+        const table = element(scroll, "table");
+        table.className = "us-lens-table us-engine-table";
+        const head = element(element(table, "thead"), "tr");
+        for (const name of ["지표(그룹 · 역할 · 자료)", "현재 수치 · 기준일 · 출처", "과거 대비 수준", "변화", "환경 · 방향 · 속도", "판정 근거"]) element(head, "th", name).scope = "col";
+        const body = element(table, "tbody");
+        for (const item of items) {
+            const tr = element(body, "tr");
+            const th = element(tr, "th", item.label);
+            th.scope = "row";
+            element(th, "small", `${item.group} · ${item.role} · ${item.origin}`);
+            const now = element(tr, "td", item.current ? `${fmt(item.current.value)} ${item.unit || ""}` : item.status);
+            element(now, "small", item.asOf ? `${usDay(item.asOf)} · ${item.status}` + (item.ageDays != null ? ` · ${item.ageDays}일 전` : "") : "");
+            if (item.source?.label) {
+                const src = element(now, "small");
+                if (item.source.url) { const a = element(src, "a", item.source.label); a.href = item.source.url; a.rel = "noopener"; }
+                else src.textContent = item.source.label;
+            }
+            element(tr, "td", item.level?.text || "–");
+            const ch = element(tr, "td");
+            if (item.changes?.length) item.changes.forEach(c => {
+                const line = element(ch, "div", `${c.window} ${c.change == null ? "자료 부족" : usSigned(c.change) + (c.unit || "")}`);
+                if (c.baseDate) line.title = `${c.baseDate} ${c.baseValue} 대비`;
+            });
+            else ch.textContent = "–";
+            if (item.changeNote) element(ch, "small", item.changeNote);
+            const dir = element(tr, "td");
+            const line = element(dir, "div");
+            usMacroChip(line, usEngineTone(item.environment), item.environment || "미확인");
+            usMacroChip(line, usEngineTone(item.direction), item.direction || "미확인");
+            if (item.speed && item.speed !== "미확인") line.append(item.speed);
+            if (item.leading) element(dir, "small", "반등 선행 신호 후보");
+            [item.environment === "미확인" ? `환경 미확인: ${item.environmentReason}` : "",
+             item.direction === "미확인" ? `방향 미확인: ${item.directionReason}` : (item.directionBasis ? `방향 근거 ${item.directionBasis}` : ""),
+             item.direction !== "미확인" && item.directionReason ? `기준 ${item.directionReason}` : "",
+             item.turn || "", item.speedText && item.speed !== "미확인" ? item.speedText : ""].filter(Boolean).forEach(text => element(dir, "small", text));
+            const impact = element(tr, "td");
+            usMacroChip(impact, usEngineTone(item.impact), item.impact);
+            if (item.impactBasis === "방향") element(impact, "small", "보조 지표 · 영역 환경 판단 미반영");
+            element(impact, "small", item.basis || "");
+            if (item.caveat) element(impact, "small", item.caveat);
+        }
+    }
+}
+
+// 5. 시장 국면 변화 이력 · 실제 저장 판단(index.json) + 현재 규칙 재판정 참고 구간(timeline.json) + 이전 4단계 규칙 기록(보관)
+function renderUsPhaseHistory(data) {
+    const body = byId("us-phase-history");
+    if (!body) return;
+    body.replaceChildren();
+    const entries = siteData.usEngineIndex?.entries || [];
+    const names = Object.fromEntries((data?.causes || []).map(c => [c.id ?? c.key, c.label]));
+    const fallback = {inflation:"인플레이션", policy:"통화정책 및 긴축", growth:"경기 둔화", jobs:"고용 악화", liquidity:"유동성 부족",
+        credit:"신용 및 기업 자금조달 부담", risk:"금융시장 위험", valuation:"밸류에이션 부담"};
+    let changes = 0;
+    entries.forEach((entry, index) => { if (index && entries[index - 1].phase !== entry.phase) changes++; });
+    for (const [index, entry] of [...entries.entries()].reverse().slice(0, 60)) {
+        const tr = element(body, "tr");
+        const th = element(tr, "th", usDay(entry.date));
+        th.scope = "row";
+        if (entry.priceDate) element(th, "small", `가격 ${usDay(entry.priceDate)}`);
+        const cell = element(tr, "td");
+        usMacroChip(cell, usEngineTone(entry.phase), entry.phase);
+        const prev = entries[index - 1];
+        if (prev && prev.phase !== entry.phase) element(cell, "small", `← ${prev.phase}`);
+        if (entry.rebound) element(cell, "small", entry.rebound);
+        element(tr, "td", `${entry.environment} · ${entry.direction} · ${entry.trend}` + (entry.momentum && entry.momentum !== "미확인" ? `(${entry.momentum})` : ""));
+        element(tr, "td", Object.entries(entry.causes || {}).map(([key, state]) => `${names[key] || fallback[key] || key} ${state}`).join(" · ") || "해당 원인 없음");
+        element(tr, "td", entry.ruleVersion || "");
+    }
+    if (!entries.length) { const td = element(element(body, "tr"), "td", siteData.loaded ? "판단 기록을 읽지 못했거나 아직 기록 전입니다." : "확인 중"); td.colSpan = 5; }
+    const timeline = siteData.usEngineTimeline;
+    const segments = timeline?.rejudged?.segments || [];
+    usList("us-phase-segments", [...segments].reverse().slice(0, 24).map(s => ({label: `${usDay(s.start)} ~ ${usDay(s.end)}`, phase: s.phase,
+        detail: `규칙 ${s.ruleVersion}`})), {status: s => usEngineTone(s.phase), label: s => s.phase},
+        siteData.loaded ? "재판정 참고 계열 없음(us-engine/timeline.json)" : "확인 중");
+    const rejudged = timeline?.rejudged?.points || [];
+    byId("us-history-summary").textContent = `실제 판단 기록 ${entries.length}건` + (entries.length ? `(${usDay(entries[0].date)}~${usDay(entries.at(-1).date)}) · 국면이 바뀐 기록 ${changes}건` : "") +
+        ` · 같은 날 다시 판정하면 그날 기록을 갱신하고, 판단 내용이 바뀐 날만 새로 저장합니다(보관 기간 제한 없음)` +
+        (rejudged.length ? ` · 재판정 참고 계열 ${rejudged.length}거래일(${usDay(rejudged[0].date)}~${usDay(rejudged.at(-1).date)}, 규칙 ${timeline.rejudged.ruleVersion})` : "");
+
+    // 이전 4단계 규칙 기록(us-regime/history.json · 2026-12-14 통합으로 갱신 중단 · 삭제하지 않고 보관)
+    const archive = byId("us-regime-history");
+    const archiveNote = byId("us-regime-history-note");
+    const old = siteData.usRegime?.entries || [];
+    archive.replaceChildren();
     const okText = ok => ok === null ? "미확인" : ok ? "충족" : "미충족";
-    for (const entry of entries.slice(-20).reverse()) {
-        const tr = element(historyNode, "tr");
-        const th = element(tr, "th", entry.date.replaceAll("-", "."));
+    for (const entry of [...old].reverse()) {
+        const tr = element(archive, "tr");
+        const th = element(tr, "th", usDay(entry.date));
         th.scope = "row";
         element(th, "small", (usMacroTime(entry.at) || "").slice(11));
         const stageCell = element(tr, "td", entry.stage);
@@ -5117,394 +4949,97 @@ function renderUsRegime(rows) {
         }
         element(tr, "td", entry.change || "");
     }
-    const latest = entries.at(-1);
-    if (!entries.length) historyNote.textContent = siteData.loaded ? "판정 이력 자료를 읽지 못했거나 아직 기록 전입니다." : "판정 이력 확인 중";
-    else historyNote.textContent = `기록 ${entries.length}건 · 단계·조건 A~D·축 상태가 바뀐 때만 자동 기록(GitHub Actions, 화면과 같은 규칙)` +
-        (stage !== null && latest.stage !== stages[stage][0] ? ` · 최근 기록(${latest.stage})과 지금 화면 계산(${stages[stage][0]})이 다름 · 자료 갱신 직후면 다음 자동 판정에서 기록됩니다` : "");
-
-    renderUsChangeTable();
-    renderUsEngine();
+    archiveNote.textContent = old.length ? `보관 기록 ${old.length}건 · 이전 규칙의 결과이며 현재 국면 판단에 쓰지 않습니다` : (siteData.loaded ? "보관 기록을 읽지 못했습니다." : "확인 중");
 }
 
-// 매크로 판단 엔진(us-engine/latest.json) 표시 · 판정은 저장소 us-engine/engine.py가 하고 화면은 결과만 그린다.
-function renderUsEngine() {
-    const summary = byId("us-engine-summary");
-    if (!summary) return;
-    const data = siteData.usEngine;
-    const ids = ["us-engine-states","us-engine-comment","us-engine-causes","us-engine-leading","us-engine-turns","us-engine-areas","us-engine-positives","us-engine-negatives","us-engine-checks","us-engine-conflicts","us-engine-rebound","us-engine-trend","us-engine-invalid","us-engine-indicators"];
-    ids.forEach(id => byId(id).replaceChildren());
-    const coverageNote = byId("us-engine-coverage");
-    summary.replaceChildren();
-    if (!data) {
-        summary.textContent = siteData.loaded ? "판단 엔진 결과를 읽지 못했습니다(us-engine/latest.json)." : "판단 엔진 결과 확인 중";
-        coverageNote.textContent = "";
-        return;
-    }
-    const day = text => (text || "").replaceAll("-", ".");
-    const signed2 = (value, digits = 2) => typeof value !== "number" ? "–" :
-        (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toLocaleString("ko-KR", {maximumFractionDigits: digits});
-    const tone = state => ({"우호":"met","비우호":"unmet","긍정":"met","부정":"unmet","개선":"met","악화":"unmet",
-        "판단 유보":"review","미확인":"review","혼재":"review"})[state] || "";
-    const phase = data.phase || {};
-    const mom = phase.momentum || {};
-    const sep = data.separation || {};
-
-    const strong = element(summary, "strong", `현재 시장 국면 · ${phase.state}` + (phase.rebound ? ` (${phase.rebound})` : ""));
-    strong.title = (phase.reasons || []).join(" / ");
-    element(summary, "br");
-    if (sep.environment) {
-        [["A 매크로 환경", sep.environment, sep.environmentReason], ["B 매크로 방향", sep.direction, sep.directionReason],
-         ["C 주가 추세", sep.trend, sep.trendReason]].forEach(([name, value, why], index) => {
-            if (index) summary.append(" ");
-            const chip = usMacroChip(summary, tone(value), `${name} ${value}`);
-            if (chip && why) chip.title = why;
-        });
-        if (mom.label && mom.label !== "미확인") summary.append(` · 모멘텀 ${mom.label}(${mom.source === "nasdaq" ? "나스닥 대리" : "S&P 500"} 1주 ${signed2(mom.week)}%·1개월 ${signed2(mom.month)}%)`);
-        (sep.divergences || []).forEach(d => { summary.append(" · "); usMacroChip(summary, "review", `괴리 · ${d.label}`); });
-    } else {
-        summary.append((phase.reasons || []).join(" · "));
-        if (mom.label && mom.label !== "미확인") summary.append(` · 모멘텀 ${mom.source === "nasdaq" ? "나스닥 대리" : "S&P 500"} 1주 ${signed2(mom.week)}%·1개월 ${signed2(mom.month)}%`);
-    }
-    element(summary, "br");
-    const changes = data.changes || {};
-    summary.append(`전주 대비 ${changes.week?.text || "비교 기록 없음"} · 전월 대비 ${changes.month?.text || "비교 기록 없음"}`);
-    element(summary, "br");
-    summary.append(`판단 기준일 ${day(data.asOf)} · 최신 관측 ${day(data.latestData)} · 판정 ${usMacroTime(data.judgedAt) || "미확인"} · 데이터 충족률 ${data.coverage?.ratio ?? "–"}%(대표 지표 ${data.coverage?.representativeRatio ?? "–"}%) · 가중치·확률 없음 · 매수·매도 신호가 아닙니다.`);
-
-    const stateNotes = {
-        "상승 가속":"주가 상승 가속 · 매크로 비우호·악화 아님", "상승 둔화":"상승 모멘텀 둔화 또는 매크로 부담",
-        "하락 초기":"상승 국면·200일선 위에서 하락 전환", "하락 심화":"하락 가속 또는 매크로 비우호·악화 동반",
-        "하락 둔화":"하락 속도 둔화 · 매크로 개선 미확인", "바닥 탐색":"가격 약세 속 매크로 방향 개선",
-        "반등 초기":"1개월 상승 · 이평 미회복(단기/중기 구분)", "상승 추세 전환":"반등 뒤 이평 회복 · 매크로 확인",
-        "판단 유보":"주가 추세·매크로 환경 자료 부족",
-        "하락 둔화 및 바닥 탐색":"이전 규칙(2026-12-14.1) 국면"};
-    const states = data.ruleVersion === "2026-12-14.1"
-        ? ["하락 초기","하락 심화","하락 둔화 및 바닥 탐색","반등 초기","상승 추세 전환","상승 가속","상승 둔화","판단 유보"]
-        : ["하락 초기","하락 심화","하락 둔화","바닥 탐색","반등 초기","상승 추세 전환","상승 가속","상승 둔화","판단 유보"];
-    for (const name of states) {
-        const li = element(byId("us-engine-states"), "li");
-        if (name === phase.state) li.setAttribute("aria-current", "step");
-        element(li, "strong", name);
-        element(li, "small", stateNotes[name]);
-    }
-
-    const byGroup = data.groups || {};
-    const indicators = Object.fromEntries((data.indicators || []).map(item => [item.id, item]));
-    const hasNew = Object.values(data.areas || {}).some(info => info.environment);
-    for (const [area, info] of Object.entries(data.areas)) {
-        const tr = element(byId("us-engine-areas"), "tr");
-        element(tr, "th", area).scope = "row";
-        const cell = element(tr, "td");
-        const env = hasNew ? info.environment : info.state;
-        usMacroChip(cell, tone(env), env);
-        if (hasNew ? info.environmentConflict : info.conflicted) element(cell, "small", "내부 상충");
-        if (info.leading) element(cell, "small", "반등 선행 신호 후보");
-        const dirCell = element(tr, "td");
-        if (hasNew) {
-            usMacroChip(dirCell, tone(info.direction), info.direction);
-            if (info.speed && info.speed !== "미확인") element(dirCell, "small", info.speed);
-            if (info.directionConflict) element(dirCell, "small", "지표 방향 엇갈림");
-        } else dirCell.textContent = "–";
-        const groups = element(tr, "td");
-        for (const name of info.groups || []) {
-            const group = byGroup[name] || {};
-            const line = element(groups, "div");
-            usMacroChip(line, tone(hasNew ? group.environment : group.state), name);
-            const reps = (group.representatives || []).map(id => indicators[id]).filter(Boolean)
-                .map(item => item.status === "미연결" ? `${item.label} 미연결` :
-                    hasNew ? `${item.label} ${item.environment}/${item.direction}` : `${item.label} ${item.effective}`);
-            line.append(reps.join(" · ") + (group.directionProxy ? ` (방향은 보조 지표 ${group.direction})` : ""));
-        }
-    }
-
-    const listItems = (id, items, chip) => {
-        const node = byId(id);
-        if (!items.length) { element(node, "li", "해당 없음").className = "note"; return; }
-        for (const item of items) {
-            const li = element(node, "li");
-            if (chip) usMacroChip(li, chip.status(item), chip.label(item));
-            const text = element(li, "span", item.label || item.title || item.text);
-            if (item.detail) element(text, "small", " · " + item.detail).className = "note";
-        }
-    };
-    const refText = refs => (refs || []).filter(r => r.asOf).slice(0, 8)
-        .map(r => `${indicators[r.id]?.label || r.id} ${day(r.asOf)}`).join(", ");
-    const commentNode = byId("us-engine-comment");
-    if (!(data.comment || []).length) element(commentNode, "li", "이 결과에는 자동 코멘트가 없습니다(이전 규칙 버전).").className = "note";
-    for (const line of data.comment || []) {
-        const li = element(commentNode, "li");
-        const span = element(li, "span");
-        element(span, "strong", line.title);
-        span.append(" " + line.text);
-        const refs = refText(line.refs);
-        if (refs) element(span, "small", " · 근거 지표·기준일: " + refs).className = "note";
-    }
-    const resTone = {"해소":"met","일부 해소":"met","미해소":"unmet","악화":"unmet","미확인":"review"};
-    listItems("us-engine-causes", (data.causes || []).filter(c => c.status !== "해당 없음").map(c => ({...c,
-        label: `${c.label}` + (c.role ? ` · ${c.role}` : ""),
-        detail: c.status === "원인 미확인" ? "관련 지표 자료 부족" :
-            [c.resolutionReason, ...(c.evidence || []).map(e => (e.basis.startsWith(e.label) ? e.basis : `${e.label} ${e.basis}`) + (e.directionBasis ? `(방향 ${e.direction} · ${e.directionBasis})` : ` (방향 ${e.direction})`) + ` · ${day(e.asOf)}`),
-             ...(c.checks || []).map(x => `교차 검증 ${x.title} ${x.status}`)].filter(Boolean).join(" · ")})),
-        {status: c => c.status === "원인 미확인" ? "review" : resTone[c.resolution] ?? "", label: c => c.status === "원인 미확인" ? "원인 미확인" : c.resolution});
-    const causesNode = byId("us-engine-causes");
-    const none = (data.causes || []).filter(c => c.status === "해당 없음").map(c => c.label);
-    if (none.length && data.causes) element(causesNode, "li", `해당 없음(부정 지표·스트레스 없음): ${none.join(" · ")}`).className = "note";
-    listItems("us-engine-leading", (data.leading?.indicators || []).map(item => ({label: item.label,
-        detail: `${item.area} · 환경 부정·방향 개선` + (item.directionBasis ? ` · ${item.directionBasis}` : "") + ` · ${day(item.asOf)}`})),
-        {status: () => "met", label: () => "선행 후보"});
-    const turns = data.turns || {};
-    listItems("us-engine-turns", [...(turns.improved || []).map(t => ({...t, kind: "새로 개선"})), ...(turns.worsened || []).map(t => ({...t, kind: "새로 악화"}))]
-        .map(t => ({...t, detail: `${t.area} · ${t.role} · ${t.basis} · ${day(t.asOf)}`})),
-        {status: t => t.kind === "새로 개선" ? "met" : "unmet", label: t => t.kind});
-    listItems("us-engine-positives", (data.positives || []).map(item => ({label: `${item.label}`, detail: item.text, area: item.area})),
-        {status: () => "met", label: item => item.area});
-    listItems("us-engine-negatives", (data.negatives || []).map(item => ({label: `${item.label}`, detail: item.text, area: item.area})),
-        {status: () => "unmet", label: item => item.area});
-    const checkTone = {"동반 개선":"met","동반 악화":"unmet","상충":"review","부분 확인":"","자료 부족":"review"};
-    listItems("us-engine-checks", (data.crossChecks || []).map(item => ({...item, label: item.title,
-        detail: item.text + (item.notes?.length ? " · " + item.notes.join(" · ") : "")})),
-        {status: item => checkTone[item.status] ?? "", label: item => item.status});
-    listItems("us-engine-conflicts", (data.conflicts || []).map(item => ({label: item.title, detail: item.text, kind: item.kind})),
-        {status: () => "review", label: item => item.kind});
-    const cond = (id, items, invalid) => listItems(id, (items || []).map(item => ({...item, label: item.text})), {
-        status: item => item.met === null ? "review" : item.met ? (invalid ? "unmet" : "met") : "",
-        label: item => item.met === null ? "미확인" : invalid ? (item.met ? "발생" : "미발생") : (item.met ? "충족" : "미충족")});
-    cond("us-engine-rebound", data.conditions?.rebound);
-    cond("us-engine-trend", data.conditions?.trend);
-    cond("us-engine-invalid", data.conditions?.invalidation, true);
-
-    const fmt = value => typeof value === "number" ? value.toLocaleString("ko-KR", {maximumFractionDigits: Math.abs(value) >= 1000 ? 0 : 3}) : "–";
-    for (const item of data.indicators || []) {
-        const tr = element(byId("us-engine-indicators"), "tr");
-        const th = element(tr, "th", item.label);
-        th.scope = "row";
-        element(th, "small", `${item.area} · ${item.group} · ${item.role} · ${item.origin}`);
-        const now = element(tr, "td", item.current ? `${fmt(item.current.value)} ${item.unit || ""}` : item.status);
-        element(now, "small", item.asOf ? `${day(item.asOf)} · ${item.status}` + (item.ageDays != null ? ` · ${item.ageDays}일 전` : "") : "");
-        if (item.source?.label) {
-            const src = element(now, "small");
-            if (item.source.url) { const a = element(src, "a", item.source.label); a.href = item.source.url; a.rel = "noopener"; }
-            else src.textContent = item.source.label;
-        }
-        element(tr, "td", item.level?.text || "–");
-        const ch = element(tr, "td");
-        if (item.changes?.length) item.changes.forEach(c => {
-            const line = element(ch, "div", `${c.window} ${c.change == null ? "자료 부족" : signed2(c.change) + (c.unit || "")}`);
-            if (c.baseDate) line.title = `${c.baseDate} ${c.baseValue} 대비`;
-        });
-        else ch.textContent = "–";
-        if (item.changeNote) element(ch, "small", item.changeNote);
-        const dir = element(tr, "td");
-        if (item.environment) {
-            const line = element(dir, "div");
-            usMacroChip(line, tone(item.environment), item.environment);
-            usMacroChip(line, tone(item.direction), item.direction);
-            if (item.speed !== "미확인") line.append(item.speed);
-            if (item.leading) element(dir, "small", "반등 선행 신호 후보");
-            const why = [item.environment === "미확인" ? `환경 미확인: ${item.environmentReason}` : "",
-                item.direction === "미확인" ? `방향 미확인: ${item.directionReason}` : (item.directionBasis ? `방향 근거 ${item.directionBasis}` : ""),
-                item.direction !== "미확인" && item.directionReason ? `기준 ${item.directionReason}` : "",
-                item.turn || ""].filter(Boolean);
-            why.forEach(text => element(dir, "small", text));
-        } else dir.textContent = item.direction === "미확인" && item.speed === "미확인" ? "–" : `${item.direction} · ${item.speed}`;
-        if (item.speedText && item.speed !== "미확인") element(dir, "small", item.speedText);
-        const impact = element(tr, "td");
-        usMacroChip(impact, tone(item.impact), item.impact);
-        if (item.impactBasis === "방향") element(impact, "small", "보조 지표 · 영역 판단 미반영");
-        element(impact, "small", item.basis || "");
-        if (item.caveat) element(impact, "small", item.caveat);
-    }
-    const cov = data.coverage || {};
-    const origin = cov.byOrigin || {};
-    byId("us-engine-detail-summary").textContent = `지표별 분석 보기 · ${data.indicators?.length || 0}개(현재 수치·과거 대비 수준·변화·방향·속도·영향·기준일·출처·근거)`;
-    coverageNote.textContent = `데이터 충족률 · 지표 ${cov.indicators}개 중 사용 ${cov.usable}개(${cov.ratio}%) · 대표 지표 ${cov.representativesUsable}/${cov.representatives}` +
+function renderUsEngineCoverage(data) {
+    const note = byId("us-engine-coverage");
+    if (!note) return;
+    if (!data) { note.textContent = siteData.loaded ? "데이터 충족률 미확인 · 엔진 결과 없음" : ""; return; }
+    const cov = data.coverage || {}, origin = cov.byOrigin || {};
+    note.textContent = `데이터 충족률 · 지표 ${cov.indicators}개 중 사용 ${cov.usable}개(${cov.ratio}%) · 대표 지표 ${cov.representativesUsable}/${cov.representatives}` +
         ` · 자동 ${origin["자동"]?.usable}/${origin["자동"]?.total} · 수동(웹 확인 수기) ${origin["수동"]?.usable}/${origin["수동"]?.total} · 계산 ${origin["계산"]?.usable}/${origin["계산"]?.total}` +
         ((cov.missing || []).length ? " · 미사용: " + cov.missing.map(m => `${m.label}(${m.status})`).join(", ") : "") +
         ` · 규칙 버전 ${data.ruleVersion} · 충족률은 개수 비율이며 가중치가 아닙니다.`;
 }
 
-// 1단계 입력 태그 + 변화층 · 지표별 1주·1개월·3개월 변화와 보관 구간 고점·저점
-function renderUsChangeTable() {
-    const body = byId("us-change-rows");
-    if (!body) return;
-    const toDate = month => month.length === 7 ? month + "-01" : month;
-    const sign = value => value > 0 ? "+" : value < 0 ? "−" : "";
-    const num = (value, digits) => Math.abs(value).toLocaleString("ko-KR", {minimumFractionDigits:digits, maximumFractionDigits:digits});
-    const kinds = {
-        bp:  (last, base) => sign(last - base) + Math.abs(Math.round((last - base) * 100)) + "bp",
-        pct: (last, base) => { const v = (last / base - 1) * 100; return sign(v) + num(v, 1) + "%"; },
-        pt:  (last, base, digits) => sign(last - base) + num(last - base, digits),
-        pp:  (last, base) => sign(last - base) + num(last - base, 1) + "%p",
-        k:   (last, base) => sign(last - base) + num(last - base, 0) + "천 명",
+function renderUsEngine() {
+    if (!byId("us-trend")) return;
+    const data = siteData.usEngine || null;
+    renderUsSummary(data);
+    renderUsHeatmap(data);
+    renderUsFactors(data);
+    renderUsChecklist(data);
+    renderUsPhaseHistory(data);
+    renderUsAreaDetails(data);
+    renderUsEngineCoverage(data);
+}
+
+function lensRelease(kind) {
+    const data = usMacro.data;
+    const id = data?.current?.[kind];
+    return (data?.releases || []).find(release => release.id === id) || null;
+}
+
+// 영역별 세부의 기존 차트 · 유가(물가), 실업수당 청구(고용), 실질금리(통화정책), OFR 금융 스트레스(금융시장 위험), 달러(유동성)
+function renderUsAreaCharts() {
+    const fmt = (value, digits = 2) => Number.isFinite(value) ? value.toLocaleString("ko-KR", {minimumFractionDigits:digits, maximumFractionDigits:digits}) : "미확인";
+    const chart = (id, metric, series, provider, unit, recent) => {
+        const node = byId(id);
+        if (!node) return;
+        node.replaceChildren();
+        if (!series) { element(node, "p", "자동 수집 자료 없음").className = "note"; return; }
+        const points = recent ? series.points.slice(-recent) : series.points;
+        renderSeriesCharts(node, [{metric, provider, unit, basis:"관측치",
+            period:points[0][0] + " ~ " + points.at(-1)[0],
+            points:points.map(([date, value]) => ({date, value}))}], date => date, date => date.slice(5));
     };
-    const live = key => liveCreditSeries(key)?.points || null;
-    const join = (a, b, fn) => {
-        if (!a || !b) return null;
-        const other = new Map(b);
-        const out = a.filter(([date]) => other.has(date)).map(([date, value]) => [date, fn(value, other.get(date))]);
-        return out.length >= 2 ? out : null;
-    };
-    const claims = live("claims");
-    const claims4 = claims && claims.length >= 4 ? claims.slice(3).map((point, i) => [point[0], claims.slice(i, i + 4).reduce((sum, p) => sum + p[1], 0) / 4]) : null;
-    const ismMonths = siteData.usCredit?.ismHistory?.months || {};
-    const ismSeries = key => { const rows = Object.keys(ismMonths).sort().map(month => [toDate(month), ismMonths[month][key]]).filter(([, v]) => Number.isFinite(v)); return rows.length >= 2 ? rows : null; };
-    const cpiRow = key => { const row = siteData.usCredit?.cpiDetail?.series?.find(item => item.key === key); return row?.mom?.length >= 2 ? row.mom.map(([month, v]) => [toDate(month), v]) : null; };
-    const closes = symbol => { const rows = usMacro.data?.prices?.series?.[symbol]?.closes; return rows?.length >= 2 ? rows : null; };
-    const mortgage = usCreditRates.find(([metric]) => metric === "30년 고정 주택대출")?.[2] || null;
-    const signed2 = v => (v <= -0.005 ? "−" : "") + Math.abs(v).toFixed(2);
-    // [이름, 관측치, 주기(d·w·m), 변화 단위, 값 표시, 자료 구분, 소수 자리]
-    const specs = [
-        ["미 국채 2년", live("ust2y"), "d", "bp", v => v.toFixed(2) + "%", "자동"],
-        ["미 국채 10년", live("ust10y"), "d", "bp", v => v.toFixed(2) + "%", "자동"],
-        ["10년−2년 금리차", join(live("ust10y"), live("ust2y"), (a, b) => a - b), "d", "bp", v => Math.round(v * 100) + "bp", "자동 · 계산"],
-        ["10년 실질금리", live("real10y"), "d", "bp", v => v.toFixed(2) + "%", "자동"],
-        ["기대인플레(10년 명목−실질)", join(live("ust10y"), live("real10y"), (a, b) => a - b), "d", "bp", v => v.toFixed(2) + "%", "자동 · 계산"],
-        ["30년 고정 주택대출", mortgage, "w", "bp", v => v.toFixed(2) + "%", "수동 입력"],
-        ["회사채 스프레드(GZ)", live("gz"), "m", "bp", v => signed2(v) + "%p", "자동"],
-        ["초과 채권 프리미엄(EBP)", live("ebp"), "m", "bp", v => signed2(v) + "%p", "자동"],
-        ["OFR 금융 스트레스", live("fsi"), "d", "pt", v => signed2(v), "자동", 2],
-        ["광의 달러지수", live("dollar"), "d", "pct", v => v.toFixed(2), "자동"],
-        ["WTI 현물", live("wti"), "d", "pct", v => "$" + v.toFixed(2), "자동"],
-        ["브렌트 현물", live("brent"), "d", "pct", v => "$" + v.toFixed(2), "자동"],
-        ["실업수당 청구(4주 평균)", claims4, "w", "pct", v => Math.round(v / 1000).toLocaleString("ko-KR") + "천 건", "자동 · 계산 · 계절조정 전이라 1·3개월 변화에 계절 요인 포함"],
-        ["비농업 고용(누적 증감)", live("payrolls"), "m", "k", v => Math.round(v).toLocaleString("ko-KR") + "천 명", "자동"],
-        ["실업률", live("unrate"), "m", "pp", v => v.toFixed(1) + "%", "자동"],
-        ["ISM 제조업 PMI", ismSeries("pmi"), "m", "pt", v => v.toFixed(1), "자동", 1],
-        ["ISM 신규 주문", ismSeries("newOrders"), "m", "pt", v => v.toFixed(1), "자동", 1],
-        ["근원 CPI 전월비", cpiRow("core"), "m", "pp", v => sign(v) + Math.abs(v).toFixed(1) + "%", "자동"],
-        ["나스닥 종합", closes("^IXIC"), "d", "pct", v => v.toLocaleString("en-US", {maximumFractionDigits:2}), "자동 · 이용 조건 확인 필요"],
-        ["필라델피아 반도체(SOX)", closes("^SOX"), "d", "pct", v => v.toLocaleString("en-US", {maximumFractionDigits:2}), "자동 · 이용 조건 확인 필요"],
-    ];
-    body.replaceChildren();
-    for (const [name, points, freq, kind, show, tag, digits = 2] of specs) {
-        const tr = element(body, "tr");
-        const th = element(tr, "th", name);
-        th.scope = "row";
-        element(th, "small", tag);
-        if (!points) { element(tr, "td", "미확인"); for (let i = 0; i < 4; i++) element(tr, "td", "–"); continue; }
-        const last = points.at(-1);
-        const latest = element(tr, "td", show(last[1]));
-        element(latest, "small", freq === "m" ? last[0].slice(0, 7).replace("-", ".") : mmdd(last[0]));
-        for (const [days, skip] of [[7, freq === "m"], [30, false], [91, false]]) {
-            if (skip) { element(tr, "td", "–").title = "월간 자료"; continue; }
-            const base = usPointBefore(points, days, freq === "m" ? 5 : 7);
-            const cell = element(tr, "td", base ? kinds[kind](last[1], base[1], digits) : "자료 부족");
-            if (base) cell.title = `${base[0]} ${show(base[1])} → ${last[0]} ${show(last[1])}`;
-        }
-        const high = points.reduce((best, point) => point[1] > best[1] ? point : best);
-        const low = points.reduce((best, point) => point[1] < best[1] ? point : best);
-        const longSpan = Date.parse(last[0]) - Date.parse(points[0][0]) > 300 * 864e5;
-        const day = date => freq === "m" ? date.slice(2, 7).replace("-", ".") : longSpan ? date.slice(2).replaceAll("-", ".") : mmdd(date);
-        const range = element(tr, "td", `고 ${show(high[1])}(${day(high[0])}) · 저 ${show(low[1])}(${day(low[0])})`);
-        element(range, "small", `${day(points[0][0])}~ · ${points.length}개`);
+    const wti = liveCreditSeries("wti"), brent = liveCreditSeries("brent");
+    const oilCharts = byId("us-oil-charts");
+    oilCharts.replaceChildren();
+    const oilSeries = [["WTI 현물(쿠싱)", wti], ["브렌트 현물(유럽)", brent]].filter(([, series]) => series);
+    if (oilSeries.length) renderSeriesCharts(oilCharts, oilSeries.map(([metric, series]) => ({
+        metric, provider:"미 EIA · 일간", unit:"달러/배럴", basis:"관측치",
+        period:series.points[0][0] + " ~ " + series.points.at(-1)[0],
+        points:series.points.map(([date, value]) => ({date, value})),
+    })), date => date, date => date.slice(5));
+    const summary = byId("us-oil-summary");
+    if (wti) {
+        const low = wti.points.reduce((best, point) => point[1] < best[1] ? point : best);
+        const w = wti.points.at(-1), b = brent?.points.at(-1);
+        summary.textContent = `WTI $${fmt(w[1])}(${mmdd(w[0])}) · 보관 구간 저점 $${fmt(low[1])}(${mmdd(low[0])})` +
+            (b ? ` · 브렌트 $${fmt(b[1])} · 브렌트−WTI $${fmt(b[1] - w[1])}` : "") + " · 미 EIA 일간 현물가격 · 주 1회 갱신 · 판정은 위 지표별 분석(유가 50거래일 평균 대비)";
+    } else summary.textContent = "유가 자동 수집 자료를 읽지 못했습니다";
+    chart("us-chart-claims", "신규 실업수당 청구(주별 합계·계절조정 전)", liveCreditSeries("claims"), "미 노동부 · 주간", "건", 26);
+    chart("us-chart-real10y", "미 국채 10년 실질금리", liveCreditSeries("real10y"), "미 재무부 · 일간", "%", 65);
+    chart("us-chart-fsi", "OFR 금융 스트레스 지수", liveCreditSeries("fsi"), "미 재무부 OFR · 일간", "0=평균", 65);
+    chart("us-chart-dollar", "광의 달러지수", liveCreditSeries("dollar"), "연준 H.10 · 일간", "지수", 65);
+    const manualSources = byId("us-lens-manual-sources");
+    if (manualSources) {
+        manualSources.replaceChildren();
+        Object.values(usEquity().market || {}).flatMap(block => block?.sources || []).forEach((source, index) => {
+            if (index) manualSources.append(" · ");
+            element(manualSources, "a", source.label).href = source.url;
+        });
+        if (!manualSources.childElementCount) manualSources.textContent = "없음";
     }
 }
 
-// 상단 핵심 코멘트·반등 조건과 CPI·ISM 해설을 점검표 판정과 수집 자료로 만든다(규칙 기반 · 수동 작성 아님).
-const usLensPhrase = {
-    "물가 · CPI": ["물가 둔화", "물가 재가속"], "고용 · 비농업 고용·실업률": ["고용 견조", "실업률 상승"],
-    "고용 · 신규 실업수당 청구": ["실업수당 청구 안정", "실업수당 청구 증가"], "경기 · ISM 제조업": ["제조업 확장", "제조업 위축"],
-    "원가 · ISM 가격지수": ["제조업 가격 압력 둔화", "제조업 가격 압력 확대"], "통화정책 · FOMC": ["연준 인하", "연준 인상"],
-    "금리 기대 · 금리선물(FedWatch)": ["금리선물 인하 기대", "금리선물 추가 인상 기대"], "장기금리 · 미 국채 10년": ["장기금리 하락", "장기금리 상승"],
-    "실질금리 · 10년 TIPS": ["실질금리 하락", "실질금리 상승"], "신용 · 회사채 스프레드(GZ)": ["회사채 스프레드 축소", "회사채 스프레드 확대"],
-    "신용 · 하이일드 스프레드": ["하이일드 스프레드 축소", "하이일드 스프레드 확대"], "금융여건 · OFR 금융 스트레스": ["낮은 금융 스트레스", "금융 스트레스 상승"],
-    "에너지 · 국제유가": ["유가 하락", "유가 상승"], "달러 · 광의 달러지수": ["달러 약세", "달러 강세"],
-    "변동성 · VIX": ["변동성 진정", "변동성 확대"], "밸류에이션 · S&P 500 선행 P/E": ["선행 P/E 10년 평균 하회", "높은 밸류에이션"],
-    "주가 추세 · S&P 500": ["S&P 500 이동평균선 회복", "S&P 500 주요 이동평균선 하회"],
-};
-// 받침에 따라 조사를 고른다(으로/로 · 은/는). 'ㄹ' 받침은 '로'.
-function josa(word, withFinal, withoutFinal) {
-    const code = word.trim().slice(-1).charCodeAt(0) - 0xAC00;
-    if (code < 0 || code > 11171) return withFinal;
-    const final = code % 28;
-    return word + (final && !(withFinal === "으로" && final === 8) ? withFinal : withoutFinal);
-}
-function renderUsAutoComments(rows, checks, fomc, eq) {
-    const pct =value => (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(1) + "%";
-    const phrases = impact => rows.filter(row => row.impact === impact && usLensPhrase[row.factor])
-        .map(row => usLensPhrase[row.factor][impact === "지지" ? 0 : 1]);
-    const list = (id, items) => {
-        const node = byId(id);
-        if (!node || !items.length) return;
-        node.replaceChildren();
-        for (const item of items) element(node, "li", item);
-    };
+// CPI·ISM 세부 설명 · 발표 수치의 사실 서술만(국면·영역 판정은 엔진 결과를 따른다)
+function renderUsCpiIsmNotes() {
+    const pct = value => (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(1) + "%";
     const cpi = siteData.usCredit?.cpiDetail;
     const byKey = Object.fromEntries((cpi?.series || []).map(row => [row.key, row]));
     const last = key => byKey[key]?.mom?.at(-1)?.[1];
     const prev = key => byKey[key]?.mom?.at(-2)?.[1];
     const cpiMonth = cpi?.asOf ? Number(cpi.asOf.slice(5)) + "월" : "";
-    const easing = ["gasoline", "fuelOil", "energy", "itGoods"].filter(key => last(key) < 0 && !(key === "energy" && (last("gasoline") < 0 || last("fuelOil") < 0)));
-    const shelterUp = Number.isFinite(last("shelter")) && last("shelter") > prev("shelter");
-    const coreDown = Number.isFinite(last("core")) && last("core") < prev("core");
-    const ismMonths = siteData.usCredit?.ismHistory?.months || {};
-    const ismKeys = Object.keys(ismMonths).sort();
-    const ism = ismMonths[ismKeys.at(-1)], ismPrev = ismMonths[ismKeys.at(-2)];
-    const ismMonth = ismKeys.length ? Number(ismKeys.at(-1).slice(5)) + "월" : "";
-
-    // 핵심 코멘트
-    const comments = [];
-    if (cpi) {
-        comments.push(easing.length
-            ? `${cpiMonth} CPI ${easing.map(key => byKey[key].label + " " + pct(last(key))).join("·")} 하락${coreDown ? `과 근원 둔화(${pct(prev("core"))} → ${pct(last("core"))})` : ""}로 물가 우려 일부 완화`
-            : `${cpiMonth} CPI 에너지·IT 가격 하락 없음 · 근원 ${pct(prev("core"))} → ${pct(last("core"))}${coreDown ? " 둔화" : last("core") > prev("core") ? " 재가속" : " 유지"}`);
-    }
-    const burdens = phrases("부담").filter(text => text !== "물가 재가속");
-    if (shelterUp) burdens.unshift(`주거비 재가속(${pct(prev("shelter"))} → ${pct(last("shelter"))})`);
-    comments.push(burdens.length ? `${josa(burdens.slice(0, 8).join("·"), "으로", "로")} 긴축과 증시 약세 우려 지속` : "긴축·증시 약세 신호 뚜렷하지 않음");
-    if (ism && ismPrev) {
-        const ordersUp = ism.newOrders > ismPrev.newOrders;
-        comments.push(ism.pmi >= 50
-            ? `ISM 제조업 ${ism.pmi.toFixed(1)}로 확장 · 신규 주문 ${ordersUp ? "확대" : "둔화"}(${ismPrev.newOrders.toFixed(1)} → ${ism.newOrders.toFixed(1)})${ism.customersInventories < 50 ? `와 낮은 고객 재고(${ism.customersInventories.toFixed(1)})에 따른 재고 보충 가능성` : ""}`
-            : `ISM 제조업 ${ism.pmi.toFixed(1)}로 50 하회 · 신규 주문 ${ism.newOrders.toFixed(1)} · 제조업 위축 신호`);
-    }
-    const supports = phrases("지지").filter(text => !["제조업 확장", "물가 둔화"].includes(text));
-    if (supports.length) comments.push(`${josa(supports.join("·"), "은", "는")} 하락 완충 요인`);
-    list("us-trend-comments", comments);
-
-    // 반등하려면? · 아직 충족하지 못한 조건
-    const unmet = checks.filter(item => item.state === "unmet").map(item => item.label);
-    const macroUnmet = unmet.filter(label => !label.startsWith("S&P") && !label.startsWith("변동성"));
-    const marketUnmet = unmet.filter(label => label.startsWith("S&P") || label.startsWith("변동성"));
-    const rebound = [];
-    if (macroUnmet.length) rebound.push(macroUnmet.join(" · "));
-    if (marketUnmet.length) rebound.push(marketUnmet.join(" · "));
-    list("us-rebound-list", rebound.length ? rebound : ["반등 확인 조건을 모두 충족 · 50일선 위 안착 여부 확인"]);
-
-    // 앞으로 하락/상승이면? · 지금 부담·혼재인 요인이 악화되면 하락 지속, 부담 요인이 풀리고 가격이 확인되면 상승 전환
-    const worse = {"물가 · CPI":"근원·주거비 재가속", "통화정책 · FOMC":"연준 추가 인상", "금리 기대 · 금리선물(FedWatch)":"인상 확률 추가 상승",
-        "장기금리 · 미 국채 10년":"장기금리 재상승", "실질금리 · 10년 TIPS":"실질금리 상승", "신용 · 회사채 스프레드(GZ)":"회사채 스프레드 확대 지속",
-        "신용 · 하이일드 스프레드":"하이일드 스프레드 확대 지속", "금융여건 · OFR 금융 스트레스":"금융 스트레스 0 상회", "에너지 · 국제유가":"유가 재상승",
-        "달러 · 광의 달러지수":"달러 강세 지속", "변동성 · VIX":"VIX 25 위 고착", "경기 · ISM 제조업":"ISM 50 하회", "원가 · ISM 가격지수":"제조업 가격 압력 재확대",
-        "고용 · 비농업 고용·실업률":"실업률 상승", "고용 · 신규 실업수당 청구":"실업수당 청구 증가"};
-    const better = {"물가 · CPI":"근원·주거비 둔화", "통화정책 · FOMC":"연준 인상 중단", "금리 기대 · 금리선물(FedWatch)":"인상 확률 50% 아래로 후퇴",
-        "장기금리 · 미 국채 10년":"장기금리 하락", "실질금리 · 10년 TIPS":"실질금리 하락", "신용 · 회사채 스프레드(GZ)":"회사채 스프레드 안정",
-        "신용 · 하이일드 스프레드":"하이일드 스프레드 축소", "금융여건 · OFR 금융 스트레스":"금융 스트레스 진정", "에너지 · 국제유가":"유가 안정",
-        "달러 · 광의 달러지수":"달러 강세 진정", "변동성 · VIX":"VIX 20 아래 안정", "경기 · ISM 제조업":"ISM 50 회복", "원가 · ISM 가격지수":"제조업 가격 압력 둔화",
-        "고용 · 비농업 고용·실업률":"고용 회복", "고용 · 신규 실업수당 청구":"실업수당 청구 안정"};
-    const pick = (impacts, map) => rows.filter(row => impacts.includes(row.impact) && map[row.factor]).map(row => map[row.factor]);
-    const down = [...new Set([...(shelterUp ? ["근원·주거비 재가속"] : []), ...pick(["부담"], worse), ...pick(["혼재"], worse)])].slice(0, 5);
-    const priceDown = eq.below50 ? "S&P 500 저점 하향" : "S&P 500 50일선 재이탈";
-    const priceUp = eq.below50 ? "S&P 500 50일선 회복·안착과 고점·저점 상향" : eq.below200 ? "50일선 유지와 200일선 회복" : "50일·200일선 위 고점·저점 상향 유지";
-    const up = [...new Set(pick(["부담"], better))].slice(0, 4);
-    const keep = phrases("지지").filter(text => !text.startsWith("S&P")).slice(0, 3);
-    const scenario = byId("us-scenario-list");
-    if (scenario) {
-        scenario.replaceChildren();
-        const line = (label, text) => { const li = element(scenario, "li"); element(li, "strong", label); li.append(" · " + text); };
-        line("하락 지속", [...down, priceDown].join(", "));
-        line("상승 전환", [priceUp, ...up].join(", ") + (keep.length ? ` · ${keep.join("·")} 유지` : ""));
-    }
-    const basis = byId("us-trend-comment-basis");
-    if (basis) basis.textContent = `코멘트·반등 조건 자동 작성 · 아래 점검표 판정 기준${cpiMonth ? " · CPI " + cpiMonth : ""}${ismMonth ? " · ISM " + ismMonth : ""} · S&P 500 ${mmdd(eq.day)}`;
-
-    // CPI 해설
+    const fomc = lensRelease("fomc")?.values;
     if (cpi) {
         const ease = byId("us-cpi-ease"), burden = byId("us-cpi-burden"), note = byId("us-cpi-note");
         const down = cpi.series.filter(row => row.mom.at(-1)[1] < 0 && row.key !== "headline").map(row => `${row.label} ${pct(row.mom.at(-1)[1])}`);
-        if (coreDown || last("core") <= 0.2) down.push(`근원 CPI ${pct(last("core"))}`);
+        if (last("core") < prev("core") || last("core") <= 0.2) down.push(`근원 CPI ${pct(last("core"))}`);
         ease.replaceChildren();
-        element(ease, "strong", "완화 신호");
+        element(ease, "strong", "하락·둔화 품목");
         ease.append(" · " + (down.length ? down.join(" · ") : "없음"));
         const up = cpi.series.filter(row => ["core", "shelter"].includes(row.key) && row.mom.at(-1)[1] > row.mom.at(-2)[1]).map(row => `${row.label} ${pct(row.mom.at(-1)[1])}`);
         if (fomc?.range?.length === 2) {
@@ -5515,29 +5050,44 @@ function renderUsAutoComments(rows, checks, fomc, eq) {
             if (nextYear) up.push(`${nextYear}년 말 점도표 중간값 ${medians[nextYear]}%`);
         }
         burden.replaceChildren();
-        element(burden, "strong", "긴축 부담");
+        element(burden, "strong", "재가속 품목·정책 금리");
         burden.append(" · " + (up.length ? up.join(" · ") : "없음"));
         const yoy = ["headline", "core", "shelter", "energy"].filter(key => Number.isFinite(byKey[key]?.yoy)).map(key => `${byKey[key].label} ${pct(byKey[key].yoy)}`);
         note.replaceChildren(`물가 증감률 · 전월비(계절조정, ${cpi.series.filter(row => !row.seasonallyAdjusted).map(row => row.label).join("·")}만 비계절조정) · ${cpiMonth} 전년비(비계절조정) ${yoy.join(", ")} · BLS 지수로 계산 · `);
         element(note, "a", "BLS").href = cpi.sourceUrl || "https://www.bls.gov/news.release/cpi.htm";
     }
-
-    // ISM 해설
+    const ismMonths = siteData.usCredit?.ismHistory?.months || {};
+    const ismKeys = Object.keys(ismMonths).sort();
+    const ism = ismMonths[ismKeys.at(-1)], ismPrev = ismMonths[ismKeys.at(-2)];
+    const ismMonth = ismKeys.length ? Number(ismKeys.at(-1).slice(5)) + "월" : "";
     if (ism && ismPrev) {
         const ordersUp = ism.newOrders > ismPrev.newOrders;
         const lowCustomers = ism.customersInventories < 50;
         let streak = 0;
         for (const key of [...ismKeys].reverse()) { if (ismMonths[key].customersInventories < 50) streak++; else break; }
-        byId("us-ism-title").textContent = `ISM 제조업 · 주문 ${ordersUp ? "확대" : "둔화"}${lowCustomers ? "와 낮은 고객 재고" : ""}`;
+        byId("us-ism-title").textContent = `ISM 제조업 · 신규 주문 ${ordersUp ? "증가" : "감소"}${lowCustomers ? " · 고객 재고 50 미만" : ""}`;
         const support = byId("us-ism-support");
         support.replaceChildren();
-        element(support, "strong", ism.pmi >= 50 ? "경기 지지" : "경기 부담");
-        support.append(` · ${ismMonth} PMI ${ism.pmi.toFixed(1)} · 신규 주문 ${ism.newOrders.toFixed(1)} · 고객 재고 ${ism.customersInventories.toFixed(1)}${lowCustomers && ism.newOrders >= 50 ? " · 재고 보충 가능성" : ""} · 가격지수 ${ism.prices.toFixed(1)}`);
+        element(support, "strong", ism.pmi >= 50 ? "PMI 50 위(확장)" : "PMI 50 아래(위축)");
+        support.append(` · ${ismMonth} PMI ${ism.pmi.toFixed(1)} · 신규 주문 ${ism.newOrders.toFixed(1)} · 고객 재고 ${ism.customersInventories.toFixed(1)} · 가격지수 ${ism.prices.toFixed(1)}`);
         const first = ismMonths[ismKeys.at(-Math.min(4, ismKeys.length))];
         const note = byId("us-ism-note");
         note.replaceChildren(`50 기준 · 신규 주문 ${first.newOrders.toFixed(1)}→${ism.newOrders.toFixed(1)} · 고객 재고 ${streak >= ismKeys.length ? streak + "개월 이상" : streak + "개월"} 연속 50 미만 · 제조업체 자체 재고 ${ism.inventories.toFixed(1)} · `);
         element(note, "a", `ISM ${ismMonth} 발표`).href = ism.url;
     }
+}
+
+function renderUsMacroPage() {
+    for (const button of document.querySelectorAll(".us-area-toggle")) {
+        if (button.dataset.bound) continue;
+        button.dataset.bound = "1";
+        button.addEventListener("click", () => document.querySelectorAll("#us-detail details.us-area").forEach(node => { node.open = button.dataset.open === "1"; }));
+    }
+    renderUsPrice();
+    renderUsAreaCharts();
+    renderUsMacroCharts();
+    renderUsCpiIsmNotes();
+    renderUsEngine();
 }
 
 // 신용환경 핵심 코멘트 · 국채·GZ(자동), 하이일드(웹 확인 수기), 주택대출(수동), 연준 Z.1(분기)로 규칙에 따라 작성한다.
@@ -5599,13 +5149,13 @@ function renderUsCreditComments() {
     for (const [label, text] of lines) { const li = element(node, "li"); element(li, "strong", label); li.append(" · " + text); }
     const word = {완화:"부담 완화", 확대:"부담 확대", 보합:"보합", 지속:"부담 지속", 미확인:"미확인"};
     const head = [states.ig && "우량채 " + word[states.ig], states.hy && "저신용 " + word[states.hy], states.housing && "주택 " + word[states.housing]].filter(Boolean);
-    byId("us-credit-reading").textContent = "핵심 코멘트 · " + head.join(", ");
+    byId("us-credit-reading").textContent = "신용 세부 해설 · " + head.join(", ");
     if (z1.netIssuance?.length) basis.push(`Z.1 ${creditQuarter(z1.netIssuance.at(-1)[0])}`);
-    byId("us-credit-reading-basis").textContent = "코멘트 자동 작성 · " + basis.join(" · ");
+    byId("us-credit-reading-basis").textContent = "세부 해설 자동 작성(일간 변화 서술) · " + basis.join(" · ") + " · 영역 환경·방향 판정은 위 지표별 분석(승인 임계값)을 따릅니다";
 }
 
 function renderUsCredit() {
-    renderUsEquityLens();
+    renderUsMacroPage();
     renderUsCreditRates();
     renderUsCreditSpreads();
     renderUsCreditComments();
@@ -5689,7 +5239,7 @@ function loadUsMacro() {
             if (!usMacro.data || (data.run?.at || "") >= current) { usMacro.data = data; usMacro.origin = "live"; }
         })
         .catch(error => { usMacro.error = error; })
-        .finally(() => { if (activeCategory === "usmacro") { renderUsMacro(); renderUsEquityLens(); } });
+        .finally(() => { if (activeCategory === "usmacro") { renderUsMacro(); renderUsMacroPage(); } });
     return usMacro.loading;
 }
 
@@ -5867,17 +5417,10 @@ function renderUsMacroCards(parent, data) {
 
 function renderUsMacroJudgment(parent, data) {
     parent.replaceChildren();
+    // 수집기 judgment(macro·price)는 통합 전 발표 해석용 수기 문구라 국면처럼 보이는 단계명은 표시하지 않는다(시장 국면은 통합 엔진만 판단).
     const judgment = data.judgment || {};
-    const verdicts = element(parent, "div");
-    verdicts.className = "usmacro-verdicts";
-    for (const [label, value] of [["매크로 판단", judgment.macro], ["가격 추세", judgment.price]]) {
-        const verdict = element(verdicts, "div");
-        verdict.className = "usmacro-verdict";
-        element(verdict, "span", label);
-        element(verdict, "strong", value || "판단 미확인");
-    }
-    element(parent, "p", judgment.basis || "판단 근거 미확인").className = "usmacro-basis";
-    element(parent, "p", `판단 기준일 ${judgment.asOf || "미확인"}`).className = "note";
+    element(parent, "p", judgment.basis ? "발표 해석 메모 · " + judgment.basis : "발표 해석 메모 없음").className = "usmacro-basis";
+    element(parent, "p", `메모 기준일 ${judgment.asOf || "미확인"} · 수기 작성 · 시장 국면 판단 아님(상단 시장 종합 판단 참고)`).className = "note";
 
     const latest = data.releases?.find(release => release.id === data.lastNewRelease?.id);
     const names = {cpi:"CPI", ism:"ISM", fomc:"FOMC"};
@@ -5908,7 +5451,7 @@ function renderUsMacroJudgment(parent, data) {
                 move?.status === "확인" ? usMacroPct(move.change) : "미확인"];
         }), "usmacro-prices");
     }
-    element(parent, "p", "가격 추세 판정식은 아직 정하지 않았습니다. 이 화면은 매수·매도 신호를 만들지 않습니다.").className = "note";
+    element(parent, "p", "지수 반응은 발표일 종가 변화의 기록입니다. 가격 추세는 통합 매크로 판단 엔진의 주가 추세(C)에서 판정합니다.").className = "note";
 
     const conditions = data.conditions || [];
     if (conditions.length) {
@@ -6016,11 +5559,13 @@ async function loadSiteData() {
             return response.ok ? await response.json() : null;
         } catch { return null; }
     };
-    const [prices,fundamentals,consensus,policy,usCreditRates,usEquityData,usRegimeHistory,usEngineLatest]=await Promise.all(
-        ["prices/data.json","fundamentals/data.json","consensus/data.json","policy/buy-policy.json","us-credit/data.json","us-equity/data.json","us-regime/history.json","us-engine/latest.json"].map(get));
+    const [prices,fundamentals,consensus,policy,usCreditRates,usEquityData,usRegimeHistory,usEngineLatest,usEngineIndex,usEngineTimeline]=await Promise.all(
+        ["prices/data.json","fundamentals/data.json","consensus/data.json","policy/buy-policy.json","us-credit/data.json","us-equity/data.json","us-regime/history.json","us-engine/latest.json","us-engine/index.json","us-engine/timeline.json"].map(get));
     if(usCreditRates?.schemaVersion===1) siteData.usCredit=usCreditRates;
     if(usRegimeHistory?.schemaVersion===1) siteData.usRegime=usRegimeHistory;
     if(usEngineLatest?.schemaVersion===1 && usEngineLatest.phase && usEngineLatest.areas) siteData.usEngine=usEngineLatest;
+    if(usEngineIndex?.schemaVersion===1 && Array.isArray(usEngineIndex.entries)) siteData.usEngineIndex=usEngineIndex;
+    if(usEngineTimeline?.schemaVersion===1 && usEngineTimeline.judged) siteData.usEngineTimeline=usEngineTimeline;
     if(usEquityData?.schemaVersion===1) siteData.usEquity=usEquityData;
     if(prices?.schemaVersion===1) { siteData.prices=prices; applyPriceData(prices); }
     if(fundamentals?.schemaVersion===1) siteData.fundamentals=fundamentals;
