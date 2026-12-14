@@ -1,8 +1,10 @@
 name: US regime history
 
-# 매크로 → 미국(#macro/us)의 '판정 이력'을 갱신한다.
-# us-credit·us-macro·us-equity 자료가 바뀐 뒤 us-regime/judge.py로 국면 단계·조건·축 상태를 다시 판정하고,
-# 직전 기록과 다를 때만 us-regime/history.json에 한 줄을 추가해 main에 푸시한다. index.html은 건드리지 않는다.
+# 매크로 → 미국(#macro/us)의 '판정 이력'과 매크로 판단 엔진(us-engine) 결과를 갱신한다.
+# us-credit·us-macro·us-equity 자료가 바뀐 뒤
+#  1) us-regime/judge.py로 국면 단계·조건·축 상태를 다시 판정하고, 직전 기록과 다를 때만 us-regime/history.json에 한 줄 추가
+#  2) us-engine/run.py로 종합 판단을 만들고, 내용이 바뀐 때만 us-engine/latest.json·index.json·history/날짜.json 저장
+# 변경분을 main에 푸시한다. index.html과 수집 자료(data.json)는 건드리지 않는다.
 on:
   # 자동 수집 작업은 GITHUB_TOKEN으로 푸시하므로 push 이벤트가 생기지 않는다 · 끝난 뒤 이어서 실행
   workflow_run:
@@ -16,6 +18,9 @@ on:
       - us-credit/data.json
       - us-macro/data.json
       - us-regime/judge.py
+      - us-engine/engine.py
+      - us-engine/rules.json
+      - us-engine/run.py
   # 위 경로가 빠졌을 때를 대비한 하루 1회 확인(한국시간 08:50)
   schedule:
     - cron: "50 23 * * *"
@@ -42,8 +47,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Test judge
-        run: python -m unittest discover -s us-regime -v
+      - name: Test judge and engine
+        run: |
+          python -m unittest discover -s us-regime -v
+          python -m unittest discover -s us-engine -v
 
       - name: Judge and publish history
         run: |
@@ -56,16 +63,19 @@ jobs:
             git reset --hard origin/main
             python us-regime/judge.py
             python us-regime/judge.py --validate
-            changed=$(git status --porcelain)
+            python us-engine/run.py
+            python us-engine/run.py --validate
+            changed=$(git status --porcelain --untracked-files=all)
             if [ -z "$changed" ]; then
               echo "판정 변화 없음"
               exit 0
             fi
-            if [ "$changed" != " M us-regime/history.json" ] && [ "$changed" != "?? us-regime/history.json" ]; then
-              echo "history.json 외 파일 변경 감지 · 중지"; echo "$changed"; exit 1
+            # 판정 결과 파일 외의 변경은 허용하지 않는다
+            if echo "$changed" | grep -Ev '^( M|\?\?) (us-regime/history\.json|us-engine/latest\.json|us-engine/index\.json|us-engine/history/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json)$'; then
+              echo "판정 결과 외 파일 변경 감지 · 중지"; exit 1
             fi
-            git add us-regime/history.json
-            git commit -q -m "Update US regime history"
+            git add us-regime/history.json us-engine/latest.json us-engine/index.json us-engine/history
+            git commit -q -m "Update US regime history and macro engine"
             if git push origin HEAD:main; then
               exit 0
             fi

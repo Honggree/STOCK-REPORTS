@@ -1,0 +1,957 @@
+"""미국 매크로 판단 엔진(us-engine) — 순수 판정 함수만 둔다.
+
+입력: 공개 자료 세 개(us-credit/data.json, us-macro/data.json, us-equity/data.json)를 읽은 dict,
+판정 기준일(date), 규칙(rules.json을 읽은 dict), 직전 국면(선택). 파일을 읽거나 쓰지 않는다(run.py 담당).
+같은 입력·규칙이면 같은 결과가 나오므로, as_of_view로 과거 날짜까지 자른 입력에 다시 적용하면 백테스트가 된다.
+
+원칙
+- 가중치·점수·확률을 만들지 않는다. 지표는 rules.json의 승인 임계값으로 우호·중립·비우호·혼재를 정하고,
+  그룹·영역은 대표 지표 판정의 일치·상충만으로 묶는다(같은 그룹의 중복 지표는 한 번만 반영).
+- 자료가 없거나 오래되면 미확인·판단 유보로 둔다. 수동(수기)·자동·계산 자료를 구분해 표시한다.
+- 일간·주간은 1주·1개월·3개월, 월간은 1개월·3개월·6개월 변화만 계산한다. 하루 값(수기 스냅숏)은 변화를 만들지 않는다.
+
+화면 점검표(index.html renderUsEquityLens)와 같은 규칙이다. 규칙을 바꾸면 rules.json·이 파일·화면·us-regime/judge.py를 함께 고친다.
+"""
+from __future__ import annotations
+
+import copy
+import math
+import re
+from datetime import date, datetime, timedelta, timezone
+
+UP_FAMILY = ("상승 가속", "상승 둔화", "상승 추세 전환")
+RECOVERY = ("반등 초기", "하락 둔화 및 바닥 탐색", "상승 추세 전환")
+PRECISION = {"bp": 0, "pct": 1, "pt": 1, "pp": 1, "k": 0}
+CHANGE_UNIT = {"bp": "bp", "pct": "%", "pt": "pt", "pp": "%p", "k": "천 명"}
+AREA_STATES = ("우호", "중립", "비우호", "판단 유보")
+IMPACTS = ("우호", "중립", "비우호", "혼재", "미확인")
+
+
+# ── 공통 도우미 ─────────────────────────────────────────────────────────────
+
+def finite(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def valid_day(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        date.fromisoformat(value)
+        return True
+    except ValueError:
+        return False
+
+
+def to_day(value):
+    return date.fromisoformat(value) if isinstance(value, str) else value
+
+
+def month_day(month):
+    return f"{month}-01" if isinstance(month, str) and re.fullmatch(r"\d{4}-\d{2}", month) else None
+
+
+def shift_month(day, months):
+    year, month = divmod(day.year * 12 + day.month - 1 + months, 12)
+    return date(year, month + 1, 1)
+
+
+def epoch(day):
+    return datetime.fromisoformat(day).replace(tzinfo=timezone.utc).timestamp()
+
+
+def clean(points):
+    out = [[p[0], float(p[1])] for p in points or []
+           if isinstance(p, (list, tuple)) and len(p) == 2 and valid_day(p[0]) and finite(p[1])]
+    out.sort(key=lambda p: p[0])
+    return out
+
+
+def signed(value, digits=1):
+    text = f"{value:+.{digits}f}"
+    return text.replace("-", "−")
+
+
+def credit_series(credit, key):
+    row = ((credit or {}).get("series") or {}).get(key) or {}
+    points = clean(row.get("points"))
+    return (points if len(points) >= 2 else []), {"label": row.get("source"), "url": row.get("sourceUrl")}
+
+
+def current_release(macro, kind):
+    rid = ((macro or {}).get("current") or {}).get(kind)
+    for item in (macro or {}).get("releases") or []:
+        if item.get("id") == rid:
+            return item
+    return None
+
+
+def equity_valid(equity):
+    """화면 usEquity와 같음 · 내장 대체값은 쓰지 않는다(없으면 가격 자료 미확인)."""
+    if equity and equity.get("schemaVersion") == 1 and finite(equity.get("close")) and valid_day(equity.get("day")):
+        return equity
+    return None
+
+
+# ── 1. 관측치 읽기 ──────────────────────────────────────────────────────────
+
+SNAPSHOT_FIELD = {"fedwatch": "hikeProb", "vix": "close", "hyOas": "value", "valuation": "forwardPE"}
+
+
+def observe(ind, inputs):
+    """지표 하나의 관측치(날짜순 [날짜, 값])와 출처. 연결되지 않은 지표는 reason만 돌려준다."""
+    spec = ind["input"]
+    kind = spec["kind"]
+    credit, macro, equity = inputs.get("credit") or {}, inputs.get("macro") or {}, inputs.get("equity") or {}
+    if kind == "unconnected":
+        return {"points": [], "source": None, "unconnected": spec.get("reason", "미연결")}
+    if kind == "credit":
+        points, source = credit_series(credit, spec["key"])
+        return {"points": points, "source": source}
+    if kind == "spread":
+        a, source = credit_series(credit, spec["a"])
+        b, _ = credit_series(credit, spec["b"])
+        other = dict(map(tuple, b))
+        points = [[d, round(v - other[d], 4)] for d, v in a if d in other]
+        return {"points": points, "source": {"label": f"{source['label']} · 두 금리의 차 계산", "url": source["url"]}}
+    if kind == "cpiDetail":
+        detail = credit.get("cpiDetail") or {}
+        row = next((s for s in detail.get("series") or [] if s.get("key") == spec["key"]), {}) or {}
+        points = clean([[month_day(m), v] for m, v in (row.get("mom") or []) if isinstance(m, str)])
+        return {"points": points, "source": {"label": detail.get("source"), "url": detail.get("sourceUrl")},
+                "extra": {"yoy": row.get("yoy"), "seriesId": row.get("id")}}
+    if kind == "ism":
+        history = credit.get("ismHistory") or {}
+        months = history.get("months") or {}
+        points = clean([[month_day(m), (v or {}).get(spec["key"])] for m, v in months.items()])
+        return {"points": points, "source": {"label": history.get("source"), "url": history.get("sourceUrl")}}
+    if kind == "claims4":
+        raw, source = credit_series(credit, "claims")
+        points = [[raw[i][0], round(sum(p[1] for p in raw[i - 3:i + 1]) / 4, 1)] for i in range(3, len(raw))]
+        return {"points": points, "source": {"label": f"{source['label']} · 4주 평균 계산", "url": source["url"]}}
+    if kind == "price":
+        row = (((macro.get("prices") or {}).get("series") or {}).get(spec["key"])) or {}
+        return {"points": clean(row.get("closes")),
+                "source": {"label": f"{row.get('name') or spec['key']} · Yahoo Finance 차트 응답", "url": row.get("source")}}
+    if kind == "sp500":
+        valid = equity_valid(equity)
+        sources = (equity or {}).get("sources") or []
+        source = {"label": "S&P 500 수기 입력(공개 기사·시세 페이지 확인)", "url": sources[0].get("url") if sources else None}
+        if not valid:
+            return {"points": [], "source": source}
+        history = clean([[h.get("day"), h.get("close")] for h in valid.get("history") or [] if isinstance(h, dict)])
+        if not history or history[-1][0] != valid["day"]:
+            history = [p for p in history if p[0] < valid["day"]] + [[valid["day"], float(valid["close"])]]
+        return {"points": history, "source": source,
+                "extra": {"below50": valid.get("below50"), "below200": valid.get("below200"), "maDay": valid.get("maDay") or valid["day"]}}
+    if kind == "market":
+        block = ((equity or {}).get("market") or {}).get(spec["key"])
+        field = spec.get("field") or SNAPSHOT_FIELD[spec["key"]]
+        if not isinstance(block, dict) or not valid_day(block.get("asOf")) or not finite(block.get(field)):
+            return {"points": [], "source": None}
+        sources = block.get("sources") or []
+        return {"points": [[block["asOf"], float(block[field])]], "extra": block,
+                "source": {"label": " · ".join(s["label"] for s in sources if s.get("label")) or None,
+                           "url": sources[0].get("url") if sources else None}}
+    if kind == "release":
+        release = current_release(macro, spec["key"])
+        values = (release or {}).get("values") or {}
+        span = values.get("range")
+        if not release or not (isinstance(span, list) and len(span) == 2 and all(finite(x) for x in span)):
+            return {"points": [], "source": None}
+        day = (release.get("releasedAt") or "")[:10] or release.get("period")
+        return {"points": [[day, float(span[1])]], "extra": values,
+                "source": {"label": "연준 FOMC 성명", "url": release.get("sourceUrl") or release.get("url")}}
+    if kind == "fsiPart":
+        parts = credit.get("fsiParts") or {}
+        value = parts.get(spec["key"])
+        _, source = credit_series(credit, "fsi")
+        points = [[parts["date"], float(value)]] if valid_day(parts.get("date")) and finite(value) else []
+        return {"points": points, "source": {"label": f"{source['label']} · 구성요소", "url": source["url"]}}
+    raise ValueError(f"알 수 없는 입력 종류: {kind}")
+
+
+# ── 2. 개별 지표 분석(수준·변화·방향·속도) ───────────────────────────────────
+
+def change_of(kind, new, old):
+    if kind == "bp":
+        return round((new - old) * 100, 1)
+    if kind == "pct":
+        return round((new / old - 1) * 100, 2) if old else None
+    return round(new - old, 3)
+
+
+def point_before(points, target, tolerance):
+    """target 이하이면서 tolerance일 안의 가장 늦은 관측치."""
+    best = None
+    for day, value in points:
+        d = to_day(day)
+        if d <= target and (target - d).days <= tolerance:
+            best = [day, value]
+        elif d > target:
+            break
+    return best
+
+
+def window_changes(ind, points, rules):
+    freq, kind = ind["frequency"], ind.get("change")
+    snap = ind.get("snapshotChange")
+    if snap and points:
+        base = (observe_extra_value(ind, points, snap))
+        if base is None:
+            return [{"window": snap["window"], "change": None, "note": "자료 부족"}], snap["note"]
+        return [{"window": snap["window"], "baseDate": None, "baseValue": base,
+                 "change": change_of(snap["change"], points[-1][1], base), "unit": CHANGE_UNIT[snap["change"]]}], snap["note"]
+    cfg = rules["windows"].get(freq)
+    if not cfg or not kind:
+        note = {"snapshot": "하루 값(수기·스냅숏) · 기간 변화를 만들지 않음", "event": "회의별 결정 · 기간 변화 대신 직전 결정과 비교",
+                "quarterly": "분기 자료"}.get(freq, "변화 계산 대상 아님")
+        return [], note
+    if not points:
+        return [], "자료 없음"
+    last_day, last_value = to_day(points[-1][0]), points[-1][1]
+    out = []
+    if freq == "monthly":
+        index = {p[0]: p[1] for p in points}
+        for label, months in zip(cfg["labels"], cfg["months"]):
+            base_day = shift_month(last_day, -months).isoformat()
+            if base_day in index:
+                out.append({"window": label, "baseDate": base_day, "baseValue": index[base_day],
+                            "change": change_of(kind, last_value, index[base_day]), "unit": CHANGE_UNIT[kind]})
+            else:
+                out.append({"window": label, "change": None, "note": "자료 부족"})
+        note = "월간 지표 · 1개월·3개월·6개월 변화(같은 기준월끼리 비교)"
+    else:
+        for label, days in zip(cfg["labels"], cfg["days"]):
+            base = point_before(points, last_day - timedelta(days=days), cfg["toleranceDays"])
+            if base:
+                out.append({"window": label, "baseDate": base[0], "baseValue": base[1],
+                            "change": change_of(kind, last_value, base[1]), "unit": CHANGE_UNIT[kind]})
+            else:
+                out.append({"window": label, "change": None, "note": "자료 부족"})
+        note = f"{'일간' if freq == 'daily' else '주간'} 지표 · 1주·1개월·3개월 변화(달력일 기준, 기준일 앞 {cfg['toleranceDays']}일 안의 관측치)"
+    return out, note
+
+
+def observe_extra_value(ind, points, snap):
+    extra = ind.get("_extra") or {}
+    value = extra.get(snap["field"])
+    return float(value) if finite(value) else None
+
+
+def direction_of(changes, cfg, kind):
+    if not cfg:
+        return "미확인"
+    found = next((c for c in changes if c["window"] == cfg["directionWindow"]), None)
+    if not found or found.get("change") is None:
+        return "미확인"
+    value = round(found["change"], PRECISION.get(kind, 1))
+    return "상승" if value > 0 else "하락" if value < 0 else "보합"
+
+
+def speed_of(changes, cfg, kind):
+    if not cfg:
+        return "미확인", ""
+    short, long_ = cfg["speedPair"]
+    spans = dict(zip(cfg["labels"], cfg.get("days") or cfg.get("months")))
+    per = "하루" if cfg.get("days") else "한 달"
+    a = next((c.get("change") for c in changes if c["window"] == short), None)
+    b = next((c.get("change") for c in changes if c["window"] == long_), None)
+    if a is None or b is None:
+        return "미확인", ""
+    ra, rb = a / spans[short], b / spans[long_]
+    digits = PRECISION.get(kind, 1) + 2
+    text = f"{short} {per} 평균 {signed(ra, digits)} vs {long_} {signed(rb, digits)}{CHANGE_UNIT.get(kind, '')}"
+    if round(a, PRECISION.get(kind, 1)) == 0 and round(b, PRECISION.get(kind, 1)) == 0:
+        return "변화 없음", text
+    if ra * rb < 0:
+        return "방향 전환", text
+    return ("가속" if abs(ra) > abs(rb) else "둔화" if abs(ra) < abs(rb) else "유지"), text
+
+
+def level_of(points, ind):
+    """과거 대비 현재 수준: 보관 구간 안의 위치(하위 몇 %)와 고점·저점. 기술 통계일 뿐 판정에 쓰지 않는다."""
+    extra = ind.get("_extra") or {}
+    if ind["input"]["kind"] == "market" and ind["input"]["key"] == "valuation" and not ind["input"].get("field"):
+        if finite(extra.get("avg10y")) and finite(extra.get("avg5y")) and points:
+            pe = points[-1][1]
+            return {"text": f"5년 평균 {extra['avg5y']}배·10년 평균 {extra['avg10y']}배 대비 {signed(pe - extra['avg10y'])}배(10년)"}
+    if ind["input"]["kind"] == "market" and ind["input"]["key"] == "fedwatch" and finite(extra.get("prevHikeProb")):
+        return {"text": f"직전 확인값 {extra.get('prevAsOf')} {extra['prevHikeProb']}% (발표 주기가 일정하지 않아 변화율로 계산하지 않음)"}
+    if ind["input"]["kind"] == "release" and isinstance(extra.get("previousRange"), list):
+        lo, hi = extra["previousRange"]
+        return {"text": f"직전 범위 {lo:.2f}~{hi:.2f}% · 결정 {extra.get('action')} {extra.get('changeBp', '')}bp"}
+    values = [p[1] for p in points]
+    if len(values) < 3:
+        return {"text": "비교 가능한 과거 자료 부족(보관 3개 미만)", "n": len(values)}
+    current = values[-1]
+    below = sum(1 for v in values if v < current)
+    same = sum(1 for v in values if v == current)
+    percentile = round((below + 0.5 * same) / len(values) * 100)
+    high = list(max(points, key=lambda p: p[1]))
+    low = list(min(points, key=lambda p: p[1]))
+    high[1], low[1] = high[1] + 0.0, low[1] + 0.0  # −0.0 표시 방지
+    return {"n": len(values), "from": points[0][0], "to": points[-1][0], "percentile": percentile,
+            "high": {"date": high[0], "value": high[1]}, "low": {"date": low[0], "value": low[1]},
+            "mean": round(sum(values) / len(values), 4),
+            "text": f"보관 {len(values)}개({points[0][0]}~{points[-1][0]}) 중 하위 {percentile}% 위치 · 고점 {high[1]:g}({high[0]}) · 저점 {low[1]:g}({low[0]})"}
+
+
+# ── 3. 지표 판정 규칙(화면 점검표와 같은 임계값) ─────────────────────────────
+
+def oil_gap(points, p):
+    if not points or len(points) < p["minObs"]:
+        return None
+    recent = [x[1] for x in points][-p["avgObs"]:]
+    return (points[-1][1] / (sum(recent) / len(recent)) - 1) * 100
+
+
+def rule_impact(name, inputs, p):
+    """(판정, 근거). 판정은 우호·비우호·혼재·중립·미확인."""
+    credit, macro = inputs.get("credit") or {}, inputs.get("macro") or {}
+    market = ((inputs.get("equity") or {}).get("market")) or {}
+    if name == "cpi":
+        values = (current_release(macro, "cpi") or {}).get("values") or {}
+        core, core_prev = values.get("coreMoM"), values.get("coreMoMPrev")
+        shelter, shelter_prev = values.get("shelterMoM"), values.get("shelterMoMPrev")
+        if not (finite(core) and finite(core_prev)):
+            detail = {s.get("key"): clean([[month_day(m), v] for m, v in s.get("mom") or [] if isinstance(m, str)])
+                      for s in ((credit.get("cpiDetail") or {}).get("series") or [])}
+            c, s = detail.get("core") or [], detail.get("shelter") or []
+            if len(c) < 2:
+                return "미확인", "근원 CPI 전월비 2개월치 없음"
+            core, core_prev = c[-1][1], c[-2][1]
+            shelter, shelter_prev = (s[-1][1], s[-2][1]) if len(s) >= 2 else (None, None)
+        shelter_up = finite(shelter) and finite(shelter_prev) and shelter > shelter_prev
+        impact = "비우호" if core > core_prev else "우호" if core < core_prev and not shelter_up else "혼재"
+        basis = f"근원 전월비 {signed(core_prev)}% → {signed(core)}%"
+        if finite(shelter) and finite(shelter_prev):
+            basis += f", 주거비 {signed(shelter_prev)}% → {signed(shelter)}%"
+        return impact, basis
+    if name == "employment":
+        pay, _ = credit_series(credit, "payrolls")
+        une, _ = credit_series(credit, "unrate")
+        if len(pay) < 4 or len(une) < 4:
+            return "미확인", "고용·실업률 4개월치 없음"
+        monthly = pay[-1][1] - pay[-2][1]
+        avg3 = (pay[-1][1] - pay[-4][1]) / 3
+        rise = une[-1][1] - min(x[1] for x in une[-4:-1])
+        impact = "비우호" if rise >= p["unrateRise"] else "우호" if avg3 >= p["avg3Min"] and monthly > 0 and rise <= 0 else "중립"
+        return impact, f"고용 당월 {signed(monthly, 0)}천 명·3개월 평균 {signed(avg3, 0)}천 명, 실업률 {une[-1][1]:.1f}%(직전 3개월 저점 대비 {signed(rise)}%p)"
+    if name == "claims":
+        claims, _ = credit_series(credit, "claims")
+        if len(claims) < p["minWeeks"]:
+            return "미확인", f"주간 청구 {p['minWeeks']}주치 없음(전년 비교 불가)"
+        avg = lambda part: sum(x[1] for x in part) / len(part)
+        recent = avg(claims[-4:])
+        target = epoch(claims[-1][0]) - 364 * 86400
+        index = next((i for i, x in enumerate(claims) if abs(epoch(x[0]) - target) <= 3 * 86400), -1)
+        if index < 3:
+            return "미확인", "전년 같은 4주 자료 없음"
+        yoy = (recent / avg(claims[index - 3:index + 1]) - 1) * 100
+        impact = "비우호" if yoy >= p["burdenYoY"] else "우호" if yoy <= p["supportYoY"] else "중립"
+        return impact, f"4주 평균 {recent:,.0f}건 · 전년 같은 4주 대비 {signed(yoy)}%"
+    if name in ("ism", "ismPrices"):
+        values = (current_release(macro, "ism") or {}).get("values") or {}
+        if not (finite(values.get("pmi")) and finite(values.get("newOrders"))):
+            months = (credit.get("ismHistory") or {}).get("months") or {}
+            keys = sorted(months)
+            if not keys:
+                return "미확인", "ISM 자료 없음"
+            last, prev = months[keys[-1]], (months[keys[-2]] if len(keys) > 1 else {})
+            values = {**last, "pricesPrev": prev.get("prices")}
+        if name == "ism":
+            pmi, orders = values.get("pmi"), values.get("newOrders")
+            if not (finite(pmi) and finite(orders)):
+                return "미확인", "PMI·신규 주문 없음"
+            line = p["line"]
+            impact = "우호" if pmi >= line and orders >= line else "비우호" if pmi < line and orders < line else "혼재"
+            return impact, f"PMI {pmi:.1f}·신규 주문 {orders:.1f}(기준 {line})"
+        prices, prev = values.get("prices"), values.get("pricesPrev")
+        if not (finite(prices) and finite(prev)):
+            return "미확인", "가격지수 2개월치 없음"
+        easing = prices < prev
+        impact = "비우호" if not easing else "우호" if prices <= p["high"] else "혼재"
+        return impact, f"가격지수 {prev:.1f} → {prices:.1f}(기준 {p['high']})"
+    if name == "fomc":
+        values = (current_release(macro, "fomc") or {}).get("values") or {}
+        span = values.get("range")
+        if not (isinstance(span, list) and len(span) == 2):
+            return "미확인", "FOMC 결정 없음"
+        action = values.get("action")
+        word = {"raise": "인상", "cut": "인하"}.get(action, "동결")
+        return {"raise": "비우호", "cut": "우호"}.get(action, "중립"), f"{word} · {span[0]:.2f}~{span[1]:.2f}%"
+    if name == "fedwatch":
+        fed = market.get("fedwatch") or {}
+        if not finite(fed.get("hikeProb")):
+            return "미확인", "금리선물 확률 없음"
+        cut = fed.get("cutProb") or 0
+        impact = "비우호" if fed["hikeProb"] >= p["line"] else "우호" if cut >= p["line"] else "중립"
+        return impact, f"{fed.get('meeting', '다음')} 회의 인상 {fed['hikeProb']}%·인하 {cut}%(기준 {p['line']}%)"
+    if name in ("tenYear", "realYield"):
+        ten, _ = credit_series(credit, "ust10y")
+        points = ten if name == "tenYear" else credit_series(credit, "real10y")[0]
+        if len(points) <= p["lagObs"] or not ten:
+            return "미확인", f"{p['lagObs'] + 1}거래일치 없음"
+        change = (points[-1][1] - points[-(p["lagObs"] + 1)][1]) * 100
+        impact = "우호" if change <= p["support"] else "비우호" if change >= p["burden"] else "중립"
+        return impact, f"{points[-1][1]:.2f}% · {p['lagObs']}거래일 {signed(change, 0)}bp"
+    if name == "gz":
+        gz, _ = credit_series(credit, "gz")
+        if len(gz) <= p["lagObs"]:
+            return "미확인", "4개월치 없음"
+        change = (gz[-1][1] - gz[-(p["lagObs"] + 1)][1]) * 100
+        impact = "비우호" if change >= p["burden"] else "우호" if change <= p["support"] else "중립"
+        return impact, f"{gz[-1][1]:.2f}%p · 3개월 {signed(change, 0)}bp"
+    if name == "hy":
+        hy = market.get("hyOas") or {}
+        if not finite(hy.get("value")):
+            return "미확인", "하이일드 스프레드 없음"
+        if not finite(hy.get("weekAgo")):
+            return "중립", f"{hy['value']:.2f}%p · 1주 전 값 없음"
+        change = (hy["value"] - hy["weekAgo"]) * 100
+        impact = "비우호" if change >= p["burden"] else "우호" if change <= p["support"] else "중립"
+        return impact, f"{hy['value']:.2f}%p · 1주 {signed(change, 0)}bp"
+    if name == "fsi":
+        fsi, _ = credit_series(credit, "fsi")
+        if len(fsi) <= p["lagObs"]:
+            return "미확인", "21거래일치 없음"
+        last, change = fsi[-1][1], fsi[-1][1] - fsi[-(p["lagObs"] + 1)][1]
+        impact = ("비우호" if last > p["burdenLevel"] or change >= p["burdenChange"]
+                  else "우호" if last <= p["burdenLevel"] and change < p["supportChange"] else "중립")
+        return impact, f"{last:.2f}(0=평균) · 20거래일 {signed(change, 2)}"
+    if name == "oil":
+        w = oil_gap(credit_series(credit, "wti")[0], p)
+        b = oil_gap(credit_series(credit, "brent")[0], p)
+        if w is None:
+            return "미확인", "WTI 22거래일치 없음"
+        below = lambda g: g is not None and g <= -p["gap"]
+        above = lambda g: g is not None and g >= p["gap"]
+        impact = ("우호" if below(w) and (b is None or below(b)) else "비우호" if above(w) or above(b)
+                  else "혼재" if below(w) or below(b) else "중립")
+        return impact, f"50거래일 평균 대비 WTI {signed(w)}%" + (f"·브렌트 {signed(b)}%" if b is not None else "")
+    if name == "dollar":
+        usd, _ = credit_series(credit, "dollar")
+        gap = oil_gap(usd, p) if len(usd) > 21 else None
+        if gap is None:
+            return "미확인", "22거래일치 없음"
+        impact = "비우호" if gap >= p["gap"] else "우호" if gap <= -p["gap"] else "중립"
+        return impact, f"50거래일 평균 대비 {signed(gap, 2)}%"
+    if name == "vix":
+        vix = market.get("vix") or {}
+        if not finite(vix.get("close")):
+            return "미확인", "VIX 없음"
+        impact = "비우호" if vix["close"] > p["burden"] else "우호" if vix["close"] < p["support"] else "중립"
+        return impact, f"VIX {vix['close']:.2f}(기준 {p['support']}·{p['burden']})"
+    if name == "pe":
+        val = market.get("valuation") or {}
+        if not finite(val.get("forwardPE")):
+            return "미확인", "선행 P/E 없음"
+        if not finite(val.get("avg10y")):
+            return "중립", f"선행 P/E {val['forwardPE']}배 · 10년 평균 없음"
+        gap = val["forwardPE"] - val["avg10y"]
+        impact = "우호" if gap <= -p["gap"] else "비우호" if gap >= p["gap"] else "중립"
+        return impact, f"선행 P/E {val['forwardPE']}배 · 10년 평균 대비 {signed(gap)}배"
+    if name == "sp500":
+        equity = equity_valid(inputs.get("equity"))
+        if not equity or not isinstance(equity.get("below50"), bool) or not isinstance(equity.get("below200"), bool):
+            return "미확인", "S&P 500 이평 위치 없음"
+        b50, b200 = equity["below50"], equity["below200"]
+        impact = "비우호" if b50 and b200 else "우호" if not b50 and not b200 else "혼재"
+        side = lambda below: "아래" if below else "위"
+        return impact, f"{equity.get('maDay') or equity['day']} 기준 50일선 {side(b50)}·200일선 {side(b200)}(수기)"
+    raise ValueError(f"알 수 없는 규칙: {name}")
+
+
+def analyze_indicator(ind, inputs, rules, asof):
+    obs = observe(ind, inputs)
+    ind = {**ind, "_extra": obs.get("extra")}
+    points = obs["points"]
+    cfg = rules["windows"].get(ind["frequency"])
+    out = {k: ind.get(k) for k in ("id", "label", "group", "role", "origin", "frequency", "unit")}
+    out["area"] = rules["groups"][ind["group"]]["area"]
+    if ind.get("caveat"):
+        out["caveat"] = ind["caveat"]
+    if obs.get("unconnected"):
+        return {**out, "status": "미연결", "current": None, "asOf": None, "source": None, "level": None, "changes": [],
+                "changeNote": None, "direction": "미확인", "speed": "미확인", "impact": "미확인", "impactBasis": None,
+                "basis": obs["unconnected"], "effective": "미확인"}
+    changes, change_note = window_changes(ind, points, rules)
+    kind = ind.get("change")
+    out.update({
+        "source": obs["source"],
+        "current": {"date": points[-1][0], "value": points[-1][1]} if points else None,
+        "asOf": points[-1][0] if points else None,
+        "level": level_of(points, ind) if points else None,
+        "changes": changes,
+        "changeNote": change_note,
+        "direction": direction_of(changes, cfg, kind) if kind else "미확인",
+    })
+    out["speed"], out["speedText"] = speed_of(changes, cfg, kind) if kind else ("미확인", "")
+    if ind.get("snapshotChange") and changes and changes[0].get("change") is not None:
+        value = round(changes[0]["change"], PRECISION[ind["snapshotChange"]["change"]])
+        out["direction"] = "상승" if value > 0 else "하락" if value < 0 else "보합"
+    if not points:
+        out.update({"status": "미확인", "impact": "미확인", "impactBasis": None, "basis": "자료 없음 또는 형식 오류", "effective": "미확인"})
+        return out
+    age = (asof - to_day(points[-1][0])).days
+    out["ageDays"] = age
+    out["status"] = "오래됨" if age > ind["staleDays"] else "정상"
+    if ind.get("rule"):
+        impact, basis = rule_impact(ind["rule"], inputs, rules["rules"][ind["rule"]])
+        out.update({"impact": impact, "impactBasis": "규칙", "basis": f"{basis} — {rules['rules'][ind['rule']]['text']}"})
+    else:
+        good, direction = ind.get("good"), out["direction"]
+        if good and direction in ("상승", "하락"):
+            impact = "우호" if (direction == "상승") == (good == "up") else "비우호"
+            basis = f"{cfg['directionWindow'] if cfg else ''} 방향 {direction} · {'낮을수록' if good == 'down' else '높을수록'} 주식에 우호(보조 지표 · 영역 판단 미반영)"
+        else:
+            impact = "중립"
+            basis = "방향 해석 없음 · 교차 검증용 보조 지표" if not good else f"방향 {direction} · 보조 지표"
+        out.update({"impact": impact, "impactBasis": "방향", "basis": basis})
+    if out["status"] == "오래됨":
+        out["basis"] += f" · 마지막 관측 {age}일 전(기준 {ind['staleDays']}일)이라 판정에 쓰지 않음"
+    out["effective"] = out["impact"] if out["status"] == "정상" and ind["role"] == "대표" and ind.get("rule") else "미확인"
+    return out
+
+
+# ── 4. 그룹·영역 묶기(중복 지표는 그룹 단위로 한 번) ─────────────────────────
+
+def combine(states):
+    known = [s for s in states if s in ("우호", "중립", "비우호", "혼재")]
+    if not known:
+        return "판단 유보", False
+    pos, neg = "우호" in known, "비우호" in known
+    if "혼재" in known or (pos and neg):
+        return "중립", True
+    return ("우호" if pos else "비우호" if neg else "중립"), False
+
+
+def aggregate(results, rules):
+    groups = {}
+    for name, meta in rules["groups"].items():
+        members = [r for r in results if r["group"] == name]
+        reps = [r for r in members if r["role"] == "대표"]
+        state, conflicted = combine([r["effective"] for r in reps])
+        groups[name] = {"area": meta["area"], "state": state, "conflicted": conflicted,
+                        "representatives": [r["id"] for r in reps], "auxiliary": [r["id"] for r in members if r["role"] != "대표"],
+                        "note": meta.get("note")}
+    areas = {}
+    for area in rules["areas"]:
+        mine = {n: g for n, g in groups.items() if g["area"] == area}
+        state, conflicted = combine([g["state"] for g in mine.values()])
+        areas[area] = {"state": state, "conflicted": conflicted or any(g["conflicted"] for g in mine.values()),
+                       "groups": list(mine)}
+    return groups, areas
+
+
+# ── 5. 교차 검증 ──────────────────────────────────────────────────────────
+
+def _check(cid, title, status, text, used, stress=False, support=False, notes=None):
+    return {"id": cid, "title": title, "status": status, "text": text, "indicators": used,
+            "stress": stress, "support": support, "notes": notes or []}
+
+
+def rule_direction(ind):
+    """금리·스프레드처럼 낮을수록 우호인 대표 지표의 방향을 승인 임계값 판정으로 읽는다(작은 흔들림을 방향으로 보지 않음)."""
+    return {"우호": "하락", "비우호": "상승", "중립": "보합"}.get(ind["effective"], "미확인")
+
+
+def cross_checks(I, G, A):
+    checks = []
+    ten = rule_direction(I["ust10y"])
+    growth, jobs = A["경기"]["state"], A["고용"]["state"]
+    spreads = G["신용스프레드"]["state"]
+
+    # ① 금리 × 경기 × 신용스프레드
+    used = ["ust10y", "ism", "employment", "gz", "hyOas"]
+    if ten == "미확인" or growth == "판단 유보" or spreads == "판단 유보":
+        checks.append(_check("rates-growth-credit", "금리 × 경기 × 신용스프레드", "자료 부족", "10년물 방향·경기·신용스프레드 중 판단 불가 항목 있음", used))
+    elif ten == "하락":
+        if growth == "비우호" or spreads == "비우호":
+            why = " · ".join(x for x in ["경기 비우호" if growth == "비우호" else "", "신용스프레드 비우호" if spreads == "비우호" else ""] if x)
+            checks.append(_check("rates-growth-credit", "금리 × 경기 × 신용스프레드", "상충",
+                                 f"10년물 하락(20거래일 −15bp 이하)이지만 {why} · 성장 둔화·위험 회피형 금리 하락일 수 있어 금리 하락을 우호로만 보기 어렵다", used, stress=True))
+        elif growth == "우호" and spreads == "우호":
+            checks.append(_check("rates-growth-credit", "금리 × 경기 × 신용스프레드", "동반 개선",
+                                 "10년물 하락·경기 우호·신용스프레드 안정 · 물가·정책 완화형 금리 하락에 가깝다", used, support=True))
+        else:
+            checks.append(_check("rates-growth-credit", "금리 × 경기 × 신용스프레드", "부분 확인",
+                                 f"10년물 하락 · 경기 {growth} · 신용스프레드 {spreads}", used))
+    elif ten == "상승":
+        if spreads == "비우호":
+            checks.append(_check("rates-growth-credit", "금리 × 경기 × 신용스프레드", "동반 악화",
+                                 "10년물 상승과 신용스프레드 비우호 동반 · 자금조달 비용 부담", used, stress=True))
+        elif growth == "우호":
+            checks.append(_check("rates-growth-credit", "금리 × 경기 × 신용스프레드", "상충",
+                                 "10년물 상승(부담)과 경기 우호 · 성장 기대형 금리 상승일 수 있다", used))
+        else:
+            checks.append(_check("rates-growth-credit", "금리 × 경기 × 신용스프레드", "부분 확인", f"10년물 상승 · 경기 {growth} · 신용스프레드 {spreads}", used))
+    else:
+        checks.append(_check("rates-growth-credit", "금리 × 경기 × 신용스프레드", "부분 확인", f"10년물 보합 · 경기 {growth} · 신용스프레드 {spreads}", used))
+
+    # ② 물가 × 고용 × 통화정책
+    used = ["cpi", "ismPrices", "oil", "employment", "claims", "fomc", "fedwatch"]
+    inflation, policy = A["물가"]["state"], G["정책금리 경로"]["state"]
+    title = "물가 × 고용 × 통화정책"
+    if "판단 유보" in (inflation, jobs, policy):
+        checks.append(_check("inflation-jobs-policy", title, "자료 부족", f"물가 {inflation} · 고용 {jobs} · 정책 {policy}", used))
+    elif policy == "비우호" and jobs == "비우호":
+        checks.append(_check("inflation-jobs-policy", title, "상충", "고용 비우호인데 정책금리 경로는 긴축 · 정책 과잉 긴축 위험", used, stress=True))
+    elif policy == "비우호" and inflation == "우호":
+        checks.append(_check("inflation-jobs-policy", title, "상충", "물가 압력은 완화(우호)인데 정책금리 경로는 긴축 · 정책이 물가 둔화를 아직 반영하지 않음", used))
+    elif policy == "비우호" and inflation == "비우호":
+        checks.append(_check("inflation-jobs-policy", title, "동반 악화", f"물가 비우호·고용 {jobs}이 긴축을 뒷받침 · 긴축 장기화 부담", used, stress=jobs != "비우호"))
+    elif policy == "우호" and inflation == "비우호":
+        checks.append(_check("inflation-jobs-policy", title, "상충", "물가 부담 속 정책 완화 기대 · 물가 재가속 시 기대 후퇴 위험", used))
+    elif policy == "우호":
+        checks.append(_check("inflation-jobs-policy", title, "동반 개선", f"정책 완화 쪽 · 물가 {inflation} · 고용 {jobs}", used, support=True))
+    else:
+        checks.append(_check("inflation-jobs-policy", title, "부분 확인", f"물가 {inflation} · 고용 {jobs} · 정책 {policy}"
+                             + (" · 물가 안에서 상충" if A["물가"]["conflicted"] else ""), used))
+
+    # ③ ISM 신규 주문 × 고객 재고 × 제조업체 재고
+    used = ["ism", "ismCustomerInv", "ismInventories"]
+    title = "ISM 신규 주문 × 고객 재고 × 제조업체 재고"
+    no, ci, inv = (I[k]["current"]["value"] if I[k]["current"] and I[k]["status"] == "정상" else None for k in ("ism", "ismCustomerInv", "ismInventories"))
+    ch = lambda k: next((c.get("change") for c in I[k]["changes"] if c["window"] == "1개월"), None)
+    if no is None or ci is None:
+        checks.append(_check("ism-inventory", title, "자료 부족", "신규 주문·고객 재고 없음", used))
+    else:
+        notes = []
+        if inv is not None:
+            notes.append(f"신규 주문−제조업체 재고 {signed(no - inv)}pt")
+            if ch("ism") is not None and ch("ismInventories") is not None and ch("ismInventories") > 0 and ch("ism") < 0:
+                notes.append("제조업체 재고는 늘고 주문은 줄어 재고 부담 신호")
+        if no >= 50 and ci < 50:
+            checks.append(_check("ism-inventory", title, "동반 개선", f"신규 주문 {no:.1f}(확장)·고객 재고 {ci:.1f}(부족) · 재고 보충 수요 가능", used, support=True, notes=notes))
+        elif no < 50 and ci >= 50:
+            checks.append(_check("ism-inventory", title, "동반 악화", f"신규 주문 {no:.1f}(위축)·고객 재고 {ci:.1f}(과다) · 생산 조정 위험", used, stress=True, notes=notes))
+        elif no >= 50:
+            checks.append(_check("ism-inventory", title, "상충", f"신규 주문 {no:.1f}은 확장이나 고객 재고 {ci:.1f}가 50 이상(과다)", used, notes=notes))
+        else:
+            checks.append(_check("ism-inventory", title, "상충", f"고객 재고 {ci:.1f}는 부족하나 신규 주문 {no:.1f}은 위축", used, notes=notes))
+        if any("재고 부담" in n for n in notes) and checks[-1]["status"] == "동반 개선":
+            checks[-1]["status"] = "상충"
+            checks[-1]["support"] = False
+
+    # ④ 국채금리 × 회사채 스프레드 × 회사채 유통수익률
+    used = ["ust10y", "gz", "hyOas"]
+    title = "국채금리 × 회사채 스프레드 × 회사채 유통수익률"
+    gz, hy = rule_direction(I["gz"]), rule_direction(I["hyOas"])
+    notes = ["회사채 유통수익률 자료 미연결 · 국채 방향과 스프레드 방향으로 대리",
+             "방향은 승인 임계값 판정 기준 · 기간이 다름: 10년물 20거래일(일간)·GZ 3개월(월간)·하이일드 1주(수기)"]
+    known = [d for d in (gz, hy) if d in ("상승", "하락", "보합")]
+    if ten == "미확인" or not known:
+        checks.append(_check("treasury-corporate", title, "자료 부족", "10년물 또는 스프레드 방향 없음", used, notes=notes))
+    else:
+        if "상승" in known and "하락" in known:
+            checks.append(_check("treasury-corporate", title, "상충", f"스프레드 방향 엇갈림(GZ {gz}·하이일드 {hy})", used, notes=notes))
+        else:
+            sp = "상승" if "상승" in known else "하락" if "하락" in known else "보합"
+            if ten == "하락" and sp == "상승":
+                checks.append(_check("treasury-corporate", title, "상충", "국채금리 하락·스프레드 확대 · 안전자산 선호(국채 강세·회사채 약세)", used, stress=True, notes=notes))
+            elif ten == "상승" and sp == "상승":
+                checks.append(_check("treasury-corporate", title, "동반 악화", "국채금리 상승·스프레드 확대 · 회사채 조달금리 상승", used, stress=True, notes=notes))
+            elif ten == "하락" and sp == "하락":
+                checks.append(_check("treasury-corporate", title, "동반 개선", "국채금리 하락·스프레드 축소 · 회사채 조달 여건 개선", used, support=True, notes=notes))
+            elif ten == "상승" and sp == "하락":
+                checks.append(_check("treasury-corporate", title, "상충", "국채금리 상승·스프레드 축소 · 성장 기대형(조달금리 방향은 불명)", used, notes=notes))
+            else:
+                checks.append(_check("treasury-corporate", title, "부분 확인", f"10년물 {ten} · 스프레드 {sp}", used, notes=notes))
+
+    # ⑤ 유동성 × 금융 스트레스 × 주식시장
+    used = ["dollar", "fsi", "vix", "sp500", "nasdaq"]
+    title = "유동성 × 금융 스트레스 × 주식시장"
+    liq, risk, price = A["유동성"]["state"], A["금융시장 위험"]["state"], G["가격 추세"]["state"]
+    if "판단 유보" in (liq, risk, price):
+        checks.append(_check("liquidity-stress-equity", title, "자료 부족", f"유동성 {liq} · 위험 {risk} · 가격 {price}", used))
+    elif liq == "비우호" and risk == "비우호" and price == "비우호":
+        checks.append(_check("liquidity-stress-equity", title, "동반 악화", "유동성·금융 위험·주가 추세 모두 비우호", used, stress=True))
+    elif price == "비우호" and liq != "비우호" and risk != "비우호":
+        checks.append(_check("liquidity-stress-equity", title, "상충", f"유동성 {liq}·위험 {risk}인데 주가 추세만 비우호 · 가격 주도 조정 가능", used))
+    elif price == "우호" and (liq == "비우호" or risk == "비우호"):
+        checks.append(_check("liquidity-stress-equity", title, "상충", f"주가 추세는 우호인데 유동성 {liq}·위험 {risk}", used))
+    elif liq == "우호" and risk == "우호" and price == "우호":
+        checks.append(_check("liquidity-stress-equity", title, "동반 개선", "유동성·금융 위험·주가 추세 모두 우호", used, support=True))
+    else:
+        checks.append(_check("liquidity-stress-equity", title, "부분 확인", f"유동성 {liq} · 위험 {risk}{'(내부 상충)' if A['금융시장 위험']['conflicted'] else ''} · 가격 {price}", used))
+
+    # ⑥ 밸류에이션 × 금리 × 기업 이익추정치
+    used = ["valuation", "real10y", "epsGrowth"]
+    title = "밸류에이션 × 금리 × 기업 이익추정치"
+    pe = I["valuation"]["effective"]
+    real = rule_direction(I["real10y"])
+    eps = I["epsGrowth"]["current"]["value"] if I["epsGrowth"]["current"] and I["epsGrowth"]["status"] == "정상" else None
+    notes = ["이익추정치는 다음 해 EPS 증가율 하루 값 · 추정치 상·하향 추세는 미확보"]
+    if pe == "미확인" or real == "미확인":
+        checks.append(_check("valuation-rates-earnings", title, "자료 부족", "선행 P/E 또는 실질금리 방향 없음", used, notes=notes))
+    elif pe == "우호" and real == "상승":
+        checks.append(_check("valuation-rates-earnings", title, "상충", "P/E는 10년 평균 아래(완충)지만 실질금리 상승이 할인율 부담", used, notes=notes))
+    elif pe == "우호" and real != "상승" and (eps is None or eps > 0):
+        checks.append(_check("valuation-rates-earnings", title, "동반 개선", f"P/E 평균 아래 · 실질금리 {real}" + (f" · 이익 증가 전망 {signed(eps)}%" if eps is not None else ""), used, support=True, notes=notes))
+    elif pe == "비우호" and real == "상승":
+        checks.append(_check("valuation-rates-earnings", title, "동반 악화", "고평가와 실질금리 상승 동반", used, stress=True, notes=notes))
+    elif pe == "비우호" and real == "하락" and eps is not None and eps > 0:
+        checks.append(_check("valuation-rates-earnings", title, "상충", "고평가지만 실질금리 하락·이익 증가 전망이 지지", used, notes=notes))
+    else:
+        checks.append(_check("valuation-rates-earnings", title, "부분 확인", f"P/E {pe} · 실질금리 {real}", used, notes=notes))
+    return checks
+
+
+# ── 6. 가격 모멘텀과 국면 ──────────────────────────────────────────────────
+
+def momentum(I):
+    def from_indicator(ind):
+        if ind["status"] != "정상":
+            return None
+        changes = {c["window"]: c.get("change") for c in ind["changes"]}
+        week, month = changes.get("1주"), changes.get("1개월")
+        if week is None or month is None:
+            return None
+        d1m = "상승" if round(month, 1) > 0 else "하락" if round(month, 1) < 0 else "보합"
+        d1w = "상승" if round(week, 1) > 0 else "하락" if round(week, 1) < 0 else "보합"
+        speed = ind["speed"]
+        if d1m == "상승":
+            label = "상승 둔화" if d1w == "하락" or speed == "둔화" else "상승 가속" if speed == "가속" and d1w == "상승" else "상승 유지"
+        elif d1m == "하락":
+            label = "하락 둔화" if d1w == "상승" or speed == "둔화" else "하락 가속" if speed == "가속" and d1w == "하락" else "하락 유지"
+        else:
+            label = "보합"
+        return {"label": label, "source": ind["id"], "week": week, "month": month, "speedText": ind.get("speedText", "")}
+    found = from_indicator(I["sp500"])
+    if found:
+        found["note"] = "S&P 500 수기 기록 기준"
+        return found
+    found = from_indicator(I["nasdaq"])
+    if found:
+        found["note"] = "S&P 500 수기 기록이 1개월치 미만이라 나스닥 종합으로 대리(자동 · 이용 조건 확인 필요)"
+        return found
+    return {"label": "미확인", "source": None, "note": "S&P 500 기록·나스닥 모두 1주·1개월 비교 불가"}
+
+
+def tri(value):
+    return None if value is None else bool(value)
+
+
+def build_flags(I, A, G, checks, mom, previous):
+    sp = I["sp500"]
+    extra = sp.get("_position") or {}
+    fresh = sp["status"] == "정상" and isinstance(extra.get("below50"), bool) and isinstance(extra.get("below200"), bool)
+    credit, risk = A["신용 및 기업 자금조달"]["state"], A["금융시장 위험"]["state"]
+    growth, jobs = A["경기"]["state"], A["고용"]["state"]
+    known = lambda s: s != "판단 유보"
+    stress_sources = []
+    if credit == "비우호":
+        stress_sources.append("신용 및 기업 자금조달 비우호")
+    if risk == "비우호":
+        stress_sources.append("금융시장 위험 비우호")
+    if growth == "비우호" and jobs == "비우호":
+        stress_sources.append("경기·고용 함께 비우호")
+    stress_sources += [f"교차 검증: {c['title']}" for c in checks if c["stress"]]
+    macro_known = known(credit) and known(risk) and (known(growth) or known(jobs))
+    support = (credit != "비우호" and "우호" in (growth, jobs) and not (growth == "비우호" and jobs == "비우호")) if known(credit) and (known(growth) or known(jobs)) else None
+    stress = bool(stress_sources) if macro_known or stress_sources else None
+    m = mom["label"]
+    flags = {
+        "above50": (not extra["below50"]) if fresh else None,
+        "above200": (not extra["below200"]) if fresh else None,
+        "below50": extra["below50"] if fresh else None,
+        "below200": extra["below200"] if fresh else None,
+        "creditNotBad": (credit != "비우호") if known(credit) else None,
+        "riskNotBad": (risk != "비우호") if known(risk) else None,
+        "growthOrJobsGood": ("우호" in (growth, jobs)) if known(growth) or known(jobs) else None,
+        "macroSupport": support,
+        "stress": stress,
+        "noStress": None if stress is None else not stress,
+        "policyNotBad": (A["통화정책"]["state"] != "비우호" and A["유동성"]["state"] != "비우호")
+                        if known(A["통화정책"]["state"]) and known(A["유동성"]["state"]) else None,
+        "momUp": None if m == "미확인" else m.startswith("상승"),
+        "momDown": None if m == "미확인" else m.startswith("하락"),
+        "momAccelDown": None if m == "미확인" else m == "하락 가속",
+        "momAccelUp": None if m == "미확인" else m == "상승 가속",
+        "momImproving": None if m == "미확인" else m not in ("하락 가속", "하락 유지"),
+        "prevRecovery": None if previous is None else previous in RECOVERY,
+    }
+    return flags, stress_sources
+
+
+def decide_phase(flags, mom_label, previous):
+    """국면 결정(순수 함수). 반환: (국면, 근거 목록, 반등 성격)."""
+    missing = [name for name, key in (("S&P 500 50일·200일선 위치", "above50"), ("신용 영역", "creditNotBad"),
+                                      ("금융시장 위험 영역", "riskNotBad"), ("경기·고용 영역", "growthOrJobsGood"))
+               if flags.get(key) is None]
+    if mom_label == "미확인":
+        missing.append("가격 모멘텀")
+    if missing:
+        return "판단 유보", [f"필수 입력 없음: {'·'.join(missing)}"], None
+    above50, above200 = flags["above50"], flags["above200"]
+    stress, support = bool(flags["stress"]), bool(flags["macroSupport"])
+    falling = mom_label.startswith("하락")
+    why = [f"50일선 {'위' if above50 else '아래'}·200일선 {'위' if above200 else '아래'}", f"가격 모멘텀 {mom_label}",
+           f"거시 {'스트레스 있음' if stress else '스트레스 없음'} · 거시 지지 {'있음' if support else '없음'}"]
+    if above50 and above200:
+        if falling:
+            return "하락 초기", why + ["이평 위에서 1개월 하락 전환"], None
+        if previous in RECOVERY and support and not stress and flags.get("policyNotBad") and mom_label != "상승 가속":
+            return "상승 추세 전환", why + [f"직전 {previous}에서 이평·거시 확인"], None
+        if mom_label == "상승 가속" and not stress:
+            return "상승 가속", why, None
+        return "상승 둔화", why, None
+    if above200 and not above50:
+        if stress or falling:
+            return "하락 초기", why + ["200일선 위에서 50일선 이탈"], None
+        return "상승 둔화", why, None
+    if above50 and not above200:
+        kind = "중기 추세 전환 후보" if support and not stress else "단기 기술적 반등"
+        return "반등 초기", why + [kind], kind
+    if previous in UP_FAMILY:
+        return "하락 초기", why + [f"직전 {previous}에서 50일·200일선 동시 하회"], None
+    if mom_label == "하락 가속":
+        return "하락 심화", why, None
+    if mom_label == "하락 유지" and stress:
+        return "하락 심화", why, None
+    rebound = "단기 기술적 반등(이평 아래)" if mom_label in ("하락 둔화",) or mom_label.startswith("상승") else None
+    return "하락 둔화 및 바닥 탐색", why + ([rebound] if rebound else []), rebound
+
+
+def evaluate_conditions(items, flags):
+    out = []
+    for item in items:
+        values = [flags.get(k) for k in item["all"]]
+        met = None if any(v is None for v in values) else all(values)
+        out.append({"text": item["text"], "met": met, "flags": item["all"]})
+    return out
+
+
+# ── 7. 종합 ───────────────────────────────────────────────────────────────
+
+def evaluate(inputs, rules, asof, previous=None):
+    """판정 기준일 asof(date) 기준 종합 판단. previous는 직전 판정일의 국면(없으면 None)."""
+    asof = to_day(asof)
+    results = [analyze_indicator(ind, inputs, rules, asof) for ind in rules["indicators"]]
+    I = {r["id"]: r for r in results}
+    sp_obs = observe(next(i for i in rules["indicators"] if i["id"] == "sp500"), inputs)
+    I["sp500"]["_position"] = sp_obs.get("extra") or {}
+    groups, areas = aggregate(results, rules)
+    checks = cross_checks(I, groups, areas)
+    mom = momentum(I)
+    flags, stress_sources = build_flags(I, areas, groups, checks, mom, previous)
+    state, why, rebound = decide_phase(flags, mom["label"], previous)
+    del I["sp500"]["_position"]
+
+    positives = [{"id": r["id"], "label": r["label"], "area": r["area"], "text": r["basis"].split(" — ")[0]}
+                 for r in results if r["effective"] == "우호"]
+    negatives = [{"id": r["id"], "label": r["label"], "area": r["area"], "text": r["basis"].split(" — ")[0]}
+                 for r in results if r["effective"] == "비우호"]
+    positives += [{"id": c["id"], "label": c["title"], "area": "교차 검증", "text": c["text"]} for c in checks if c["support"]]
+    negatives += [{"id": c["id"], "label": c["title"], "area": "교차 검증", "text": c["text"]} for c in checks if c["stress"]]
+    conflicts = [{"kind": "교차 검증", "id": c["id"], "title": c["title"], "text": c["text"]} for c in checks if c["status"] == "상충"]
+    for name, g in groups.items():
+        if g["conflicted"]:
+            parts = [f"{I[i]['label']} {I[i]['effective']}" for i in g["representatives"] if I[i]["effective"] != "미확인"]
+            conflicts.append({"kind": "같은 그룹 안 상충", "id": name, "title": f"{g['area']} · {name}", "text": " / ".join(parts)})
+    for r in results:
+        if r["role"] == "대표" and r["effective"] == "혼재":
+            conflicts.append({"kind": "지표 내부 혼재", "id": r["id"], "title": r["label"], "text": r["basis"].split(" — ")[0]})
+
+    counts = {s: sum(1 for r in results if r["status"] == s) for s in ("정상", "오래됨", "미확인", "미연결")}
+    reps = [r for r in results if r["role"] == "대표"]
+    coverage = {
+        "indicators": len(results), "usable": counts["정상"], "byStatus": counts,
+        "ratio": round(counts["정상"] / len(results) * 100),
+        "representatives": len(reps), "representativesUsable": sum(1 for r in reps if r["effective"] != "미확인"),
+        "representativeRatio": round(sum(1 for r in reps if r["effective"] != "미확인") / len(reps) * 100),
+        "byOrigin": {o: {"total": sum(1 for r in results if r["origin"] == o), "usable": sum(1 for r in results if r["origin"] == o and r["status"] == "정상")}
+                     for o in ("자동", "수동", "계산")},
+        "missing": [{"id": r["id"], "label": r["label"], "status": r["status"], "reason": r["basis"]}
+                    for r in results if r["status"] != "정상"],
+        "note": "충족률은 지표 개수 비율 · 판정 가중치가 아님",
+    }
+    data_dates = [r["asOf"] for r in results if r["asOf"]]
+    invalidation = rules["phase"]["invalidation"].get(state, [])
+    return {
+        "schemaVersion": 1,
+        "ruleVersion": rules["ruleVersion"],
+        "asOf": asof.isoformat(),
+        "latestData": max(data_dates) if data_dates else None,
+        "phase": {"state": state, "reasons": why, "rebound": rebound, "previous": previous,
+                  "momentum": mom, "stressSources": stress_sources},
+        "areas": {name: {**a, "groupStates": {g: groups[g]["state"] for g in a["groups"]}} for name, a in areas.items()},
+        "groups": groups,
+        "positives": positives,
+        "negatives": negatives,
+        "conflicts": conflicts,
+        "conditions": {
+            "rebound": evaluate_conditions(rules["phase"]["conditions"]["rebound"], flags),
+            "trend": evaluate_conditions(rules["phase"]["conditions"]["trend"], flags),
+            "invalidation": evaluate_conditions(invalidation, flags),
+        },
+        "flags": flags,
+        "crossChecks": checks,
+        "coverage": coverage,
+        "indicators": results,
+        "notice": "자동 판정 · 가중치·점수·확률 없음 · 매수·매도 신호가 아님",
+    }
+
+
+def compare(current, past, label):
+    """전주·전월 대비 변화. past는 index.json의 기록(없으면 None)."""
+    if not past:
+        return {"window": label, "date": None, "text": "비교할 과거 판정 기록 없음"}
+    changed = [f"{a} {past['areas'].get(a)} → {s}" for a, s in current["areas"].items() if past["areas"].get(a) != s]
+    phase = current["phase"]
+    return {"window": label, "date": past["date"], "phase": {"before": past["phase"], "after": phase},
+            "areasChanged": changed,
+            "text": (f"국면 {past['phase']} → {phase}" if past["phase"] != phase else f"국면 유지({phase})")
+                    + (" · " + " · ".join(changed) if changed else " · 영역 판단 변화 없음")}
+
+
+# ── 8. 백테스트용 시점 자르기 ──────────────────────────────────────────────
+
+def as_of_view(inputs, day, rules):
+    """day(date)에 공개돼 있었을 자료만 남긴 입력 사본. 공개 지연은 rules.availability의 근사값."""
+    day = to_day(day)
+    avail = rules["availability"]
+    data = copy.deepcopy(inputs)
+    credit, macro, equity = data.get("credit") or {}, data.get("macro") or {}, data.get("equity") or {}
+    seen = lambda d, lag: to_day(d) + timedelta(days=lag) <= day
+    seen_month = lambda d, lag: shift_month(to_day(d), 1) + timedelta(days=lag) <= day
+    for key, row in (credit.get("series") or {}).items():
+        points = row.get("points") or []
+        if key in avail["monthly"]:
+            row["points"] = [p for p in points if valid_day(p[0]) and seen_month(p[0], avail["monthly"][key])]
+        else:
+            row["points"] = [p for p in points if valid_day(p[0]) and seen(p[0], avail["daily"].get(key, 1))]
+    for row in ((credit.get("cpiDetail") or {}).get("series") or []):
+        row["mom"] = [m for m in row.get("mom") or [] if month_day(m[0]) and seen_month(month_day(m[0]), avail["monthly"]["cpiDetail"])]
+    months = (credit.get("ismHistory") or {}).get("months")
+    if isinstance(months, dict):
+        credit["ismHistory"]["months"] = {m: v for m, v in months.items() if month_day(m) and seen_month(month_day(m), avail["monthly"]["ism"])}
+    parts = credit.get("fsiParts")
+    if isinstance(parts, dict) and not (valid_day(parts.get("date")) and seen(parts["date"], avail["daily"]["fsi"])):
+        credit["fsiParts"] = None
+    if macro:
+        kept = [r for r in macro.get("releases") or [] if (r.get("releasedAt") or "")[:10] and to_day(r["releasedAt"][:10]) <= day]
+        macro["releases"] = kept
+        current = {}
+        for r in sorted(kept, key=lambda r: r["releasedAt"]):
+            current[r.get("kind")] = r.get("id")
+        macro["current"] = current
+        for row in (((macro.get("prices") or {}).get("series")) or {}).values():
+            row["closes"] = [p for p in row.get("closes") or [] if valid_day(p[0]) and to_day(p[0]) <= day]
+    if equity:
+        market = equity.get("market") or {}
+        for key, block in list(market.items()):
+            if isinstance(block, dict) and (not valid_day(block.get("asOf")) or to_day(block["asOf"]) > day):
+                market[key] = None
+        history = [h for h in equity.get("history") or [] if isinstance(h, dict) and valid_day(h.get("day")) and to_day(h["day"]) <= day]
+        equity["history"] = history
+        if valid_day(equity.get("day")) and to_day(equity["day"]) > day:
+            if history:
+                last = history[-1]
+                equity.update({"day": last["day"], "close": last.get("close"), "changePct": last.get("changePct"),
+                               "maDay": last["day"], "below50": last.get("below50"), "below200": last.get("below200")})
+            else:
+                equity["close"] = None
+    return data

@@ -1,0 +1,157 @@
+{
+ "schemaVersion": 1,
+ "ruleVersion": "2026-12-14.1",
+ "notice": "판단 규칙 정의. 엔진 코드(engine.py)는 이 파일의 지표·영역·그룹·임계값을 읽어 판정한다. 백테스트는 같은 입력에 다른 ruleVersion을 적용해 비교한다. 가중치·점수·확률은 쓰지 않는다.",
+ "approvedThresholds": "2026-12-14 사용자 승인 · #macro/us 반등 점검표의 기존 임계값",
+ "freshnessNote": "staleDays는 자료 최신성 운영 기준(판단 가중치 아님). 판정일 기준 이보다 오래된 대표 지표는 미확인으로 처리한다. 월간 지표는 기간 시작일(YYYY-MM-01) 기준이라 다음 발표까지의 경과를 감안한 값이다.",
+ "windows": {
+  "daily": {"labels": ["1주", "1개월", "3개월"], "days": [7, 30, 91], "toleranceDays": 7, "directionWindow": "1개월", "speedPair": ["1주", "1개월"]},
+  "weekly": {"labels": ["1주", "1개월", "3개월"], "days": [7, 30, 91], "toleranceDays": 7, "directionWindow": "1개월", "speedPair": ["1주", "1개월"]},
+  "monthly": {"labels": ["1개월", "3개월", "6개월"], "months": [1, 3, 6], "directionWindow": "3개월", "speedPair": ["1개월", "3개월"]}
+ },
+ "areas": ["유동성", "통화정책", "물가", "경기", "고용", "신용 및 기업 자금조달", "금융시장 위험", "주식시장 추세 및 밸류에이션"],
+ "groups": {
+  "달러·자금시장": {"area": "유동성", "note": "연준 대차대조표·지준·역레포·M2 등 직접 유동성 자료는 미연결 · 달러지수와 OFR 자금시장 구성요소로 대리"},
+  "정책금리 경로": {"area": "통화정책", "note": "FOMC 결정·금리선물·2년물은 같은 정책 경로라 한 그룹으로 한 번만 반영"},
+  "장기금리": {"area": "통화정책", "note": "명목 = 실질 + 기대인플레 항등식이라 한 그룹으로 반영"},
+  "소비자물가": {"area": "물가"},
+  "에너지·원가": {"area": "물가", "note": "유가·ISM 가격·CPI 에너지는 같은 원가 충격이라 한 그룹으로 반영"},
+  "제조업": {"area": "경기", "note": "ISM 서비스업·소매판매·산업생산은 미연결"},
+  "노동시장": {"area": "고용", "note": "고용·실업률과 실업수당 청구는 같은 노동시장이라 한 그룹으로 반영"},
+  "신용스프레드": {"area": "신용 및 기업 자금조달", "note": "GZ·EBP·하이일드는 같은 신용 위험 가격"},
+  "기업 자금조달": {"area": "신용 및 기업 자금조달", "note": "연준 Z.1 분기 자료는 화면 내장 자료로만 존재 · 엔진 입력 미연결"},
+  "주택금융": {"area": "신용 및 기업 자금조달", "note": "Freddie Mac PMMS는 약관상 자동 수집 보류 · 화면 내장 수동값만 존재 · 엔진 입력 미연결"},
+  "위험 지표": {"area": "금융시장 위험", "note": "OFR 금융 스트레스 지수에 변동성이 포함돼 VIX와 한 그룹으로 반영"},
+  "가격 추세": {"area": "주식시장 추세 및 밸류에이션", "note": "S&P 500 이평 위치가 대표 · 나스닥·SOX는 모멘텀 보조(이용 조건 확인 필요)"},
+  "밸류에이션": {"area": "주식시장 추세 및 밸류에이션"}
+ },
+ "indicators": [
+  {"id": "dollar", "label": "광의 달러지수", "group": "달러·자금시장", "role": "대표", "origin": "자동", "input": {"kind": "credit", "key": "dollar"}, "frequency": "daily", "unit": "지수", "change": "pct", "good": "down", "rule": "dollar", "staleDays": 14},
+  {"id": "fsiFunding", "label": "OFR 자금시장 구성요소", "group": "달러·자금시장", "role": "보조", "origin": "자동", "input": {"kind": "fsiPart", "key": "Funding"}, "frequency": "snapshot", "unit": "지수(0=평균)", "good": "down", "staleDays": 7},
+
+  {"id": "fomc", "label": "FOMC 정책금리", "group": "정책금리 경로", "role": "대표", "origin": "자동", "input": {"kind": "release", "key": "fomc"}, "frequency": "event", "unit": "%", "rule": "fomc", "staleDays": 70},
+  {"id": "fedwatch", "label": "금리선물 다음 회의 인상 확률(FedWatch)", "group": "정책금리 경로", "role": "대표", "origin": "수동", "input": {"kind": "market", "key": "fedwatch"}, "frequency": "snapshot", "unit": "%", "rule": "fedwatch", "staleDays": 6},
+  {"id": "ust2y", "label": "미 국채 2년", "group": "정책금리 경로", "role": "보조", "origin": "자동", "input": {"kind": "credit", "key": "ust2y"}, "frequency": "daily", "unit": "%", "change": "bp", "good": "down", "staleDays": 7},
+  {"id": "ust10y", "label": "미 국채 10년", "group": "장기금리", "role": "대표", "origin": "자동", "input": {"kind": "credit", "key": "ust10y"}, "frequency": "daily", "unit": "%", "change": "bp", "good": "down", "rule": "tenYear", "staleDays": 7},
+  {"id": "real10y", "label": "10년 실질금리(TIPS)", "group": "장기금리", "role": "대표", "origin": "자동", "input": {"kind": "credit", "key": "real10y"}, "frequency": "daily", "unit": "%", "change": "bp", "good": "down", "rule": "realYield", "staleDays": 7},
+  {"id": "breakeven", "label": "기대인플레(10년 명목−실질)", "group": "장기금리", "role": "보조", "origin": "계산", "input": {"kind": "spread", "a": "ust10y", "b": "real10y"}, "frequency": "daily", "unit": "%", "change": "bp", "good": "down", "staleDays": 7},
+  {"id": "curve", "label": "10년−2년 금리차", "group": "장기금리", "role": "보조", "origin": "계산", "input": {"kind": "spread", "a": "ust10y", "b": "ust2y"}, "frequency": "daily", "unit": "%p", "change": "bp", "good": null, "staleDays": 7},
+
+  {"id": "cpi", "label": "근원 CPI 전월비(+주거비)", "group": "소비자물가", "role": "대표", "origin": "자동", "input": {"kind": "cpiDetail", "key": "core"}, "frequency": "monthly", "unit": "%", "change": "pp", "good": "down", "rule": "cpi", "staleDays": 80},
+  {"id": "cpiShelter", "label": "주거비 CPI 전월비", "group": "소비자물가", "role": "보조", "origin": "자동", "input": {"kind": "cpiDetail", "key": "shelter"}, "frequency": "monthly", "unit": "%", "change": "pp", "good": "down", "staleDays": 80},
+  {"id": "cpiHeadline", "label": "헤드라인 CPI 전월비", "group": "소비자물가", "role": "보조", "origin": "자동", "input": {"kind": "cpiDetail", "key": "headline"}, "frequency": "monthly", "unit": "%", "change": "pp", "good": "down", "staleDays": 80},
+  {"id": "cpiEnergy", "label": "에너지 CPI 전월비", "group": "에너지·원가", "role": "보조", "origin": "자동", "input": {"kind": "cpiDetail", "key": "energy"}, "frequency": "monthly", "unit": "%", "change": "pp", "good": "down", "staleDays": 80},
+  {"id": "oil", "label": "국제유가(WTI·브렌트)", "group": "에너지·원가", "role": "대표", "origin": "자동", "input": {"kind": "credit", "key": "wti"}, "frequency": "daily", "unit": "달러/배럴", "change": "pct", "good": "down", "rule": "oil", "staleDays": 14},
+  {"id": "brent", "label": "브렌트 현물", "group": "에너지·원가", "role": "보조", "origin": "자동", "input": {"kind": "credit", "key": "brent"}, "frequency": "daily", "unit": "달러/배럴", "change": "pct", "good": "down", "staleDays": 14},
+  {"id": "ismPrices", "label": "ISM 가격지수", "group": "에너지·원가", "role": "대표", "origin": "자동", "input": {"kind": "ism", "key": "prices"}, "frequency": "monthly", "unit": "지수", "change": "pt", "good": "down", "rule": "ismPrices", "staleDays": 70},
+
+  {"id": "ism", "label": "ISM 제조업 PMI·신규 주문", "group": "제조업", "role": "대표", "origin": "자동", "input": {"kind": "ism", "key": "newOrders"}, "frequency": "monthly", "unit": "지수", "change": "pt", "good": "up", "rule": "ism", "staleDays": 70},
+  {"id": "ismPmi", "label": "ISM 제조업 PMI", "group": "제조업", "role": "보조", "origin": "자동", "input": {"kind": "ism", "key": "pmi"}, "frequency": "monthly", "unit": "지수", "change": "pt", "good": "up", "staleDays": 70},
+  {"id": "ismCustomerInv", "label": "ISM 고객 재고", "group": "제조업", "role": "보조", "origin": "자동", "input": {"kind": "ism", "key": "customersInventories"}, "frequency": "monthly", "unit": "지수", "change": "pt", "good": null, "staleDays": 70},
+  {"id": "ismInventories", "label": "ISM 제조업체 재고", "group": "제조업", "role": "보조", "origin": "자동", "input": {"kind": "ism", "key": "inventories"}, "frequency": "monthly", "unit": "지수", "change": "pt", "good": null, "staleDays": 70},
+
+  {"id": "employment", "label": "비농업 고용·실업률", "group": "노동시장", "role": "대표", "origin": "자동", "input": {"kind": "credit", "key": "unrate"}, "frequency": "monthly", "unit": "%", "change": "pp", "good": "down", "rule": "employment", "staleDays": 95},
+  {"id": "payrolls", "label": "비농업 고용(수준)", "group": "노동시장", "role": "보조", "origin": "자동", "input": {"kind": "credit", "key": "payrolls"}, "frequency": "monthly", "unit": "천 명", "change": "k", "good": "up", "staleDays": 95},
+  {"id": "claims", "label": "신규 실업수당 청구(4주 평균·계절조정 전)", "group": "노동시장", "role": "대표", "origin": "계산", "input": {"kind": "claims4"}, "frequency": "weekly", "unit": "건", "change": "pct", "good": "down", "rule": "claims", "staleDays": 14, "caveat": "계절조정 전이라 1주·1개월·3개월 변화에 계절 요인 포함 · 판정은 전년 같은 4주 대비"},
+
+  {"id": "gz", "label": "회사채 스프레드(GZ)", "group": "신용스프레드", "role": "대표", "origin": "자동", "input": {"kind": "credit", "key": "gz"}, "frequency": "monthly", "unit": "%p", "change": "bp", "good": "down", "rule": "gz", "staleDays": 95},
+  {"id": "ebp", "label": "초과 채권 프리미엄(EBP)", "group": "신용스프레드", "role": "보조", "origin": "자동", "input": {"kind": "credit", "key": "ebp"}, "frequency": "monthly", "unit": "%p", "change": "bp", "good": "down", "staleDays": 95},
+  {"id": "hyOas", "label": "하이일드 스프레드(ICE BofA OAS)", "group": "신용스프레드", "role": "대표", "origin": "수동", "input": {"kind": "market", "key": "hyOas"}, "frequency": "snapshot", "unit": "%p", "rule": "hy", "staleDays": 6, "snapshotChange": {"field": "weekAgo", "window": "1주", "change": "bp", "note": "수기 입력의 1주 전 값과 비교"}},
+  {"id": "z1NetIssuance", "label": "비금융법인 회사채 순발행(Z.1)", "group": "기업 자금조달", "role": "대표", "origin": "자동", "input": {"kind": "unconnected", "reason": "Z.1 분기 자료가 게시 화면(index.html)에만 내장 · 공개 data 파일 없음"}, "frequency": "quarterly", "unit": "억 달러", "staleDays": 200},
+  {"id": "mortgage", "label": "30년 고정 주택대출 금리(PMMS)", "group": "주택금융", "role": "대표", "origin": "수동", "input": {"kind": "unconnected", "reason": "화면 내장 수동값만 존재 · Freddie Mac 약관상 자동 수집 보류"}, "frequency": "weekly", "unit": "%", "staleDays": 14},
+
+  {"id": "fsi", "label": "OFR 금융 스트레스 지수", "group": "위험 지표", "role": "대표", "origin": "자동", "input": {"kind": "credit", "key": "fsi"}, "frequency": "daily", "unit": "지수(0=평균)", "change": "pt", "good": "down", "rule": "fsi", "staleDays": 7},
+  {"id": "vix", "label": "VIX", "group": "위험 지표", "role": "대표", "origin": "수동", "input": {"kind": "market", "key": "vix"}, "frequency": "snapshot", "unit": "지수", "rule": "vix", "staleDays": 6},
+
+  {"id": "sp500", "label": "S&P 500 이평 위치", "group": "가격 추세", "role": "대표", "origin": "수동", "input": {"kind": "sp500"}, "frequency": "daily", "unit": "지수", "change": "pct", "good": "up", "rule": "sp500", "staleDays": 6, "caveat": "종가·이평 위치는 웹 확인 수기값 · 시계열은 수기 기록이 쌓인 만큼만"},
+  {"id": "nasdaq", "label": "나스닥 종합", "group": "가격 추세", "role": "보조", "origin": "자동", "input": {"kind": "price", "key": "^IXIC"}, "frequency": "daily", "unit": "지수", "change": "pct", "good": "up", "staleDays": 7, "caveat": "Yahoo 차트 응답 · 이용 조건 확인 필요"},
+  {"id": "sox", "label": "필라델피아 반도체(SOX)", "group": "가격 추세", "role": "보조", "origin": "자동", "input": {"kind": "price", "key": "^SOX"}, "frequency": "daily", "unit": "지수", "change": "pct", "good": "up", "staleDays": 7, "caveat": "Yahoo 차트 응답 · 이용 조건 확인 필요"},
+  {"id": "valuation", "label": "S&P 500 선행 P/E", "group": "밸류에이션", "role": "대표", "origin": "수동", "input": {"kind": "market", "key": "valuation"}, "frequency": "snapshot", "unit": "배", "rule": "pe", "staleDays": 10},
+  {"id": "epsGrowth", "label": "다음 해 EPS 증가율 전망", "group": "밸류에이션", "role": "보조", "origin": "수동", "input": {"kind": "market", "key": "valuation", "field": "epsGrowthNextYear"}, "frequency": "snapshot", "unit": "%", "staleDays": 10, "caveat": "하루 값 · 추정치 변화(상·하향) 추세는 미확보"}
+ ],
+ "rules": {
+  "cpi": {"text": "근원 전월비가 직전보다 오르면 비우호, 내리고 주거비가 오르지 않으면 우호, 그 밖 혼재"},
+  "employment": {"unrateRise": 0.3, "avg3Min": 50, "text": "실업률이 직전 3개월 저점보다 0.3%p 이상 오르면 비우호, 3개월 평균 고용 +5만 명 이상·당월 증가·실업률 비상승이면 우호, 그 밖 중립"},
+  "claims": {"burdenYoY": 10, "supportYoY": -5, "minWeeks": 56, "text": "4주 평균이 전년 같은 4주 대비 +10% 이상 비우호, −5% 이하 우호"},
+  "ism": {"line": 50, "text": "PMI·신규 주문 모두 50 이상 우호, 모두 50 미만 비우호, 그 밖 혼재"},
+  "ismPrices": {"high": 60, "text": "가격지수가 직전보다 오르면 비우호, 내리고 60 이하면 우호, 내렸지만 60 초과면 혼재"},
+  "fomc": {"text": "인상 비우호, 인하 우호, 동결 중립"},
+  "fedwatch": {"line": 50, "text": "다음 회의 인상 확률 50% 이상 비우호, 인하 확률 50% 이상 우호"},
+  "tenYear": {"lagObs": 20, "support": -15, "burden": 15, "text": "20거래일 변화 −15bp 이하 우호, +15bp 이상 비우호"},
+  "realYield": {"lagObs": 20, "support": -15, "burden": 15, "text": "20거래일 변화 −15bp 이하 우호, +15bp 이상 비우호"},
+  "gz": {"lagObs": 3, "support": -10, "burden": 10, "text": "3개월 변화 −10bp 이하 우호, +10bp 이상 비우호"},
+  "hy": {"support": -10, "burden": 10, "text": "1주 변화 −10bp 이하 우호, +10bp 이상 비우호"},
+  "fsi": {"lagObs": 20, "burdenLevel": 0, "burdenChange": 1, "supportChange": 0.5, "text": "0 초과 또는 20거래일 +1 이상 비우호, 0 이하이면서 변화 +0.5 미만 우호"},
+  "oil": {"avgObs": 50, "gap": 5, "minObs": 22, "text": "WTI(·브렌트)가 50거래일 평균 대비 −5% 이하 우호, 어느 하나 +5% 이상 비우호, 한쪽만 하락 혼재"},
+  "dollar": {"avgObs": 50, "gap": 1.5, "minObs": 22, "text": "50거래일 평균 대비 +1.5% 이상 비우호, −1.5% 이하 우호"},
+  "vix": {"support": 20, "burden": 25, "text": "20 미만 우호, 25 초과 비우호"},
+  "pe": {"gap": 1, "text": "10년 평균 대비 −1배 이하 우호(하락 완충), +1배 이상 비우호"},
+  "sp500": {"text": "50일·200일선 모두 위 우호, 모두 아래 비우호, 그 밖 혼재"}
+ },
+ "aggregation": {
+  "group": "대표 지표만 반영 · 우호(또는 중립)만 있으면 우호, 비우호(또는 중립)만 있으면 비우호, 우호·비우호가 섞이거나 혼재 판정이 있으면 중립(상충 표시), 대표 지표가 모두 미확인이면 판단 유보",
+  "area": "그룹 판단을 같은 규칙으로 묶음 · 판단 유보 그룹은 제외 · 모든 그룹이 판단 유보면 영역도 판단 유보",
+  "auxiliary": "보조 지표는 영역 판단에 넣지 않고 방향(좋은 방향이면 우호 방향, 반대면 비우호 방향)과 교차 검증에만 사용"
+ },
+ "crossChecks": {
+  "note": "교차 검증은 영역·그룹 판정과 승인 임계값 판정만 조합한다(새 임계값 없음). 금리·스프레드 방향은 대표 지표 판정(우호=하락, 비우호=상승, 중립=보합)으로 읽는다. 결과: 동반 개선·동반 악화·상충·부분 확인·자료 부족. stress=true는 국면 판단의 거시 스트레스에 들어간다.",
+  "rates-growth-credit": "10년물 하락인데 경기 또는 신용스프레드 비우호 → 상충(스트레스: 성장 둔화·위험 회피형 금리 하락) / 하락·경기 우호·스프레드 우호 → 동반 개선 / 상승·스프레드 비우호 → 동반 악화(스트레스) / 상승·경기 우호 → 상충(성장형 금리 상승)",
+  "inflation-jobs-policy": "정책 비우호·고용 비우호 → 상충(스트레스: 과잉 긴축) / 정책 비우호·물가 우호 → 상충 / 정책·물가 비우호 → 동반 악화(고용이 비우호가 아니면 스트레스) / 정책 우호·물가 비우호 → 상충 / 정책 우호 → 동반 개선",
+  "ism-inventory": "ISM 정의상 50 기준 · 신규 주문 ≥50·고객 재고 <50 → 동반 개선(재고 보충) / 주문 <50·고객 재고 ≥50 → 동반 악화(스트레스) / 그 밖 상충 · 제조업체 재고가 1개월 늘고 주문이 줄면 상충으로 낮춤",
+  "treasury-corporate": "회사채 유통수익률 미연결 · 10년물 하락·스프레드 상승 → 상충(스트레스: 안전자산 선호) / 동반 상승 → 동반 악화(스트레스) / 동반 하락 → 동반 개선 / 금리 상승·스프레드 하락 → 상충 / GZ·하이일드 방향 엇갈림 → 상충",
+  "liquidity-stress-equity": "유동성·금융시장 위험·가격 추세 모두 비우호 → 동반 악화(스트레스) / 가격만 비우호 → 상충 / 가격 우호인데 유동성 또는 위험 비우호 → 상충 / 모두 우호 → 동반 개선",
+  "valuation-rates-earnings": "P/E 우호·실질금리 상승 → 상충 / P/E 우호·실질금리 비상승·이익 증가 전망 → 동반 개선 / P/E 비우호·실질금리 상승 → 동반 악화(스트레스) / P/E 비우호·실질금리 하락·이익 증가 → 상충"
+ },
+ "phase": {
+  "states": ["상승 가속", "상승 둔화", "하락 초기", "하락 심화", "하락 둔화 및 바닥 탐색", "반등 초기", "상승 추세 전환", "판단 유보"],
+  "required": ["S&P 500 50일·200일선 위치(최신)", "신용 및 기업 자금조달 영역 판단", "금융시장 위험 영역 판단", "경기 또는 고용 영역 판단", "가격 모멘텀(S&P 500 기록 또는 나스닥 1주·1개월 변화)"],
+  "flags": {
+   "macroSupport": "신용 및 기업 자금조달 영역이 비우호가 아니고, 경기·고용 중 하나 이상 우호이며, 경기·고용이 함께 비우호가 아님",
+   "macroStress": "신용 및 기업 자금조달 영역 비우호, 또는 금융시장 위험 영역 비우호, 또는 경기·고용 함께 비우호, 또는 교차 검증의 스트레스 신호",
+   "policyNotBad": "통화정책·유동성 영역이 모두 비우호가 아님"
+  },
+  "momentum": {
+   "source": "S&P 500 수기 기록으로 1주·1개월 비교가 가능하면 그것을, 아니면 나스닥 종합(자동 · 이용 조건 확인 필요)으로 대리",
+   "labels": "1개월 방향이 상승: 1주 하락이면 상승 둔화, 1주 상승·속도 가속이면 상승 가속, 속도 둔화면 상승 둔화, 그 밖 상승 유지 / 1개월 방향이 하락: 1주 상승이면 하락 둔화, 1주 하락·속도 가속이면 하락 가속, 속도 둔화면 하락 둔화, 그 밖 하락 유지 / 1개월 보합: 보합",
+   "speed": "속도는 짧은 구간과 긴 구간의 하루(또는 한 달) 평균 변화 크기 비교 · 별도 배수·임계값 없음"
+  },
+  "logic": [
+   "필수 입력 누락 → 판단 유보",
+   "50일·200일선 모두 위: 모멘텀 1개월 하락 → 하락 초기 / 직전 국면이 반등 초기·바닥 탐색·상승 추세 전환이고 거시 지지·스트레스 없음·통화정책·유동성 비우호 아님이며 모멘텀이 상승 가속이 아님 → 상승 추세 전환 / 모멘텀 상승 가속이고 스트레스 없음 → 상승 가속 / 그 밖 → 상승 둔화",
+   "200일선 위·50일선 아래: 거시 스트레스 또는 모멘텀 1개월 하락 → 하락 초기 / 그 밖 → 상승 둔화",
+   "200일선 아래·50일선 위 → 반등 초기(거시 지지이고 스트레스 없으면 '중기 추세 전환 후보', 아니면 '단기 기술적 반등')",
+   "50일·200일선 모두 아래: 직전 국면이 상승 계열(상승 가속·상승 둔화·상승 추세 전환) → 하락 초기 / 모멘텀 하락 가속 → 하락 심화 / 모멘텀 하락 유지이고 거시 스트레스 → 하락 심화 / 그 밖 → 하락 둔화 및 바닥 탐색"
+  ],
+  "conditions": {
+   "rebound": [
+    {"text": "S&P 500 50일선 회복", "all": ["above50"]},
+    {"text": "가격 모멘텀이 하락 가속·하락 유지에서 벗어남", "all": ["momImproving"]},
+    {"text": "신용 및 기업 자금조달 영역 비우호 아님", "all": ["creditNotBad"]},
+    {"text": "금융시장 위험 영역 비우호 아님", "all": ["riskNotBad"]},
+    {"text": "경기·고용 중 하나 이상 우호", "all": ["growthOrJobsGood"]}
+   ],
+   "trend": [
+    {"text": "S&P 500 50일·200일선 모두 위", "all": ["above50", "above200"]},
+    {"text": "거시 지지(신용 비우호 아님 · 경기·고용 중 우호)", "all": ["macroSupport"]},
+    {"text": "거시 스트레스 없음", "all": ["noStress"]},
+    {"text": "통화정책·유동성 영역 비우호 아님", "all": ["policyNotBad"]},
+    {"text": "직전 국면이 반등 초기·바닥 탐색(단기 반등 뒤 확인)", "all": ["prevRecovery"]}
+   ]
+  },
+  "invalidation": {
+   "하락 심화": [{"text": "S&P 500 50일선 회복", "all": ["above50"]}, {"text": "신용·금융시장 위험 영역 모두 비우호 해소", "all": ["creditNotBad", "riskNotBad"]}, {"text": "가격 모멘텀 1개월 상승 전환", "all": ["momUp"]}],
+   "하락 둔화 및 바닥 탐색": [{"text": "가격 모멘텀 하락 가속 재개", "all": ["momAccelDown"]}, {"text": "거시 스트레스와 1개월 하락 동반", "all": ["stress", "momDown"]}],
+   "하락 초기": [{"text": "50일선 회복과 거시 스트레스 해소", "all": ["above50", "noStress"]}],
+   "반등 초기": [{"text": "50일선 재이탈", "all": ["below50"]}, {"text": "거시 스트레스 발생", "all": ["stress"]}],
+   "상승 추세 전환": [{"text": "200일선 재이탈", "all": ["below200"]}, {"text": "거시 스트레스 발생", "all": ["stress"]}],
+   "상승 가속": [{"text": "가격 모멘텀 1개월 하락 전환", "all": ["momDown"]}, {"text": "거시 스트레스 발생", "all": ["stress"]}],
+   "상승 둔화": [{"text": "200일선 이탈(하락 쪽 오판)", "all": ["below200"]}, {"text": "모멘텀 재가속과 스트레스 해소(상승 쪽 오판)", "all": ["momAccelUp", "noStress"]}],
+   "판단 유보": []
+  }
+ },
+ "availability": {
+  "note": "백테스트(as_of_view)에서 그날 공개돼 있었을 자료만 쓰기 위한 근사 공개 지연(일) · 판정 규칙이 아니라 자료 시점 처리용 · 월간은 다음 달 1일부터 센다",
+  "daily": {"ust2y": 1, "ust10y": 1, "real10y": 1, "fsi": 3, "dollar": 7, "wti": 7, "brent": 7, "claims": 5},
+  "monthly": {"gz": 7, "ebp": 7, "payrolls": 7, "unrate": 7, "cpiDetail": 15, "ism": 1}
+ }
+}
