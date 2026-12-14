@@ -1,9 +1,9 @@
 {
  "schemaVersion": 1,
  "run": {
-  "at": "2026-12-14T06:30:27Z",
-  "succeeded": 12,
-  "failed": 4
+  "at": "2026-12-14T10:42:48Z",
+  "succeeded": 16,
+  "failed": 0
  },
  "series": {
   "ust2y": {
@@ -14,9 +14,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-11",
    "points": [
     [
@@ -290,9 +290,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-11",
    "points": [
     [
@@ -566,9 +566,9 @@
    "unit": "%p",
    "license": "연준 공개 연구자료",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -705,9 +705,9 @@
    "unit": "%p",
    "license": "연준 공개 연구자료",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -844,9 +844,9 @@
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-11T06:42:59Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-08",
    "points": [
     [
@@ -1120,9 +1120,9 @@
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-11T06:42:59Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-08",
    "points": [
     [
@@ -1389,16 +1389,16 @@
    "error": null
   },
   "payrolls": {
-   "label": "갱신 지연 · 마지막 확인 자료 유지",
+   "label": "새 관측치 없음",
    "source": "BLS 고용상황 · CES0000000001",
    "sourceUrl": "https://www.bls.gov/news.release/empsit.toc.htm",
    "frequency": "월간",
    "unit": "천 명",
    "license": "미국 정부 저작물",
-   "status": "delayed",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-14T05:03:35Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1498,7 +1498,7 @@
      159209.0
     ]
    ],
-   "error": "HTTPError: HTTP Error 503: Service Unavailable",
+   "error": null,
    "first": {
     "2024-12-01": 158316.0,
     "2025-01-01": 158268.0,
@@ -1528,16 +1528,16 @@
    "revisedCount": 0
   },
   "unrate": {
-   "label": "갱신 지연 · 마지막 확인 자료 유지",
+   "label": "새 관측치 없음",
    "source": "BLS 고용상황 · LNS14000000",
    "sourceUrl": "https://www.bls.gov/news.release/empsit.toc.htm",
    "frequency": "월간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "delayed",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-14T05:03:35Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1637,7 +1637,7 @@
      4.0
     ]
    ],
-   "error": "HTTPError: HTTP Error 503: Service Unavailable",
+   "error": null,
    "first": {
     "2024-11-01": 4.2,
     "2024-12-01": 4.1,
@@ -1674,9 +1674,9 @@
    "unit": "건",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-05",
    "points": [
     [
@@ -1930,9 +1930,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-11",
    "points": [
     [
@@ -2206,9 +2206,9 @@
    "unit": "지수(0=평균)",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-09",
    "points": [
     [
@@ -2482,9 +2482,9 @@
    "unit": "지수(2006.1=100)",
    "license": "연준 공개 통계",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-11T07:10:44Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-04",
    "points": [
     [
@@ -2751,16 +2751,16 @@
    "error": null
   },
   "ppi": {
-   "label": "갱신 지연 · 마지막 확인 자료 유지",
+   "label": "새 관측치 없음",
    "source": "BLS 생산자물가 · WPSFD4",
    "sourceUrl": "https://www.bls.gov/news.release/ppi.htm",
    "frequency": "월간",
    "unit": "지수(2009.11=100)",
    "license": "미국 정부 저작물",
-   "status": "delayed",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-14T05:03:35Z",
-   "lastSuccessAt": "2026-12-14T05:03:35Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-10-01",
    "points": [
     [
@@ -2996,7 +2996,7 @@
      160.254
     ]
    ],
-   "error": "HTTPError: HTTP Error 503: Service Unavailable",
+   "error": null,
    "first": {
     "2022-01-01": 133.529,
     "2022-02-01": 134.771,
@@ -3060,16 +3060,16 @@
    "revisedCount": 0
   },
   "ppiCore": {
-   "label": "갱신 지연 · 마지막 확인 자료 유지",
+   "label": "새 관측치 없음",
    "source": "BLS 생산자물가 · WPSFD49104",
    "sourceUrl": "https://www.bls.gov/news.release/ppi.htm",
    "frequency": "월간",
    "unit": "지수(2010.8=100)",
    "license": "미국 정부 저작물",
-   "status": "delayed",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "status": "no-new",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-14T05:03:35Z",
-   "lastSuccessAt": "2026-12-14T05:03:35Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-10-01",
    "points": [
     [
@@ -3305,7 +3305,7 @@
      156.74
     ]
    ],
-   "error": "HTTPError: HTTP Error 503: Service Unavailable",
+   "error": null,
    "first": {
     "2022-01-01": 131.327,
     "2022-02-01": 132.104,
@@ -3376,9 +3376,9 @@
    "unit": "달러/갤런",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-14T05:03:35Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-08",
    "points": [
     [
@@ -6592,9 +6592,9 @@
    "unit": "달러/갤런",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-14T06:30:27Z",
+   "checkedAt": "2026-12-14T10:42:48Z",
    "collectedAt": "2026-12-14T05:03:35Z",
-   "lastSuccessAt": "2026-12-14T06:30:27Z",
+   "lastSuccessAt": "2026-12-14T10:42:48Z",
    "asOf": "2026-12-08",
    "points": [
     [
@@ -14974,11 +14974,10 @@
     }
    }
   ],
-  "status": "delayed",
-  "checkedAt": "2026-12-14T06:30:27Z",
-  "lastSuccessAt": "2026-12-14T05:03:35Z",
-  "error": "HTTPError: HTTP Error 503: Service Unavailable",
-  "label": "갱신 지연 · 마지막 확인 자료 유지"
+  "status": "updated",
+  "checkedAt": "2026-12-14T10:42:48Z",
+  "lastSuccessAt": "2026-12-14T10:42:48Z",
+  "error": null
  },
  "ismHistory": {
   "source": "ISM 제조업 보고서 'Manufacturing at a Glance' 표(PR Newswire 배포 원문)",
@@ -15351,8 +15350,8 @@
    }
   },
   "status": "updated",
-  "checkedAt": "2026-12-14T06:30:27Z",
-  "lastSuccessAt": "2026-12-14T06:30:27Z",
+  "checkedAt": "2026-12-14T10:42:48Z",
+  "lastSuccessAt": "2026-12-14T10:42:48Z",
   "error": null
  },
  "industrialProduction": {
@@ -15371,8 +15370,8 @@
    }
   },
   "status": "updated",
-  "checkedAt": "2026-12-14T06:30:27Z",
-  "lastSuccessAt": "2026-12-14T06:30:27Z",
+  "checkedAt": "2026-12-14T10:42:48Z",
+  "lastSuccessAt": "2026-12-14T10:42:48Z",
   "error": null
  },
  "mortgage": {
