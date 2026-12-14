@@ -498,6 +498,7 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .us-engine-areas td .usmacro-chip { margin:1px 4px 1px 0 }
 .us-engine-areas td small,.us-engine-table td small,.us-engine-table th small { display:block; color:var(--muted); font-size:.76rem; line-height:1.4 }
 .us-engine-table { min-width:900px }
+.us-engine-comment li > span > strong { margin-right:4px }
 .us-engine-table th[scope=row] { min-width:150px }
 .us-engine-detail { margin:12px 0 }
 .us-engine-detail .scroll { margin-top:8px }
@@ -651,19 +652,27 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <h2 id="us-engine-title">매크로 판단 엔진 · 영역별 종합</h2>
 <p id="us-engine-summary" class="us-lens-verdict">판단 엔진 결과 확인 중</p>
 <ol id="us-engine-states" class="us-regime-stages us-engine-states" aria-label="엔진 시장 국면"></ol>
-<h3>영역별 판단</h3>
+<h3>자동 종합 코멘트</h3>
+<ul id="us-engine-comment" class="usmacro-checks us-engine-comment"></ul>
+<h3>하락 원인 · 해소 상태</h3>
+<ul id="us-engine-causes" class="usmacro-checks"></ul>
+<h3>영역별 판단 · 현재 환경과 최근 방향</h3>
 <div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-engine-areas">
-<colgroup><col data-kind="label"><col style="width:13%"><col></colgroup>
-<thead><tr><th scope="col">영역</th><th scope="col">판단</th><th scope="col">그룹별 대표 지표 판정</th></tr></thead>
+<colgroup><col data-kind="label"><col style="width:12%"><col style="width:17%"><col></colgroup>
+<thead><tr><th scope="col">영역</th><th scope="col">현재 환경</th><th scope="col">최근 방향 · 변화 속도</th><th scope="col">그룹별 대표 지표(환경 / 방향)</th></tr></thead>
 <tbody id="us-engine-areas"></tbody>
 </table></div>
+<div class="macro-scenarios">
+<div><h3>반등 선행 신호 후보</h3><ul id="us-engine-leading" class="usmacro-checks"></ul></div>
+<div><h3>새롭게 개선·악화된 지표</h3><ul id="us-engine-turns" class="usmacro-checks"></ul></div>
+</div>
 <div class="macro-scenarios">
 <div><h3>주요 긍정 요인</h3><ul id="us-engine-positives" class="usmacro-checks"></ul></div>
 <div><h3>주요 부정 요인</h3><ul id="us-engine-negatives" class="usmacro-checks"></ul></div>
 </div>
 <h3>지표 간 교차 검증</h3>
 <ul id="us-engine-checks" class="usmacro-checks"></ul>
-<h3>지표 간 상충 요인</h3>
+<h3>지표 간 상충 · 매크로와 주가의 괴리</h3>
 <ul id="us-engine-conflicts" class="usmacro-checks"></ul>
 <div class="macro-scenarios">
 <div><h3>반등 확인 조건</h3><ul id="us-engine-rebound" class="usmacro-checks"></ul></div>
@@ -673,12 +682,12 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <details class="usmacro-auto us-engine-detail">
 <summary id="us-engine-detail-summary">지표별 분석 보기</summary>
 <div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-engine-table">
-<thead><tr><th scope="col">지표</th><th scope="col">현재 · 기준일</th><th scope="col">과거 대비 수준</th><th scope="col">변화</th><th scope="col">방향 · 속도</th><th scope="col">주식 영향 · 근거</th></tr></thead>
+<thead><tr><th scope="col">지표</th><th scope="col">현재 · 기준일</th><th scope="col">과거 대비 수준</th><th scope="col">변화</th><th scope="col">환경 · 방향 · 속도</th><th scope="col">주식 영향 · 근거</th></tr></thead>
 <tbody id="us-engine-indicators"></tbody>
 </table></div>
 </details>
 <p id="us-engine-coverage" class="note"></p>
-<p class="note">엔진 규칙 · 지표 판정은 위 점검표와 같은 기존 임계값(2026-12-14 승인) · 같은 성격 지표는 한 그룹으로 묶어 대표 지표만 영역 판단에 한 번 반영하고, 보조 지표는 방향과 교차 검증에만 씀 · 그룹·영역은 우호·비우호의 일치·상충으로만 묶으며 가중치·점수·확률을 쓰지 않음 · 일간·주간 지표는 1주·1개월·3개월, 월간 지표는 1·3·6개월 변화만 계산 · 오래되거나 없는 자료는 미확인·판단 유보 · 국면은 S&amp;P 500 50·200일선 위치, 가격 모멘텀(1주·1개월), 거시 지지·스트레스와 직전 국면으로 정함 · GitHub Actions가 자료 갱신 뒤 다시 판정해 날짜별로 저장 · 매수·매도 신호가 아닙니다.</p>
+<p class="note">엔진 규칙 · 지표 판정은 위 점검표와 같은 기존 임계값(2026-12-14 승인) · 같은 성격 지표는 한 그룹으로 묶어 대표 지표만 영역 판단에 한 번 반영하고, 보조 지표는 방향과 교차 검증에만 씀 · 각 지표·그룹·영역은 현재 환경(긍정·중립·부정), 최근 방향(개선·유지·악화), 변화 속도(가속·둔화)를 따로 판정하며 승인 임계값보다 작은 변화는 '유지' · 그룹·영역은 일치·상충으로만 묶으며 가중치·점수·확률을 쓰지 않음 · 일간·주간 지표는 1주·1개월·3개월(방향은 1개월), 월간 지표는 1·3·6개월(방향은 3개월) 변화만 계산 · 미확인은 자료 부족·기준 없음 등 이유를 함께 표시하며 중립과 구분 · 국면은 매크로 환경(A)·매크로 방향(B)·주가 추세(C)와 직전 국면으로 정하고, S&amp;P 500 50·200일선은 주가 추세의 상승·반등 구분에만 씀(필수 아님) · 하락 원인은 8개 범주에서 부정 지표나 교차 검증 스트레스가 있을 때만 표시하고 근거가 없으면 원인 미확인 · 위 '시장 국면 · 축별 여건'의 A~D 4단계와는 별도 규칙 · GitHub Actions가 자료 갱신 뒤 다시 판정해 날짜별로 저장 · 매수·매도 신호가 아닙니다.</p>
 </section>
 <section aria-labelledby="us-cpi-title">
 <h2 id="us-cpi-title">월별 CPI</h2>
@@ -5122,7 +5131,7 @@ function renderUsEngine() {
     const summary = byId("us-engine-summary");
     if (!summary) return;
     const data = siteData.usEngine;
-    const ids = ["us-engine-states","us-engine-areas","us-engine-positives","us-engine-negatives","us-engine-checks","us-engine-conflicts","us-engine-rebound","us-engine-trend","us-engine-invalid","us-engine-indicators"];
+    const ids = ["us-engine-states","us-engine-comment","us-engine-causes","us-engine-leading","us-engine-turns","us-engine-areas","us-engine-positives","us-engine-negatives","us-engine-checks","us-engine-conflicts","us-engine-rebound","us-engine-trend","us-engine-invalid","us-engine-indicators"];
     ids.forEach(id => byId(id).replaceChildren());
     const coverageNote = byId("us-engine-coverage");
     summary.replaceChildren();
@@ -5134,15 +5143,28 @@ function renderUsEngine() {
     const day = text => (text || "").replaceAll("-", ".");
     const signed2 = (value, digits = 2) => typeof value !== "number" ? "–" :
         (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toLocaleString("ko-KR", {maximumFractionDigits: digits});
-    const tone = state => ({"우호":"met","비우호":"unmet","판단 유보":"review","미확인":"review","혼재":"review"})[state] || "";
+    const tone = state => ({"우호":"met","비우호":"unmet","긍정":"met","부정":"unmet","개선":"met","악화":"unmet",
+        "판단 유보":"review","미확인":"review","혼재":"review"})[state] || "";
     const phase = data.phase || {};
     const mom = phase.momentum || {};
+    const sep = data.separation || {};
 
     const strong = element(summary, "strong", `현재 시장 국면 · ${phase.state}` + (phase.rebound ? ` (${phase.rebound})` : ""));
     strong.title = (phase.reasons || []).join(" / ");
     element(summary, "br");
-    summary.append((phase.reasons || []).join(" · "));
-    if (mom.label && mom.label !== "미확인") summary.append(` · 모멘텀 ${mom.source === "nasdaq" ? "나스닥 대리" : "S&P 500"} 1주 ${signed2(mom.week)}%·1개월 ${signed2(mom.month)}%`);
+    if (sep.environment) {
+        [["A 매크로 환경", sep.environment, sep.environmentReason], ["B 매크로 방향", sep.direction, sep.directionReason],
+         ["C 주가 추세", sep.trend, sep.trendReason]].forEach(([name, value, why], index) => {
+            if (index) summary.append(" ");
+            const chip = usMacroChip(summary, tone(value), `${name} ${value}`);
+            if (chip && why) chip.title = why;
+        });
+        if (mom.label && mom.label !== "미확인") summary.append(` · 모멘텀 ${mom.label}(${mom.source === "nasdaq" ? "나스닥 대리" : "S&P 500"} 1주 ${signed2(mom.week)}%·1개월 ${signed2(mom.month)}%)`);
+        (sep.divergences || []).forEach(d => { summary.append(" · "); usMacroChip(summary, "review", `괴리 · ${d.label}`); });
+    } else {
+        summary.append((phase.reasons || []).join(" · "));
+        if (mom.label && mom.label !== "미확인") summary.append(` · 모멘텀 ${mom.source === "nasdaq" ? "나스닥 대리" : "S&P 500"} 1주 ${signed2(mom.week)}%·1개월 ${signed2(mom.month)}%`);
+    }
     element(summary, "br");
     const changes = data.changes || {};
     summary.append(`전주 대비 ${changes.week?.text || "비교 기록 없음"} · 전월 대비 ${changes.month?.text || "비교 기록 없음"}`);
@@ -5150,11 +5172,15 @@ function renderUsEngine() {
     summary.append(`판단 기준일 ${day(data.asOf)} · 최신 관측 ${day(data.latestData)} · 판정 ${usMacroTime(data.judgedAt) || "미확인"} · 데이터 충족률 ${data.coverage?.ratio ?? "–"}%(대표 지표 ${data.coverage?.representativeRatio ?? "–"}%) · 가중치·확률 없음 · 매수·매도 신호가 아닙니다.`);
 
     const stateNotes = {
-        "상승 가속":"이평 위 · 모멘텀 가속 · 스트레스 없음", "상승 둔화":"이평 위 모멘텀 둔화 또는 스트레스",
-        "하락 초기":"상승 뒤 이평 이탈·하락 전환", "하락 심화":"이평 아래 · 하락 가속 또는 스트레스 동반 하락",
-        "하락 둔화 및 바닥 탐색":"이평 아래 · 하락 둔화", "반등 초기":"200일선 아래 50일선 회복",
-        "상승 추세 전환":"반등 뒤 이평 모두 회복 · 거시 확인", "판단 유보":"필수 자료 부족"};
-    const states = ["하락 초기","하락 심화","하락 둔화 및 바닥 탐색","반등 초기","상승 추세 전환","상승 가속","상승 둔화","판단 유보"];
+        "상승 가속":"주가 상승 가속 · 매크로 비우호·악화 아님", "상승 둔화":"상승 모멘텀 둔화 또는 매크로 부담",
+        "하락 초기":"상승 국면·200일선 위에서 하락 전환", "하락 심화":"하락 가속 또는 매크로 비우호·악화 동반",
+        "하락 둔화":"하락 속도 둔화 · 매크로 개선 미확인", "바닥 탐색":"가격 약세 속 매크로 방향 개선",
+        "반등 초기":"1개월 상승 · 이평 미회복(단기/중기 구분)", "상승 추세 전환":"반등 뒤 이평 회복 · 매크로 확인",
+        "판단 유보":"주가 추세·매크로 환경 자료 부족",
+        "하락 둔화 및 바닥 탐색":"이전 규칙(2026-12-14.1) 국면"};
+    const states = data.ruleVersion === "2026-12-14.1"
+        ? ["하락 초기","하락 심화","하락 둔화 및 바닥 탐색","반등 초기","상승 추세 전환","상승 가속","상승 둔화","판단 유보"]
+        : ["하락 초기","하락 심화","하락 둔화","바닥 탐색","반등 초기","상승 추세 전환","상승 가속","상승 둔화","판단 유보"];
     for (const name of states) {
         const li = element(byId("us-engine-states"), "li");
         if (name === phase.state) li.setAttribute("aria-current", "step");
@@ -5164,20 +5190,30 @@ function renderUsEngine() {
 
     const byGroup = data.groups || {};
     const indicators = Object.fromEntries((data.indicators || []).map(item => [item.id, item]));
+    const hasNew = Object.values(data.areas || {}).some(info => info.environment);
     for (const [area, info] of Object.entries(data.areas)) {
         const tr = element(byId("us-engine-areas"), "tr");
         element(tr, "th", area).scope = "row";
         const cell = element(tr, "td");
-        usMacroChip(cell, tone(info.state), info.state);
-        if (info.conflicted) element(cell, "small", "내부 상충");
+        const env = hasNew ? info.environment : info.state;
+        usMacroChip(cell, tone(env), env);
+        if (hasNew ? info.environmentConflict : info.conflicted) element(cell, "small", "내부 상충");
+        if (info.leading) element(cell, "small", "반등 선행 신호 후보");
+        const dirCell = element(tr, "td");
+        if (hasNew) {
+            usMacroChip(dirCell, tone(info.direction), info.direction);
+            if (info.speed && info.speed !== "미확인") element(dirCell, "small", info.speed);
+            if (info.directionConflict) element(dirCell, "small", "지표 방향 엇갈림");
+        } else dirCell.textContent = "–";
         const groups = element(tr, "td");
         for (const name of info.groups || []) {
             const group = byGroup[name] || {};
             const line = element(groups, "div");
-            usMacroChip(line, tone(group.state), name);
+            usMacroChip(line, tone(hasNew ? group.environment : group.state), name);
             const reps = (group.representatives || []).map(id => indicators[id]).filter(Boolean)
-                .map(item => `${item.label} ${item.status === "미연결" ? "미연결" : item.effective}`);
-            line.append(reps.join(" · "));
+                .map(item => item.status === "미연결" ? `${item.label} 미연결` :
+                    hasNew ? `${item.label} ${item.environment}/${item.direction}` : `${item.label} ${item.effective}`);
+            line.append(reps.join(" · ") + (group.directionProxy ? ` (방향은 보조 지표 ${group.direction})` : ""));
         }
     }
 
@@ -5191,6 +5227,35 @@ function renderUsEngine() {
             if (item.detail) element(text, "small", " · " + item.detail).className = "note";
         }
     };
+    const refText = refs => (refs || []).filter(r => r.asOf).slice(0, 8)
+        .map(r => `${indicators[r.id]?.label || r.id} ${day(r.asOf)}`).join(", ");
+    const commentNode = byId("us-engine-comment");
+    if (!(data.comment || []).length) element(commentNode, "li", "이 결과에는 자동 코멘트가 없습니다(이전 규칙 버전).").className = "note";
+    for (const line of data.comment || []) {
+        const li = element(commentNode, "li");
+        const span = element(li, "span");
+        element(span, "strong", line.title);
+        span.append(" " + line.text);
+        const refs = refText(line.refs);
+        if (refs) element(span, "small", " · 근거 지표·기준일: " + refs).className = "note";
+    }
+    const resTone = {"해소":"met","일부 해소":"met","미해소":"unmet","악화":"unmet","미확인":"review"};
+    listItems("us-engine-causes", (data.causes || []).filter(c => c.status !== "해당 없음").map(c => ({...c,
+        label: `${c.label}` + (c.role ? ` · ${c.role}` : ""),
+        detail: c.status === "원인 미확인" ? "관련 지표 자료 부족" :
+            [c.resolutionReason, ...(c.evidence || []).map(e => (e.basis.startsWith(e.label) ? e.basis : `${e.label} ${e.basis}`) + (e.directionBasis ? `(방향 ${e.direction} · ${e.directionBasis})` : ` (방향 ${e.direction})`) + ` · ${day(e.asOf)}`),
+             ...(c.checks || []).map(x => `교차 검증 ${x.title} ${x.status}`)].filter(Boolean).join(" · ")})),
+        {status: c => c.status === "원인 미확인" ? "review" : resTone[c.resolution] ?? "", label: c => c.status === "원인 미확인" ? "원인 미확인" : c.resolution});
+    const causesNode = byId("us-engine-causes");
+    const none = (data.causes || []).filter(c => c.status === "해당 없음").map(c => c.label);
+    if (none.length && data.causes) element(causesNode, "li", `해당 없음(부정 지표·스트레스 없음): ${none.join(" · ")}`).className = "note";
+    listItems("us-engine-leading", (data.leading?.indicators || []).map(item => ({label: item.label,
+        detail: `${item.area} · 환경 부정·방향 개선` + (item.directionBasis ? ` · ${item.directionBasis}` : "") + ` · ${day(item.asOf)}`})),
+        {status: () => "met", label: () => "선행 후보"});
+    const turns = data.turns || {};
+    listItems("us-engine-turns", [...(turns.improved || []).map(t => ({...t, kind: "새로 개선"})), ...(turns.worsened || []).map(t => ({...t, kind: "새로 악화"}))]
+        .map(t => ({...t, detail: `${t.area} · ${t.role} · ${t.basis} · ${day(t.asOf)}`})),
+        {status: t => t.kind === "새로 개선" ? "met" : "unmet", label: t => t.kind});
     listItems("us-engine-positives", (data.positives || []).map(item => ({label: `${item.label}`, detail: item.text, area: item.area})),
         {status: () => "met", label: item => item.area});
     listItems("us-engine-negatives", (data.negatives || []).map(item => ({label: `${item.label}`, detail: item.text, area: item.area})),
@@ -5229,8 +5294,20 @@ function renderUsEngine() {
         });
         else ch.textContent = "–";
         if (item.changeNote) element(ch, "small", item.changeNote);
-        const dir = element(tr, "td", item.direction === "미확인" && item.speed === "미확인" ? "–" : `${item.direction} · ${item.speed}`);
-        if (item.speedText) element(dir, "small", item.speedText);
+        const dir = element(tr, "td");
+        if (item.environment) {
+            const line = element(dir, "div");
+            usMacroChip(line, tone(item.environment), item.environment);
+            usMacroChip(line, tone(item.direction), item.direction);
+            if (item.speed !== "미확인") line.append(item.speed);
+            if (item.leading) element(dir, "small", "반등 선행 신호 후보");
+            const why = [item.environment === "미확인" ? `환경 미확인: ${item.environmentReason}` : "",
+                item.direction === "미확인" ? `방향 미확인: ${item.directionReason}` : (item.directionBasis ? `방향 근거 ${item.directionBasis}` : ""),
+                item.direction !== "미확인" && item.directionReason ? `기준 ${item.directionReason}` : "",
+                item.turn || ""].filter(Boolean);
+            why.forEach(text => element(dir, "small", text));
+        } else dir.textContent = item.direction === "미확인" && item.speed === "미확인" ? "–" : `${item.direction} · ${item.speed}`;
+        if (item.speedText && item.speed !== "미확인") element(dir, "small", item.speedText);
         const impact = element(tr, "td");
         usMacroChip(impact, tone(item.impact), item.impact);
         if (item.impactBasis === "방향") element(impact, "small", "보조 지표 · 영역 판단 미반영");
