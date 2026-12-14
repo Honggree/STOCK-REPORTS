@@ -480,6 +480,11 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .us-lens-table td[data-impact="혼재"] { color:#f5d78b }
 .us-lens-table td[data-impact="중립"],.us-lens-table td[data-impact="미확인"] { color:var(--muted) }
 .us-lens-table small { display:block; color:var(--muted); font-size:.78rem }
+.us-change-table { min-width:760px }
+.us-change-table th[scope="row"] { min-width:150px }
+.us-change-table td { white-space:nowrap; font-variant-numeric:tabular-nums }
+.us-change-table td:nth-child(n+3):nth-child(-n+5) { text-align:right }
+#us-regime { margin-top:28px }
 #us-lens h3 { margin:20px 0 8px }
 .usmacro-auto { margin:28px 0 8px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
 .usmacro-auto > summary { color:var(--muted); font-size:.92rem }
@@ -597,6 +602,24 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <p class="note">판정 규칙 · 10년 명목·실질금리 20거래일 ±15bp · GZ 3개월 ±10bp · 하이일드 1주 ±10bp · 유가 50거래일 평균 대비 ±5% · 달러 ±1.5% · 고용 3개월 평균 +5만 명 이상·당월 증가·실업률 비상승이면 지지, 실업률 3개월 저점 대비 +0.3%p면 부담 · 실업수당 청구 전년 대비 +10%/−5% · OFR 스트레스 0 기준 · VIX 20/25 · 선행 P/E 10년 평균 ±1 · 금리선물 인상·인하 확률 50% · 근원·주거비 전월비 방향 · ISM 50 기준 · 거시 판단 참고용이며 매수·매도 신호가 아닙니다.</p>
 <p class="note">자동 수집(공공 자료) · <a href="https://www.bls.gov/news.release/empsit.toc.htm">BLS 고용</a> · <a href="https://oui.doleta.gov/unemploy/claims.asp">노동부 실업수당 청구</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">재무부 명목</a>·<a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve">실질금리</a> · <a href="https://www.financialresearch.gov/financial-stress-index/">OFR 금융 스트레스</a> · <a href="https://www.federalreserve.gov/releases/h10/">연준 H.10 달러</a> · <a href="https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm">EIA 현물유가</a> · <a href="https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html">연준 GZ·EBP</a> · BLS·ISM·FOMC 원문</p>
 <p class="note">웹 확인 수기(라이선스 자료 · 하루 값만 출처와 함께 표시) · S&amp;P 500 종가·이동평균, 금리선물 확률, VIX, 하이일드 스프레드, 선행 P/E · 확인 출처 <span id="us-lens-manual-sources"></span></p>
+</section>
+<section id="us-regime" aria-labelledby="us-regime-title">
+<h2 id="us-regime-title">축별 시장 여건 · 국면 판단 준비</h2>
+<p id="us-regime-summary" class="us-lens-verdict">자동 수집 자료 확인 중</p>
+<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-regime-table">
+<colgroup><col data-kind="label"><col style="width:12%"><col></colgroup>
+<thead><tr><th scope="col">축</th><th scope="col">상태</th><th scope="col">구성 지표 판정(기준)</th></tr></thead>
+<tbody id="us-regime-axes"></tbody>
+</table></div>
+<h3>축 사이 상충 점검</h3>
+<ul id="us-regime-conflicts" class="usmacro-checks"></ul>
+<h3>지표별 1주·1개월·3개월 변화</h3>
+<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-change-table">
+<thead><tr><th scope="col">지표</th><th scope="col">최신</th><th scope="col">1주</th><th scope="col">1개월</th><th scope="col">3개월</th><th scope="col">보관 구간 고점·저점</th></tr></thead>
+<tbody id="us-change-rows"></tbody>
+</table></div>
+<p class="note">축 상태 · 위 점검표의 지표 판정(기존 임계값)을 축별로 묶어 지지(또는 중립)만 있으면 개선, 부담(또는 중립)만 있으면 악화, 지지·부담이 섞이거나 혼재 판정이 있으면 혼재 · 축 사이 점수·가중치는 두지 않습니다.</p>
+<p class="note">변화 계산 · 최신 관측일에서 7·30·91일 전 이전의 마지막 관측치와 비교(빈 구간이 7일, 월간은 5일을 넘으면 자료 부족) · 일간 자료는 최근 약 3개월만 보관 · 금리·스프레드는 bp, 지수·유가·청구는 % · 셀에 마우스를 올리면 비교한 날짜와 값 표시 · 수기 지표(S&amp;P 500·금리선물·VIX·하이일드·선행 P/E)는 하루치 값이라 변화를 계산하지 않습니다.</p>
 </section>
 <section aria-labelledby="us-cpi-title">
 <h2 id="us-cpi-title">월별 CPI</h2>
@@ -4849,6 +4872,7 @@ function renderUsEquityLens() {
     const macroLabel = support > burden ? "거시 여건 개선 우위" : burden > support ? "거시 부담 우위" : "거시 여건 혼재";
     renderUsMacroCharts();
     renderUsAutoComments(rows, checks, fomc, eq);
+    renderUsRegime(rows);
     const verdict = byId("us-lens-verdict");
     verdict.replaceChildren();
     element(verdict, "strong", macroLabel + (priceTurn ? " · 주가 50일선 회복" : " · 주가 반등 전환 미확인"));
@@ -4860,6 +4884,183 @@ function renderUsEquityLens() {
     verdict.append((parts.length ? parts.join(", ") + "입니다. " : "") + (priceTurn
         ? "S&P 500이 50일선 위로 올라섰으므로 금리·신용·물가 조건이 뒤따르는지 확인이 필요합니다."
         : "S&P 500이 50일·200일선 아래라 가격 추세 전환은 아직 확인되지 않았습니다."));
+}
+
+// 시장 국면 판단 엔진 1~3단계(설계 · US-MACRO-ENGINE-SURVEY.md 11장).
+// 점검표 판정(사용자 승인 기존 임계값)을 7개 축으로 묶고, 축 사이 상충과 지표별 1주·1개월·3개월 변화를 표시한다.
+// 축 사이 점수·가중치와 국면 단계(바닥 형성·반등 초기 등)는 단계 정의 전이라 만들지 않는다.
+const usRegimeAxes = [
+    ["유동성·정책", ["통화정책 · FOMC", "금리 기대 · 금리선물(FedWatch)", "달러 · 광의 달러지수"]],
+    ["금리·채권", ["장기금리 · 미 국채 10년", "실질금리 · 10년 TIPS"]],
+    ["경기", ["경기 · ISM 제조업", "고용 · 비농업 고용·실업률", "고용 · 신규 실업수당 청구"]],
+    ["물가", ["물가 · CPI", "원가 · ISM 가격지수", "에너지 · 국제유가"]],
+    ["신용·위험", ["신용 · 회사채 스프레드(GZ)", "신용 · 하이일드 스프레드", "금융여건 · OFR 금융 스트레스"]],
+    ["시장 내부 강도", ["주가 추세 · S&P 500"]],
+    ["심리·밸류에이션", ["변동성 · VIX", "밸류에이션 · S&P 500 선행 P/E"]],
+];
+// 축 상태 · 지지(또는 중립)만 있으면 개선, 부담(또는 중립)만 있으면 악화, 지지·부담이 섞이거나 혼재 판정이 있으면 혼재.
+function usAxisState(items) {
+    const known = items.filter(row => row.impact !== "미확인");
+    if (!known.length) return "미확인";
+    const up = known.some(row => row.impact === "지지" || row.impact === "혼재");
+    const down = known.some(row => row.impact === "부담" || row.impact === "혼재");
+    return up && down ? "혼재" : up ? "개선" : down ? "악화" : "중립";
+}
+const usAxisImpact = {개선:"지지", 악화:"부담", 혼재:"혼재", 중립:"중립", 미확인:"미확인"};
+
+// 기준일에서 days일 전 이전의 마지막 관측치(빈 구간이 tolerance일을 넘으면 null).
+function usPointBefore(points, days, tolerance = 7) {
+    const target = Date.parse(points.at(-1)[0]) - days * 864e5;
+    let base = null;
+    for (const point of points) { if (Date.parse(point[0]) <= target) base = point; else break; }
+    return base && target - Date.parse(base[0]) <= tolerance * 864e5 ? base : null;
+}
+
+function renderUsRegime(rows) {
+    const axesNode = byId("us-regime-axes");
+    if (!axesNode) return;
+    const byFactor = new Map(rows.map(row => [row.factor, row]));
+    const impactOf = factor => byFactor.get(factor)?.impact || "미확인";
+    const short = factor => factor.split(" · ")[1] || factor;
+
+    // 2단계 · 축 판정
+    const axes = usRegimeAxes.map(([name, factors]) => {
+        const items = factors.map(factor => byFactor.get(factor) || {factor, impact:"미확인", basis:""});
+        return {name, items, state:usAxisState(items)};
+    });
+    const stateOf = name => axes.find(axis => axis.name === name)?.state || "미확인";
+    axesNode.replaceChildren();
+    for (const axis of axes) {
+        const tr = element(axesNode, "tr");
+        element(tr, "th", axis.name).scope = "row";
+        element(tr, "td", axis.state).dataset.impact = usAxisImpact[axis.state];
+        element(tr, "td", axis.items.map(row => `${short(row.factor)} ${row.impact}${row.basis ? `(${row.basis})` : ""}`).join(" · "));
+    }
+
+    // 3단계 · 축 사이 상충(설계안 8-2) · 지표 판정과 수집값만 사용
+    const ism = lensRelease("ism")?.values;
+    const economyWeak = ["경기 · ISM 제조업", "고용 · 비농업 고용·실업률", "고용 · 신규 실업수당 청구"].filter(factor => impactOf(factor) === "부담");
+    const known = (...factors) => factors.every(factor => impactOf(factor) !== "미확인");
+    const conflicts = [];
+    const rule = (label, applies, note) => conflicts.push({label, state:applies === null ? "review" : applies ? "unmet" : "met", note});
+    rule("경기 둔화형 금리 하락", known("장기금리 · 미 국채 10년") ? impactOf("장기금리 · 미 국채 10년") === "지지" && economyWeak.length > 0 : null,
+        impactOf("장기금리 · 미 국채 10년") !== "지지" ? `장기금리 판정 ${impactOf("장기금리 · 미 국채 10년")} · 금리 하락 구간 아님`
+            : economyWeak.length ? `금리 하락과 함께 ${economyWeak.map(short).join("·")} 부담 · 반등 근거로 보기 어려움` : "경기 지표 악화 없이 금리 하락");
+    const newOrders = Number.isFinite(ism?.newOrders) ? ism.newOrders : null;
+    rule("수요 둔화형 유가 하락", known("에너지 · 국제유가") && newOrders !== null ? impactOf("에너지 · 국제유가") === "지지" && newOrders < 50 : null,
+        impactOf("에너지 · 국제유가") !== "지지" ? `유가 판정 ${impactOf("에너지 · 국제유가")} · 유가 하락 구간 아님`
+            : `유가 하락 · ISM 신규 주문 ${newOrders === null ? "미확인" : newOrders.toFixed(1)}${newOrders !== null && newOrders < 50 ? "(50 미만, 수요 둔화 동반)" : ""}`);
+    const tight = ["통화정책 · FOMC", "금리 기대 · 금리선물(FedWatch)"].filter(factor => impactOf(factor) === "부담");
+    rule("고용 견조와 긴축 부담 동시", known("고용 · 비농업 고용·실업률") ? impactOf("고용 · 비농업 고용·실업률") === "지지" && tight.length > 0 : null,
+        `고용 ${impactOf("고용 · 비농업 고용·실업률")} · ${tight.length ? tight.map(short).join("·") + " 부담" : "긴축 부담 없음"} · 경기엔 지지, 금리엔 부담이 될 수 있음`);
+    const credit = axes.find(axis => axis.name === "신용·위험").items.filter(row => row.impact !== "미확인");
+    const creditSplit = credit.some(row => row.impact === "지지") && credit.some(row => row.impact === "부담");
+    rule("신용 지표 방향 엇갈림", credit.length >= 2 ? creditSplit : null,
+        credit.map(row => `${short(row.factor)} ${row.impact}${row.basis ? `(${row.basis})` : ""}`).join(" · ") + " · 주기·기준일 차이 확인");
+    const fsi = impactOf("금융여건 · OFR 금융 스트레스"), vix = impactOf("변동성 · VIX");
+    rule("금융 스트레스와 변동성 엇갈림", known("금융여건 · OFR 금융 스트레스", "변동성 · VIX") ? (fsi === "지지" && vix === "부담") || (fsi === "부담" && vix === "지지") : null,
+        `OFR ${fsi}(${byFactor.get("금융여건 · OFR 금융 스트레스")?.basis || "미확인"}) · VIX ${vix}(${byFactor.get("변동성 · VIX")?.basis || "미확인"})`);
+    const market = stateOf("시장 내부 강도");
+    const macroBetter = ["경기", "물가", "신용·위험"].filter(name => stateOf(name) === "개선");
+    rule("거시 개선과 가격 추세 엇갈림", market === "미확인" ? null : (market === "악화" && macroBetter.length > 0) || (market === "개선" && stateOf("신용·위험") === "악화"),
+        market === "악화" ? (macroBetter.length ? `${macroBetter.join("·")} 축 개선 · S&P 500은 주요 이동평균선 아래` : "거시 개선 축 없음 · 가격도 약세")
+            : market === "개선" ? `S&P 500 이동평균선 위 · 신용·위험 축 ${stateOf("신용·위험")}` : `시장 내부 강도 ${market}`);
+    const conflictNode = byId("us-regime-conflicts");
+    conflictNode.replaceChildren();
+    const label = {unmet:"해당", met:"해당 없음", review:"미확인"};
+    for (const item of conflicts) {
+        const li = element(conflictNode, "li");
+        usMacroChip(li, item.state, label[item.state]);
+        const text = element(li, "span", item.label);
+        element(text, "small", " · " + item.note).className = "note";
+    }
+
+    const count = state => axes.filter(axis => axis.state === state).length;
+    const summary = byId("us-regime-summary");
+    summary.replaceChildren();
+    element(summary, "strong", `개선 ${count("개선")} · 악화 ${count("악화")} · 혼재 ${count("혼재")} · 중립 ${count("중립")}` + (count("미확인") ? ` · 미확인 ${count("미확인")}` : "") + " (7개 축)");
+    summary.append(` · 축 사이 상충 ${conflicts.filter(item => item.state === "unmet").length}건 해당`);
+    element(summary, "br");
+    summary.append("국면 단계(바닥 형성·반등 초기·추세 전환 등)는 단계 정의가 정해진 뒤 표시합니다. 축 개수는 가중치 없는 집계이며 매수·매도 신호가 아닙니다.");
+
+    renderUsChangeTable();
+}
+
+// 1단계 입력 태그 + 변화층 · 지표별 1주·1개월·3개월 변화와 보관 구간 고점·저점
+function renderUsChangeTable() {
+    const body = byId("us-change-rows");
+    if (!body) return;
+    const toDate = month => month.length === 7 ? month + "-01" : month;
+    const sign = value => value > 0 ? "+" : value < 0 ? "−" : "";
+    const num = (value, digits) => Math.abs(value).toLocaleString("ko-KR", {minimumFractionDigits:digits, maximumFractionDigits:digits});
+    const kinds = {
+        bp:  (last, base) => sign(last - base) + Math.abs(Math.round((last - base) * 100)) + "bp",
+        pct: (last, base) => { const v = (last / base - 1) * 100; return sign(v) + num(v, 1) + "%"; },
+        pt:  (last, base, digits) => sign(last - base) + num(last - base, digits),
+        pp:  (last, base) => sign(last - base) + num(last - base, 1) + "%p",
+        k:   (last, base) => sign(last - base) + num(last - base, 0) + "천 명",
+    };
+    const live = key => liveCreditSeries(key)?.points || null;
+    const join = (a, b, fn) => {
+        if (!a || !b) return null;
+        const other = new Map(b);
+        const out = a.filter(([date]) => other.has(date)).map(([date, value]) => [date, fn(value, other.get(date))]);
+        return out.length >= 2 ? out : null;
+    };
+    const claims = live("claims");
+    const claims4 = claims && claims.length >= 4 ? claims.slice(3).map((point, i) => [point[0], claims.slice(i, i + 4).reduce((sum, p) => sum + p[1], 0) / 4]) : null;
+    const ismMonths = siteData.usCredit?.ismHistory?.months || {};
+    const ismSeries = key => { const rows = Object.keys(ismMonths).sort().map(month => [toDate(month), ismMonths[month][key]]).filter(([, v]) => Number.isFinite(v)); return rows.length >= 2 ? rows : null; };
+    const cpiRow = key => { const row = siteData.usCredit?.cpiDetail?.series?.find(item => item.key === key); return row?.mom?.length >= 2 ? row.mom.map(([month, v]) => [toDate(month), v]) : null; };
+    const closes = symbol => { const rows = usMacro.data?.prices?.series?.[symbol]?.closes; return rows?.length >= 2 ? rows : null; };
+    const mortgage = usCreditRates.find(([metric]) => metric === "30년 고정 주택대출")?.[2] || null;
+    const signed2 = v => (v <= -0.005 ? "−" : "") + Math.abs(v).toFixed(2);
+    // [이름, 관측치, 주기(d·w·m), 변화 단위, 값 표시, 자료 구분, 소수 자리]
+    const specs = [
+        ["미 국채 2년", live("ust2y"), "d", "bp", v => v.toFixed(2) + "%", "자동"],
+        ["미 국채 10년", live("ust10y"), "d", "bp", v => v.toFixed(2) + "%", "자동"],
+        ["10년−2년 금리차", join(live("ust10y"), live("ust2y"), (a, b) => a - b), "d", "bp", v => Math.round(v * 100) + "bp", "자동 · 계산"],
+        ["10년 실질금리", live("real10y"), "d", "bp", v => v.toFixed(2) + "%", "자동"],
+        ["기대인플레(10년 명목−실질)", join(live("ust10y"), live("real10y"), (a, b) => a - b), "d", "bp", v => v.toFixed(2) + "%", "자동 · 계산"],
+        ["30년 고정 주택대출", mortgage, "w", "bp", v => v.toFixed(2) + "%", "수동 입력"],
+        ["회사채 스프레드(GZ)", live("gz"), "m", "bp", v => signed2(v) + "%p", "자동"],
+        ["초과 채권 프리미엄(EBP)", live("ebp"), "m", "bp", v => signed2(v) + "%p", "자동"],
+        ["OFR 금융 스트레스", live("fsi"), "d", "pt", v => signed2(v), "자동", 2],
+        ["광의 달러지수", live("dollar"), "d", "pct", v => v.toFixed(2), "자동"],
+        ["WTI 현물", live("wti"), "d", "pct", v => "$" + v.toFixed(2), "자동"],
+        ["브렌트 현물", live("brent"), "d", "pct", v => "$" + v.toFixed(2), "자동"],
+        ["실업수당 청구(4주 평균)", claims4, "w", "pct", v => Math.round(v / 1000).toLocaleString("ko-KR") + "천 건", "자동 · 계산 · 계절조정 전이라 1·3개월 변화에 계절 요인 포함"],
+        ["비농업 고용(누적 증감)", live("payrolls"), "m", "k", v => Math.round(v).toLocaleString("ko-KR") + "천 명", "자동"],
+        ["실업률", live("unrate"), "m", "pp", v => v.toFixed(1) + "%", "자동"],
+        ["ISM 제조업 PMI", ismSeries("pmi"), "m", "pt", v => v.toFixed(1), "자동", 1],
+        ["ISM 신규 주문", ismSeries("newOrders"), "m", "pt", v => v.toFixed(1), "자동", 1],
+        ["근원 CPI 전월비", cpiRow("core"), "m", "pp", v => sign(v) + Math.abs(v).toFixed(1) + "%", "자동"],
+        ["나스닥 종합", closes("^IXIC"), "d", "pct", v => v.toLocaleString("en-US", {maximumFractionDigits:2}), "자동 · 이용 조건 확인 필요"],
+        ["필라델피아 반도체(SOX)", closes("^SOX"), "d", "pct", v => v.toLocaleString("en-US", {maximumFractionDigits:2}), "자동 · 이용 조건 확인 필요"],
+    ];
+    body.replaceChildren();
+    for (const [name, points, freq, kind, show, tag, digits = 2] of specs) {
+        const tr = element(body, "tr");
+        const th = element(tr, "th", name);
+        th.scope = "row";
+        element(th, "small", tag);
+        if (!points) { element(tr, "td", "미확인"); for (let i = 0; i < 4; i++) element(tr, "td", "–"); continue; }
+        const last = points.at(-1);
+        const latest = element(tr, "td", show(last[1]));
+        element(latest, "small", freq === "m" ? last[0].slice(0, 7).replace("-", ".") : mmdd(last[0]));
+        for (const [days, skip] of [[7, freq === "m"], [30, false], [91, false]]) {
+            if (skip) { element(tr, "td", "–").title = "월간 자료"; continue; }
+            const base = usPointBefore(points, days, freq === "m" ? 5 : 7);
+            const cell = element(tr, "td", base ? kinds[kind](last[1], base[1], digits) : "자료 부족");
+            if (base) cell.title = `${base[0]} ${show(base[1])} → ${last[0]} ${show(last[1])}`;
+        }
+        const high = points.reduce((best, point) => point[1] > best[1] ? point : best);
+        const low = points.reduce((best, point) => point[1] < best[1] ? point : best);
+        const longSpan = Date.parse(last[0]) - Date.parse(points[0][0]) > 300 * 864e5;
+        const day = date => freq === "m" ? date.slice(2, 7).replace("-", ".") : longSpan ? date.slice(2).replaceAll("-", ".") : mmdd(date);
+        const range = element(tr, "td", `고 ${show(high[1])}(${day(high[0])}) · 저 ${show(low[1])}(${day(low[0])})`);
+        element(range, "small", `${day(points[0][0])}~ · ${points.length}개`);
+    }
 }
 
 // 상단 핵심 코멘트·반등 조건과 CPI·ISM 해설을 점검표 판정과 수집 자료로 만든다(규칙 기반 · 수동 작성 아님).
