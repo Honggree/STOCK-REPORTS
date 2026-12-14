@@ -2142,7 +2142,7 @@
    "unit": "%",
    "area": "물가",
    "source": {
-    "label": "BLS 소비자물가 지수(전월비·전년비는 지수로 계산)",
+    "label": "BLS 소비자물가 지수(전월비·전년비·3개월 연율은 지수로 계산)",
     "url": "https://www.bls.gov/news.release/cpi.htm"
    },
    "current": {
@@ -2220,7 +2220,7 @@
    "unit": "%",
    "area": "물가",
    "source": {
-    "label": "BLS 소비자물가 지수(전월비·전년비는 지수로 계산)",
+    "label": "BLS 소비자물가 지수(전월비·전년비·3개월 연율은 지수로 계산)",
     "url": "https://www.bls.gov/news.release/cpi.htm"
    },
    "current": {
@@ -2298,7 +2298,7 @@
    "unit": "%",
    "area": "물가",
    "source": {
-    "label": "BLS 소비자물가 지수(전월비·전년비는 지수로 계산)",
+    "label": "BLS 소비자물가 지수(전월비·전년비·3개월 연율은 지수로 계산)",
     "url": "https://www.bls.gov/news.release/cpi.htm"
    },
    "current": {
@@ -2376,7 +2376,7 @@
    "unit": "%",
    "area": "물가",
    "source": {
-    "label": "BLS 소비자물가 지수(전월비·전년비는 지수로 계산)",
+    "label": "BLS 소비자물가 지수(전월비·전년비·3개월 연율은 지수로 계산)",
     "url": "https://www.bls.gov/news.release/cpi.htm"
    },
    "current": {
@@ -2617,20 +2617,20 @@
    },
    "asOf": "2026-11-01",
    "level": {
-    "n": 9,
-    "from": "2026-03-01",
+    "n": 36,
+    "from": "2023-12-01",
     "to": "2026-11-01",
-    "percentile": 6,
+    "percentile": 74,
     "high": {
      "date": "2026-04-01",
      "value": 84.6
     },
     "low": {
-     "date": "2026-11-01",
-     "value": 70.2
+     "date": "2023-12-01",
+     "value": 45.2
     },
-    "mean": 75.9444,
-    "text": "보관 9개(2026-03-01~2026-11-01) 중 하위 6% 위치 · 고점 84.6(2026-04-01) · 저점 70.2(2026-11-01)"
+    "mean": 62.8667,
+    "text": "보관 36개(2023-12-01~2026-11-01) 중 하위 74% 위치 · 고점 84.6(2026-04-01) · 저점 45.2(2023-12-01)"
    },
    "changes": [
     {
@@ -2695,20 +2695,20 @@
    },
    "asOf": "2026-11-01",
    "level": {
-    "n": 9,
-    "from": "2026-03-01",
+    "n": 36,
+    "from": "2023-12-01",
     "to": "2026-11-01",
-    "percentile": 94,
+    "percentile": 96,
     "high": {
-     "date": "2026-11-01",
-     "value": 56.9
+     "date": "2026-01-01",
+     "value": 57.1
     },
     "low": {
-     "date": "2026-03-01",
-     "value": 53.5
+     "date": "2024-08-01",
+     "value": 44.6
     },
-    "mean": 55.3889,
-    "text": "보관 9개(2026-03-01~2026-11-01) 중 하위 94% 위치 · 고점 56.9(2026-11-01) · 저점 53.5(2026-03-01)"
+    "mean": 50.7083,
+    "text": "보관 36개(2023-12-01~2026-11-01) 중 하위 96% 위치 · 고점 57.1(2026-01-01) · 저점 44.6(2024-08-01)"
    },
    "changes": [
     {
@@ -2773,20 +2773,20 @@
    },
    "asOf": "2026-11-01",
    "level": {
-    "n": 9,
-    "from": "2026-03-01",
+    "n": 36,
+    "from": "2023-12-01",
     "to": "2026-11-01",
-    "percentile": 72,
+    "percentile": 93,
     "high": {
      "date": "2026-07-01",
      "value": 55.6
     },
     "low": {
-     "date": "2026-03-01",
-     "value": 52.7
+     "date": "2024-10-01",
+     "value": 46.5
     },
-    "mean": 54.2556,
-    "text": "보관 9개(2026-03-01~2026-11-01) 중 하위 72% 위치 · 고점 55.6(2026-07-01) · 저점 52.7(2026-03-01)"
+    "mean": 50.1861,
+    "text": "보관 36개(2023-12-01~2026-11-01) 중 하위 93% 위치 · 고점 55.6(2026-07-01) · 저점 46.5(2024-10-01)"
    },
    "changes": [
     {
@@ -2851,20 +2851,20 @@
    },
    "asOf": "2026-11-01",
    "level": {
-    "n": 9,
-    "from": "2026-03-01",
+    "n": 36,
+    "from": "2023-12-01",
     "to": "2026-11-01",
-    "percentile": 72,
+    "percentile": 24,
     "high": {
-     "date": "2026-08-01",
-     "value": 42.8
+     "date": "2024-09-01",
+     "value": 50.0
     },
     "low": {
-     "date": "2026-04-01",
-     "value": 39.1
+     "date": "2026-01-01",
+     "value": 38.7
     },
-    "mean": 41.5,
-    "text": "보관 9개(2026-03-01~2026-11-01) 중 하위 72% 위치 · 고점 42.8(2026-08-01) · 저점 39.1(2026-04-01)"
+    "mean": 44.5639,
+    "text": "보관 36개(2023-12-01~2026-11-01) 중 하위 24% 위치 · 고점 50(2024-09-01) · 저점 38.7(2026-01-01)"
    },
    "changes": [
     {
@@ -2928,20 +2928,20 @@
    },
    "asOf": "2026-11-01",
    "level": {
-    "n": 9,
-    "from": "2026-03-01",
+    "n": 36,
+    "from": "2023-12-01",
     "to": "2026-11-01",
-    "percentile": 61,
+    "percentile": 88,
     "high": {
-     "date": "2026-06-01",
-     "value": 51.4
+     "date": "2025-03-01",
+     "value": 53.4
     },
     "low": {
-     "date": "2026-03-01",
-     "value": 47.1
+     "date": "2024-10-01",
+     "value": 42.6
     },
-    "mean": 50.0222,
-    "text": "보관 9개(2026-03-01~2026-11-01) 중 하위 61% 위치 · 고점 51.4(2026-06-01) · 저점 47.1(2026-03-01)"
+    "mean": 48.1028,
+    "text": "보관 36개(2023-12-01~2026-11-01) 중 하위 88% 위치 · 고점 53.4(2025-03-01) · 저점 42.6(2024-10-01)"
    },
    "changes": [
     {
@@ -3914,10 +3914,14 @@
  "notice": "자동 판정 · 가중치·점수·확률 없음 · 매수·매도 신호가 아님",
  "inflationTurn": {
   "version": "2026-12-14.1",
-  "asOf": null,
+  "asOf": "2026-11",
   "notice": "별도 진단 · 영역·그룹·교차 검증·국면·반등 조건에 반영하지 않음(CPI·ISM은 이미 물가·경기 영역에 반영돼 중복 반영 방지) · 점수·가중치·확률 없음 · 매수·매도 신호 아님",
   "method": "지수 수준에서 전월비·3개월 연율((지수/3개월 전 지수)^4−1)·전년비(비계절조정 지수) 계산 · 둔화 = 3개월 연율이 직전 3개월보다 낮고 전년비도 3개월 전보다 낮음 · 재가속 = 둘 다 높음 · 변곡은 3개월 연율의 부호와 직전 3개월 대비 크기 비교(소수 첫째 자리 기준) · 기여도는 BLS 상대 중요도(2025년 12월) × 변화율의 근사(BLS 공식 기여도 아님) · 정제유 현물은 월평균(진행 중인 달 제외)",
-  "weights": null,
+  "weights": {
+   "asOf": "2025-12",
+   "basis": "CPI-U 상대 중요도(2024 가중치) · 2025년 12월",
+   "sourceUrl": "https://www.bls.gov/cpi/tables/relative-importance/2025.htm"
+  },
   "series": [
    {
     "key": "headline",
@@ -3925,17 +3929,599 @@
     "kind": "cpi",
     "group": "core",
     "seasonallyAdjusted": true,
-    "status": "미확인",
-    "asOf": null,
-    "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
+    "status": "정상",
+    "asOf": "2026-11",
+    "weight": 100.0,
+    "latest": {
+     "month": "2026-11",
+     "mom": -0.08,
+     "ann3": 3.72,
+     "ann3Prev": 0.18,
+     "yoy": 3.68,
+     "yoyPrev": 3.4,
+     "trend": "재가속",
+     "inflection": "상승 가속",
+     "contribMom": -0.08,
+     "contribAnn3": 3.72
+    },
+    "trend": "재가속",
+    "inflection": "상승 가속",
     "source": {
      "label": "BLS CPI CUSR0000SA0",
      "url": "https://www.bls.gov/news.release/cpi.htm"
     },
-    "months": []
+    "months": [
+     {
+      "month": "2022-02",
+      "mom": 0.69,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.69,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-03",
+      "mom": 1.12,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 1.12,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-04",
+      "mom": 0.31,
+      "ann3": 8.8,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.31,
+      "contribAnn3": 8.8
+     },
+     {
+      "month": "2022-05",
+      "mom": 0.95,
+      "ann3": 9.91,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.95,
+      "contribAnn3": 9.91
+     },
+     {
+      "month": "2022-06",
+      "mom": 1.26,
+      "ann3": 10.52,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 1.26,
+      "contribAnn3": 10.52
+     },
+     {
+      "month": "2022-07",
+      "mom": -0.01,
+      "ann3": 9.1,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": -0.01,
+      "contribAnn3": 9.1
+     },
+     {
+      "month": "2022-08",
+      "mom": 0.06,
+      "ann3": 5.32,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.06,
+      "contribAnn3": 5.32
+     },
+     {
+      "month": "2022-09",
+      "mom": 0.42,
+      "ann3": 1.9,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.42,
+      "contribAnn3": 1.9
+     },
+     {
+      "month": "2022-10",
+      "mom": 0.56,
+      "ann3": 4.26,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.56,
+      "contribAnn3": 4.26
+     },
+     {
+      "month": "2022-11",
+      "mom": 0.26,
+      "ann3": 5.09,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.26,
+      "contribAnn3": 5.09
+     },
+     {
+      "month": "2022-12",
+      "mom": 0.02,
+      "ann3": 3.39,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.02,
+      "contribAnn3": 3.39
+     },
+     {
+      "month": "2023-01",
+      "mom": 0.53,
+      "ann3": 3.28,
+      "yoy": 6.41,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.53,
+      "contribAnn3": 3.28
+     },
+     {
+      "month": "2023-02",
+      "mom": 0.34,
+      "ann3": 3.61,
+      "yoy": 6.04,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.34,
+      "contribAnn3": 3.61
+     },
+     {
+      "month": "2023-03",
+      "mom": 0.12,
+      "ann3": 4.06,
+      "yoy": 4.98,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.12,
+      "contribAnn3": 4.06
+     },
+     {
+      "month": "2023-04",
+      "mom": 0.34,
+      "ann3": 3.27,
+      "yoy": 4.93,
+      "trend": "혼재",
+      "inflection": "상승 지속",
+      "contribMom": 0.34,
+      "contribAnn3": 3.27
+     },
+     {
+      "month": "2023-05",
+      "mom": 0.16,
+      "ann3": 2.52,
+      "yoy": 4.05,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.16,
+      "contribAnn3": 2.52
+     },
+     {
+      "month": "2023-06",
+      "mom": 0.22,
+      "ann3": 2.94,
+      "yoy": 2.97,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.22,
+      "contribAnn3": 2.94
+     },
+     {
+      "month": "2023-07",
+      "mom": 0.2,
+      "ann3": 2.35,
+      "yoy": 3.18,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.2,
+      "contribAnn3": 2.35
+     },
+     {
+      "month": "2023-08",
+      "mom": 0.48,
+      "ann3": 3.67,
+      "yoy": 3.67,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.48,
+      "contribAnn3": 3.67
+     },
+     {
+      "month": "2023-09",
+      "mom": 0.39,
+      "ann3": 4.36,
+      "yoy": 3.7,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.39,
+      "contribAnn3": 4.36
+     },
+     {
+      "month": "2023-10",
+      "mom": 0.14,
+      "ann3": 4.12,
+      "yoy": 3.24,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.14,
+      "contribAnn3": 4.12
+     },
+     {
+      "month": "2023-11",
+      "mom": 0.15,
+      "ann3": 2.73,
+      "yoy": 3.14,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.15,
+      "contribAnn3": 2.73
+     },
+     {
+      "month": "2023-12",
+      "mom": 0.19,
+      "ann3": 1.92,
+      "yoy": 3.35,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.19,
+      "contribAnn3": 1.92
+     },
+     {
+      "month": "2024-01",
+      "mom": 0.31,
+      "ann3": 2.63,
+      "yoy": 3.09,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.31,
+      "contribAnn3": 2.63
+     },
+     {
+      "month": "2024-02",
+      "mom": 0.41,
+      "ann3": 3.71,
+      "yoy": 3.15,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.41,
+      "contribAnn3": 3.71
+     },
+     {
+      "month": "2024-03",
+      "mom": 0.44,
+      "ann3": 4.75,
+      "yoy": 3.48,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.44,
+      "contribAnn3": 4.75
+     },
+     {
+      "month": "2024-04",
+      "mom": 0.22,
+      "ann3": 4.36,
+      "yoy": 3.36,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.22,
+      "contribAnn3": 4.36
+     },
+     {
+      "month": "2024-05",
+      "mom": 0.05,
+      "ann3": 2.87,
+      "yoy": 3.27,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.05,
+      "contribAnn3": 2.87
+     },
+     {
+      "month": "2024-06",
+      "mom": -0.04,
+      "ann3": 0.9,
+      "yoy": 2.97,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.04,
+      "contribAnn3": 0.9
+     },
+     {
+      "month": "2024-07",
+      "mom": 0.17,
+      "ann3": 0.7,
+      "yoy": 2.89,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.17,
+      "contribAnn3": 0.7
+     },
+     {
+      "month": "2024-08",
+      "mom": 0.16,
+      "ann3": 1.14,
+      "yoy": 2.53,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.16,
+      "contribAnn3": 1.14
+     },
+     {
+      "month": "2024-09",
+      "mom": 0.21,
+      "ann3": 2.17,
+      "yoy": 2.44,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.21,
+      "contribAnn3": 2.17
+     },
+     {
+      "month": "2024-10",
+      "mom": 0.29,
+      "ann3": 2.66,
+      "yoy": 2.6,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.29,
+      "contribAnn3": 2.66
+     },
+     {
+      "month": "2024-11",
+      "mom": 0.28,
+      "ann3": 3.18,
+      "yoy": 2.75,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.28,
+      "contribAnn3": 3.18
+     },
+     {
+      "month": "2024-12",
+      "mom": 0.34,
+      "ann3": 3.7,
+      "yoy": 2.89,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.34,
+      "contribAnn3": 3.7
+     },
+     {
+      "month": "2025-01",
+      "mom": 0.43,
+      "ann3": 4.29,
+      "yoy": 3.0,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.43,
+      "contribAnn3": 4.29
+     },
+     {
+      "month": "2025-02",
+      "mom": 0.23,
+      "ann3": 4.04,
+      "yoy": 2.82,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.23,
+      "contribAnn3": 4.04
+     },
+     {
+      "month": "2025-03",
+      "mom": 0.03,
+      "ann3": 2.78,
+      "yoy": 2.39,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.03,
+      "contribAnn3": 2.78
+     },
+     {
+      "month": "2025-04",
+      "mom": 0.16,
+      "ann3": 1.69,
+      "yoy": 2.31,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.16,
+      "contribAnn3": 1.69
+     },
+     {
+      "month": "2025-05",
+      "mom": 0.1,
+      "ann3": 1.18,
+      "yoy": 2.35,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.1,
+      "contribAnn3": 1.18
+     },
+     {
+      "month": "2025-06",
+      "mom": 0.25,
+      "ann3": 2.08,
+      "yoy": 2.67,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.25,
+      "contribAnn3": 2.08
+     },
+     {
+      "month": "2025-07",
+      "mom": 0.23,
+      "ann3": 2.35,
+      "yoy": 2.7,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.23,
+      "contribAnn3": 2.35
+     },
+     {
+      "month": "2025-08",
+      "mom": 0.35,
+      "ann3": 3.37,
+      "yoy": 2.92,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.35,
+      "contribAnn3": 3.37
+     },
+     {
+      "month": "2025-09",
+      "mom": 0.3,
+      "ann3": 3.54,
+      "yoy": 3.01,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.3,
+      "contribAnn3": 3.54
+     },
+     {
+      "month": "2025-11",
+      "mom": null,
+      "ann3": 2.21,
+      "yoy": 2.74,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": null,
+      "contribAnn3": 2.21
+     },
+     {
+      "month": "2025-12",
+      "mom": 0.3,
+      "ann3": 2.22,
+      "yoy": 2.68,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.3,
+      "contribAnn3": 2.22
+     },
+     {
+      "month": "2026-01",
+      "mom": 0.17,
+      "ann3": null,
+      "yoy": 2.39,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.17,
+      "contribAnn3": null
+     },
+     {
+      "month": "2026-02",
+      "mom": 0.27,
+      "ann3": 2.98,
+      "yoy": 2.41,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.27,
+      "contribAnn3": 2.98
+     },
+     {
+      "month": "2026-03",
+      "mom": 0.87,
+      "ann3": 5.33,
+      "yoy": 3.26,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.87,
+      "contribAnn3": 5.33
+     },
+     {
+      "month": "2026-04",
+      "mom": 0.64,
+      "ann3": 7.32,
+      "yoy": 3.81,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.64,
+      "contribAnn3": 7.32
+     },
+     {
+      "month": "2026-05",
+      "mom": 0.47,
+      "ann3": 8.2,
+      "yoy": 4.25,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.47,
+      "contribAnn3": 8.2
+     },
+     {
+      "month": "2026-06",
+      "mom": -0.42,
+      "ann3": 2.78,
+      "yoy": 3.53,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.42,
+      "contribAnn3": 2.78
+     },
+     {
+      "month": "2026-07",
+      "mom": 0.07,
+      "ann3": 0.49,
+      "yoy": 3.36,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.07,
+      "contribAnn3": 0.49
+     },
+     {
+      "month": "2026-08",
+      "mom": 0.4,
+      "ann3": 0.18,
+      "yoy": 3.4,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.4,
+      "contribAnn3": 0.18
+     },
+     {
+      "month": "2026-09",
+      "mom": 0.65,
+      "ann3": 4.56,
+      "yoy": 3.74,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.65,
+      "contribAnn3": 4.56
+     },
+     {
+      "month": "2026-10",
+      "mom": 0.35,
+      "ann3": 5.72,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.35,
+      "contribAnn3": 5.72
+     },
+     {
+      "month": "2026-11",
+      "mom": -0.08,
+      "ann3": 3.72,
+      "yoy": 3.68,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": -0.08,
+      "contribAnn3": 3.72
+     }
+    ]
    },
    {
     "key": "core",
@@ -3943,17 +4529,599 @@
     "kind": "cpi",
     "group": "core",
     "seasonallyAdjusted": true,
-    "status": "미확인",
-    "asOf": null,
-    "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
+    "status": "정상",
+    "asOf": "2026-11",
+    "weight": 79.919,
+    "latest": {
+     "month": "2026-11",
+     "mom": 0.24,
+     "ann3": 3.56,
+     "ann3Prev": 1.97,
+     "yoy": 2.89,
+     "yoyPrev": 2.45,
+     "trend": "재가속",
+     "inflection": "상승 가속",
+     "contribMom": 0.192,
+     "contribAnn3": 2.85
+    },
+    "trend": "재가속",
+    "inflection": "상승 가속",
     "source": {
      "label": "BLS CPI CUSR0000SA0L1E",
      "url": "https://www.bls.gov/news.release/cpi.htm"
     },
-    "months": []
+    "months": [
+     {
+      "month": "2022-02",
+      "mom": 0.53,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.424,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-03",
+      "mom": 0.27,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.216,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-04",
+      "mom": 0.5,
+      "ann3": 5.34,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.4,
+      "contribAnn3": 4.27
+     },
+     {
+      "month": "2022-05",
+      "mom": 0.53,
+      "ann3": 5.36,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.424,
+      "contribAnn3": 4.28
+     },
+     {
+      "month": "2022-06",
+      "mom": 0.68,
+      "ann3": 7.09,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.543,
+      "contribAnn3": 5.67
+     },
+     {
+      "month": "2022-07",
+      "mom": 0.35,
+      "ann3": 6.45,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.28,
+      "contribAnn3": 5.15
+     },
+     {
+      "month": "2022-08",
+      "mom": 0.49,
+      "ann3": 6.27,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.392,
+      "contribAnn3": 5.01
+     },
+     {
+      "month": "2022-09",
+      "mom": 0.57,
+      "ann3": 5.8,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.456,
+      "contribAnn3": 4.64
+     },
+     {
+      "month": "2022-10",
+      "mom": 0.39,
+      "ann3": 5.97,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.312,
+      "contribAnn3": 4.77
+     },
+     {
+      "month": "2022-11",
+      "mom": 0.31,
+      "ann3": 5.21,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.248,
+      "contribAnn3": 4.16
+     },
+     {
+      "month": "2022-12",
+      "mom": 0.36,
+      "ann3": 4.32,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.288,
+      "contribAnn3": 3.45
+     },
+     {
+      "month": "2023-01",
+      "mom": 0.41,
+      "ann3": 4.4,
+      "yoy": 5.58,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.328,
+      "contribAnn3": 3.52
+     },
+     {
+      "month": "2023-02",
+      "mom": 0.49,
+      "ann3": 5.16,
+      "yoy": 5.54,
+      "trend": "미확인",
+      "inflection": "상승 지속",
+      "contribMom": 0.392,
+      "contribAnn3": 4.12
+     },
+     {
+      "month": "2023-03",
+      "mom": 0.34,
+      "ann3": 5.07,
+      "yoy": 5.59,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.272,
+      "contribAnn3": 4.05
+     },
+     {
+      "month": "2023-04",
+      "mom": 0.45,
+      "ann3": 5.24,
+      "yoy": 5.52,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.36,
+      "contribAnn3": 4.19
+     },
+     {
+      "month": "2023-05",
+      "mom": 0.36,
+      "ann3": 4.72,
+      "yoy": 5.33,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.288,
+      "contribAnn3": 3.77
+     },
+     {
+      "month": "2023-06",
+      "mom": 0.22,
+      "ann3": 4.23,
+      "yoy": 4.83,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.176,
+      "contribAnn3": 3.38
+     },
+     {
+      "month": "2023-07",
+      "mom": 0.21,
+      "ann3": 3.2,
+      "yoy": 4.65,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.168,
+      "contribAnn3": 2.56
+     },
+     {
+      "month": "2023-08",
+      "mom": 0.2,
+      "ann3": 2.53,
+      "yoy": 4.35,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.16,
+      "contribAnn3": 2.02
+     },
+     {
+      "month": "2023-09",
+      "mom": 0.31,
+      "ann3": 2.91,
+      "yoy": 4.15,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.248,
+      "contribAnn3": 2.33
+     },
+     {
+      "month": "2023-10",
+      "mom": 0.3,
+      "ann3": 3.27,
+      "yoy": 4.03,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.24,
+      "contribAnn3": 2.61
+     },
+     {
+      "month": "2023-11",
+      "mom": 0.3,
+      "ann3": 3.68,
+      "yoy": 4.01,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.24,
+      "contribAnn3": 2.94
+     },
+     {
+      "month": "2023-12",
+      "mom": 0.26,
+      "ann3": 3.47,
+      "yoy": 3.93,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.208,
+      "contribAnn3": 2.77
+     },
+     {
+      "month": "2024-01",
+      "mom": 0.36,
+      "ann3": 3.73,
+      "yoy": 3.86,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.288,
+      "contribAnn3": 2.98
+     },
+     {
+      "month": "2024-02",
+      "mom": 0.4,
+      "ann3": 4.12,
+      "yoy": 3.75,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.32,
+      "contribAnn3": 3.29
+     },
+     {
+      "month": "2024-03",
+      "mom": 0.39,
+      "ann3": 4.67,
+      "yoy": 3.8,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.312,
+      "contribAnn3": 3.73
+     },
+     {
+      "month": "2024-04",
+      "mom": 0.27,
+      "ann3": 4.31,
+      "yoy": 3.61,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.216,
+      "contribAnn3": 3.44
+     },
+     {
+      "month": "2024-05",
+      "mom": 0.14,
+      "ann3": 3.25,
+      "yoy": 3.42,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.112,
+      "contribAnn3": 2.6
+     },
+     {
+      "month": "2024-06",
+      "mom": 0.09,
+      "ann3": 2.03,
+      "yoy": 3.27,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.072,
+      "contribAnn3": 1.62
+     },
+     {
+      "month": "2024-07",
+      "mom": 0.17,
+      "ann3": 1.64,
+      "yoy": 3.17,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.136,
+      "contribAnn3": 1.31
+     },
+     {
+      "month": "2024-08",
+      "mom": 0.25,
+      "ann3": 2.1,
+      "yoy": 3.2,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.2,
+      "contribAnn3": 1.68
+     },
+     {
+      "month": "2024-09",
+      "mom": 0.31,
+      "ann3": 2.97,
+      "yoy": 3.31,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.248,
+      "contribAnn3": 2.37
+     },
+     {
+      "month": "2024-10",
+      "mom": 0.31,
+      "ann3": 3.55,
+      "yoy": 3.33,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.248,
+      "contribAnn3": 2.84
+     },
+     {
+      "month": "2024-11",
+      "mom": 0.29,
+      "ann3": 3.69,
+      "yoy": 3.32,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.232,
+      "contribAnn3": 2.95
+     },
+     {
+      "month": "2024-12",
+      "mom": 0.19,
+      "ann3": 3.19,
+      "yoy": 3.24,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.152,
+      "contribAnn3": 2.55
+     },
+     {
+      "month": "2025-01",
+      "mom": 0.43,
+      "ann3": 3.66,
+      "yoy": 3.26,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.344,
+      "contribAnn3": 2.93
+     },
+     {
+      "month": "2025-02",
+      "mom": 0.25,
+      "ann3": 3.53,
+      "yoy": 3.12,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.2,
+      "contribAnn3": 2.82
+     },
+     {
+      "month": "2025-03",
+      "mom": 0.07,
+      "ann3": 3.04,
+      "yoy": 2.79,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.056,
+      "contribAnn3": 2.43
+     },
+     {
+      "month": "2025-04",
+      "mom": 0.24,
+      "ann3": 2.27,
+      "yoy": 2.78,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.192,
+      "contribAnn3": 1.81
+     },
+     {
+      "month": "2025-05",
+      "mom": 0.13,
+      "ann3": 1.77,
+      "yoy": 2.79,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.104,
+      "contribAnn3": 1.41
+     },
+     {
+      "month": "2025-06",
+      "mom": 0.23,
+      "ann3": 2.44,
+      "yoy": 2.93,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.184,
+      "contribAnn3": 1.95
+     },
+     {
+      "month": "2025-07",
+      "mom": 0.31,
+      "ann3": 2.74,
+      "yoy": 3.06,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.248,
+      "contribAnn3": 2.19
+     },
+     {
+      "month": "2025-08",
+      "mom": 0.31,
+      "ann3": 3.48,
+      "yoy": 3.11,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.248,
+      "contribAnn3": 2.78
+     },
+     {
+      "month": "2025-09",
+      "mom": 0.22,
+      "ann3": 3.41,
+      "yoy": 3.02,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.176,
+      "contribAnn3": 2.73
+     },
+     {
+      "month": "2025-11",
+      "mom": null,
+      "ann3": 1.64,
+      "yoy": 2.63,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": null,
+      "contribAnn3": 1.31
+     },
+     {
+      "month": "2025-12",
+      "mom": 0.23,
+      "ann3": 1.7,
+      "yoy": 2.64,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.184,
+      "contribAnn3": 1.36
+     },
+     {
+      "month": "2026-01",
+      "mom": 0.3,
+      "ann3": null,
+      "yoy": 2.5,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.24,
+      "contribAnn3": null
+     },
+     {
+      "month": "2026-02",
+      "mom": 0.22,
+      "ann3": 3.02,
+      "yoy": 2.46,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.176,
+      "contribAnn3": 2.41
+     },
+     {
+      "month": "2026-03",
+      "mom": 0.2,
+      "ann3": 2.86,
+      "yoy": 2.6,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.16,
+      "contribAnn3": 2.29
+     },
+     {
+      "month": "2026-04",
+      "mom": 0.38,
+      "ann3": 3.2,
+      "yoy": 2.75,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.304,
+      "contribAnn3": 2.56
+     },
+     {
+      "month": "2026-05",
+      "mom": 0.21,
+      "ann3": 3.17,
+      "yoy": 2.85,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.168,
+      "contribAnn3": 2.53
+     },
+     {
+      "month": "2026-06",
+      "mom": -0.02,
+      "ann3": 2.29,
+      "yoy": 2.59,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.016,
+      "contribAnn3": 1.83
+     },
+     {
+      "month": "2026-07",
+      "mom": 0.22,
+      "ann3": 1.64,
+      "yoy": 2.48,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.176,
+      "contribAnn3": 1.31
+     },
+     {
+      "month": "2026-08",
+      "mom": 0.29,
+      "ann3": 1.97,
+      "yoy": 2.45,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.232,
+      "contribAnn3": 1.57
+     },
+     {
+      "month": "2026-09",
+      "mom": 0.33,
+      "ann3": 3.41,
+      "yoy": 2.56,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.264,
+      "contribAnn3": 2.73
+     },
+     {
+      "month": "2026-10",
+      "mom": 0.3,
+      "ann3": 3.75,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.24,
+      "contribAnn3": 3.0
+     },
+     {
+      "month": "2026-11",
+      "mom": 0.24,
+      "ann3": 3.56,
+      "yoy": 2.89,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.192,
+      "contribAnn3": 2.85
+     }
+    ]
    },
    {
     "key": "shelter",
@@ -3961,17 +5129,599 @@
     "kind": "cpi",
     "group": "shelter",
     "seasonallyAdjusted": true,
-    "status": "미확인",
-    "asOf": null,
-    "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
+    "status": "정상",
+    "asOf": "2026-11",
+    "weight": 35.625,
+    "latest": {
+     "month": "2026-11",
+     "mom": 0.41,
+     "ann3": 4.5,
+     "ann3Prev": 2.1,
+     "yoy": 3.67,
+     "yoyPrev": 3.04,
+     "trend": "재가속",
+     "inflection": "상승 가속",
+     "contribMom": 0.146,
+     "contribAnn3": 1.6
+    },
+    "trend": "재가속",
+    "inflection": "상승 가속",
     "source": {
      "label": "BLS CPI CUSR0000SAH1",
      "url": "https://www.bls.gov/news.release/cpi.htm"
     },
-    "months": []
+    "months": [
+     {
+      "month": "2022-02",
+      "mom": 0.54,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.192,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-03",
+      "mom": 0.49,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.175,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-04",
+      "mom": 0.53,
+      "ann3": 6.42,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.189,
+      "contribAnn3": 2.29
+     },
+     {
+      "month": "2022-05",
+      "mom": 0.57,
+      "ann3": 6.54,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.203,
+      "contribAnn3": 2.33
+     },
+     {
+      "month": "2022-06",
+      "mom": 0.69,
+      "ann3": 7.38,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.246,
+      "contribAnn3": 2.63
+     },
+     {
+      "month": "2022-07",
+      "mom": 0.59,
+      "ann3": 7.62,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.21,
+      "contribAnn3": 2.71
+     },
+     {
+      "month": "2022-08",
+      "mom": 0.67,
+      "ann3": 8.05,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.239,
+      "contribAnn3": 2.87
+     },
+     {
+      "month": "2022-09",
+      "mom": 0.72,
+      "ann3": 8.16,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.257,
+      "contribAnn3": 2.91
+     },
+     {
+      "month": "2022-10",
+      "mom": 0.77,
+      "ann3": 8.94,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.274,
+      "contribAnn3": 3.18
+     },
+     {
+      "month": "2022-11",
+      "mom": 0.65,
+      "ann3": 8.85,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.232,
+      "contribAnn3": 3.15
+     },
+     {
+      "month": "2022-12",
+      "mom": 0.76,
+      "ann3": 9.04,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.271,
+      "contribAnn3": 3.22
+     },
+     {
+      "month": "2023-01",
+      "mom": 0.67,
+      "ann3": 8.61,
+      "yoy": 7.88,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.239,
+      "contribAnn3": 3.07
+     },
+     {
+      "month": "2023-02",
+      "mom": 0.74,
+      "ann3": 9.0,
+      "yoy": 8.1,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.264,
+      "contribAnn3": 3.21
+     },
+     {
+      "month": "2023-03",
+      "mom": 0.55,
+      "ann3": 8.08,
+      "yoy": 8.18,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.196,
+      "contribAnn3": 2.88
+     },
+     {
+      "month": "2023-04",
+      "mom": 0.46,
+      "ann3": 7.21,
+      "yoy": 8.11,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.164,
+      "contribAnn3": 2.57
+     },
+     {
+      "month": "2023-05",
+      "mom": 0.5,
+      "ann3": 6.22,
+      "yoy": 8.04,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.178,
+      "contribAnn3": 2.22
+     },
+     {
+      "month": "2023-06",
+      "mom": 0.49,
+      "ann3": 5.98,
+      "yoy": 7.83,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.175,
+      "contribAnn3": 2.13
+     },
+     {
+      "month": "2023-07",
+      "mom": 0.46,
+      "ann3": 5.96,
+      "yoy": 7.69,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.164,
+      "contribAnn3": 2.12
+     },
+     {
+      "month": "2023-08",
+      "mom": 0.28,
+      "ann3": 5.0,
+      "yoy": 7.27,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.1,
+      "contribAnn3": 1.78
+     },
+     {
+      "month": "2023-09",
+      "mom": 0.61,
+      "ann3": 5.51,
+      "yoy": 7.15,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.217,
+      "contribAnn3": 1.96
+     },
+     {
+      "month": "2023-10",
+      "mom": 0.39,
+      "ann3": 5.21,
+      "yoy": 6.72,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.139,
+      "contribAnn3": 1.86
+     },
+     {
+      "month": "2023-11",
+      "mom": 0.45,
+      "ann3": 5.95,
+      "yoy": 6.51,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.16,
+      "contribAnn3": 2.12
+     },
+     {
+      "month": "2023-12",
+      "mom": 0.42,
+      "ann3": 5.14,
+      "yoy": 6.15,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.15,
+      "contribAnn3": 1.83
+     },
+     {
+      "month": "2024-01",
+      "mom": 0.56,
+      "ann3": 5.87,
+      "yoy": 6.04,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.2,
+      "contribAnn3": 2.09
+     },
+     {
+      "month": "2024-02",
+      "mom": 0.45,
+      "ann3": 5.84,
+      "yoy": 5.74,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.16,
+      "contribAnn3": 2.08
+     },
+     {
+      "month": "2024-03",
+      "mom": 0.44,
+      "ann3": 5.96,
+      "yoy": 5.65,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.157,
+      "contribAnn3": 2.12
+     },
+     {
+      "month": "2024-04",
+      "mom": 0.35,
+      "ann3": 5.06,
+      "yoy": 5.55,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.125,
+      "contribAnn3": 1.8
+     },
+     {
+      "month": "2024-05",
+      "mom": 0.38,
+      "ann3": 4.76,
+      "yoy": 5.41,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.135,
+      "contribAnn3": 1.7
+     },
+     {
+      "month": "2024-06",
+      "mom": 0.25,
+      "ann3": 3.97,
+      "yoy": 5.16,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.089,
+      "contribAnn3": 1.41
+     },
+     {
+      "month": "2024-07",
+      "mom": 0.36,
+      "ann3": 4.03,
+      "yoy": 5.05,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.128,
+      "contribAnn3": 1.44
+     },
+     {
+      "month": "2024-08",
+      "mom": 0.44,
+      "ann3": 4.29,
+      "yoy": 5.23,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.157,
+      "contribAnn3": 1.53
+     },
+     {
+      "month": "2024-09",
+      "mom": 0.26,
+      "ann3": 4.33,
+      "yoy": 4.85,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.093,
+      "contribAnn3": 1.54
+     },
+     {
+      "month": "2024-10",
+      "mom": 0.44,
+      "ann3": 4.65,
+      "yoy": 4.88,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.157,
+      "contribAnn3": 1.66
+     },
+     {
+      "month": "2024-11",
+      "mom": 0.34,
+      "ann3": 4.25,
+      "yoy": 4.73,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.121,
+      "contribAnn3": 1.51
+     },
+     {
+      "month": "2024-12",
+      "mom": 0.26,
+      "ann3": 4.23,
+      "yoy": 4.57,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.093,
+      "contribAnn3": 1.51
+     },
+     {
+      "month": "2025-01",
+      "mom": 0.35,
+      "ann3": 3.86,
+      "yoy": 4.4,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.125,
+      "contribAnn3": 1.38
+     },
+     {
+      "month": "2025-02",
+      "mom": 0.3,
+      "ann3": 3.66,
+      "yoy": 4.25,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.107,
+      "contribAnn3": 1.3
+     },
+     {
+      "month": "2025-03",
+      "mom": 0.21,
+      "ann3": 3.45,
+      "yoy": 3.99,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.075,
+      "contribAnn3": 1.23
+     },
+     {
+      "month": "2025-04",
+      "mom": 0.34,
+      "ann3": 3.42,
+      "yoy": 3.99,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.121,
+      "contribAnn3": 1.22
+     },
+     {
+      "month": "2025-05",
+      "mom": 0.26,
+      "ann3": 3.27,
+      "yoy": 3.86,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.093,
+      "contribAnn3": 1.16
+     },
+     {
+      "month": "2025-06",
+      "mom": 0.21,
+      "ann3": 3.29,
+      "yoy": 3.8,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.075,
+      "contribAnn3": 1.17
+     },
+     {
+      "month": "2025-07",
+      "mom": 0.23,
+      "ann3": 2.83,
+      "yoy": 3.67,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.082,
+      "contribAnn3": 1.01
+     },
+     {
+      "month": "2025-08",
+      "mom": 0.39,
+      "ann3": 3.37,
+      "yoy": 3.63,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.139,
+      "contribAnn3": 1.2
+     },
+     {
+      "month": "2025-09",
+      "mom": 0.21,
+      "ann3": 3.36,
+      "yoy": 3.58,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.075,
+      "contribAnn3": 1.2
+     },
+     {
+      "month": "2025-11",
+      "mom": null,
+      "ann3": 1.81,
+      "yoy": 3.04,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": null,
+      "contribAnn3": 0.64
+     },
+     {
+      "month": "2025-12",
+      "mom": 0.38,
+      "ann3": 2.53,
+      "yoy": 3.17,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.135,
+      "contribAnn3": 0.9
+     },
+     {
+      "month": "2026-01",
+      "mom": 0.22,
+      "ann3": null,
+      "yoy": 3.02,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.078,
+      "contribAnn3": null
+     },
+     {
+      "month": "2026-02",
+      "mom": 0.23,
+      "ann3": 3.39,
+      "yoy": 2.96,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.082,
+      "contribAnn3": 1.21
+     },
+     {
+      "month": "2026-03",
+      "mom": 0.27,
+      "ann3": 2.91,
+      "yoy": 3.02,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.096,
+      "contribAnn3": 1.04
+     },
+     {
+      "month": "2026-04",
+      "mom": 0.61,
+      "ann3": 4.51,
+      "yoy": 3.3,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.217,
+      "contribAnn3": 1.61
+     },
+     {
+      "month": "2026-05",
+      "mom": 0.32,
+      "ann3": 4.87,
+      "yoy": 3.37,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.114,
+      "contribAnn3": 1.73
+     },
+     {
+      "month": "2026-06",
+      "mom": 0.12,
+      "ann3": 4.25,
+      "yoy": 3.28,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.043,
+      "contribAnn3": 1.51
+     },
+     {
+      "month": "2026-07",
+      "mom": 0.14,
+      "ann3": 2.32,
+      "yoy": 3.18,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.05,
+      "contribAnn3": 0.83
+     },
+     {
+      "month": "2026-08",
+      "mom": 0.26,
+      "ann3": 2.1,
+      "yoy": 3.04,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.093,
+      "contribAnn3": 0.75
+     },
+     {
+      "month": "2026-09",
+      "mom": 0.39,
+      "ann3": 3.22,
+      "yoy": 3.22,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.139,
+      "contribAnn3": 1.15
+     },
+     {
+      "month": "2026-10",
+      "mom": 0.3,
+      "ann3": 3.9,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.107,
+      "contribAnn3": 1.39
+     },
+     {
+      "month": "2026-11",
+      "mom": 0.41,
+      "ann3": 4.5,
+      "yoy": 3.67,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.146,
+      "contribAnn3": 1.6
+     }
+    ]
    },
    {
     "key": "energy",
@@ -3979,35 +5729,1199 @@
     "kind": "cpi",
     "group": "energy",
     "seasonallyAdjusted": true,
-    "status": "미확인",
-    "asOf": null,
-    "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
+    "status": "정상",
+    "asOf": "2026-11",
+    "weight": 6.383,
+    "latest": {
+     "month": "2026-11",
+     "mom": -4.56,
+     "ann3": 4.49,
+     "ann3Prev": -19.11,
+     "yoy": 13.92,
+     "yoyPrev": 16.28,
+     "trend": "혼재",
+     "inflection": "재상승",
+     "contribMom": -0.291,
+     "contribAnn3": 0.29
+    },
+    "trend": "혼재",
+    "inflection": "재상승",
     "source": {
      "label": "BLS CPI CUSR0000SA0E",
      "url": "https://www.bls.gov/news.release/cpi.htm"
     },
-    "months": []
+    "months": [
+     {
+      "month": "2022-02",
+      "mom": 1.9,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.121,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-03",
+      "mom": 10.09,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.644,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-04",
+      "mom": -2.52,
+      "ann3": 42.99,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": -0.161,
+      "contribAnn3": 2.74
+     },
+     {
+      "month": "2022-05",
+      "mom": 4.6,
+      "ann3": 58.77,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.294,
+      "contribAnn3": 3.75
+     },
+     {
+      "month": "2022-06",
+      "mom": 6.93,
+      "ann3": 41.29,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.442,
+      "contribAnn3": 2.64
+     },
+     {
+      "month": "2022-07",
+      "mom": -4.88,
+      "ann3": 28.13,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.311,
+      "contribAnn3": 1.8
+     },
+     {
+      "month": "2022-08",
+      "mom": -5.09,
+      "ann3": -13.17,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.325,
+      "contribAnn3": -0.84
+     },
+     {
+      "month": "2022-09",
+      "mom": -1.42,
+      "ann3": -37.26,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.091,
+      "contribAnn3": -2.38
+     },
+     {
+      "month": "2022-10",
+      "mom": 1.99,
+      "ann3": -17.1,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": 0.127,
+      "contribAnn3": -1.09
+     },
+     {
+      "month": "2022-11",
+      "mom": -0.61,
+      "ann3": -0.3,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": -0.039,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2022-12",
+      "mom": -3.95,
+      "ann3": -10.16,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": -0.252,
+      "contribAnn3": -0.65
+     },
+     {
+      "month": "2023-01",
+      "mom": 2.2,
+      "ann3": -9.42,
+      "yoy": 8.7,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": 0.14,
+      "contribAnn3": -0.6
+     },
+     {
+      "month": "2023-02",
+      "mom": -1.34,
+      "ann3": -12.03,
+      "yoy": 5.19,
+      "trend": "미확인",
+      "inflection": "하락 지속",
+      "contribMom": -0.086,
+      "contribAnn3": -0.77
+     },
+     {
+      "month": "2023-03",
+      "mom": -2.02,
+      "ann3": -4.75,
+      "yoy": -6.42,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": -0.129,
+      "contribAnn3": -0.3
+     },
+     {
+      "month": "2023-04",
+      "mom": -0.71,
+      "ann3": -15.13,
+      "yoy": -5.06,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.045,
+      "contribAnn3": -0.97
+     },
+     {
+      "month": "2023-05",
+      "mom": -2.35,
+      "ann3": -18.54,
+      "yoy": -11.66,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.15,
+      "contribAnn3": -1.18
+     },
+     {
+      "month": "2023-06",
+      "mom": 0.52,
+      "ann3": -9.74,
+      "yoy": -16.74,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": 0.033,
+      "contribAnn3": -0.62
+     },
+     {
+      "month": "2023-07",
+      "mom": -0.06,
+      "ann3": -7.35,
+      "yoy": -12.47,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.004,
+      "contribAnn3": -0.47
+     },
+     {
+      "month": "2023-08",
+      "mom": 4.27,
+      "ann3": 20.41,
+      "yoy": -3.62,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.273,
+      "contribAnn3": 1.3
+     },
+     {
+      "month": "2023-09",
+      "mom": 1.85,
+      "ann3": 26.89,
+      "yoy": -0.45,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.118,
+      "contribAnn3": 1.72
+     },
+     {
+      "month": "2023-10",
+      "mom": -2.0,
+      "ann3": 17.3,
+      "yoy": -4.53,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.128,
+      "contribAnn3": 1.1
+     },
+     {
+      "month": "2023-11",
+      "mom": -1.61,
+      "ann3": -7.0,
+      "yoy": -5.44,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.103,
+      "contribAnn3": -0.45
+     },
+     {
+      "month": "2023-12",
+      "mom": -0.49,
+      "ann3": -15.25,
+      "yoy": -2.02,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.031,
+      "contribAnn3": -0.97
+     },
+     {
+      "month": "2024-01",
+      "mom": -0.29,
+      "ann3": -9.17,
+      "yoy": -4.56,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.019,
+      "contribAnn3": -0.59
+     },
+     {
+      "month": "2024-02",
+      "mom": 1.21,
+      "ann3": 1.69,
+      "yoy": -1.9,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.077,
+      "contribAnn3": 0.11
+     },
+     {
+      "month": "2024-03",
+      "mom": 1.89,
+      "ann3": 11.78,
+      "yoy": 2.12,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.121,
+      "contribAnn3": 0.75
+     },
+     {
+      "month": "2024-04",
+      "mom": -0.37,
+      "ann3": 11.4,
+      "yoy": 2.61,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.024,
+      "contribAnn3": 0.73
+     },
+     {
+      "month": "2024-05",
+      "mom": -1.2,
+      "ann3": 1.18,
+      "yoy": 3.69,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.077,
+      "contribAnn3": 0.08
+     },
+     {
+      "month": "2024-06",
+      "mom": -2.07,
+      "ann3": -13.65,
+      "yoy": 0.99,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.132,
+      "contribAnn3": -0.87
+     },
+     {
+      "month": "2024-07",
+      "mom": 0.0,
+      "ann3": -12.35,
+      "yoy": 1.07,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.0,
+      "contribAnn3": -0.79
+     },
+     {
+      "month": "2024-08",
+      "mom": -0.93,
+      "ann3": -11.39,
+      "yoy": -3.98,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.059,
+      "contribAnn3": -0.73
+     },
+     {
+      "month": "2024-09",
+      "mom": -1.1,
+      "ann3": -7.81,
+      "yoy": -6.85,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.07,
+      "contribAnn3": -0.5
+     },
+     {
+      "month": "2024-10",
+      "mom": 0.12,
+      "ann3": -7.38,
+      "yoy": -4.86,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": 0.008,
+      "contribAnn3": -0.47
+     },
+     {
+      "month": "2024-11",
+      "mom": 0.1,
+      "ann3": -3.47,
+      "yoy": -3.18,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": 0.006,
+      "contribAnn3": -0.22
+     },
+     {
+      "month": "2024-12",
+      "mom": 2.4,
+      "ann3": 10.91,
+      "yoy": -0.52,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.153,
+      "contribAnn3": 0.7
+     },
+     {
+      "month": "2025-01",
+      "mom": 0.87,
+      "ann3": 14.29,
+      "yoy": 0.97,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.056,
+      "contribAnn3": 0.91
+     },
+     {
+      "month": "2025-02",
+      "mom": -0.06,
+      "ann3": 13.54,
+      "yoy": -0.17,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.004,
+      "contribAnn3": 0.86
+     },
+     {
+      "month": "2025-03",
+      "mom": -1.13,
+      "ann3": -1.31,
+      "yoy": -3.25,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.072,
+      "contribAnn3": -0.08
+     },
+     {
+      "month": "2025-04",
+      "mom": -0.56,
+      "ann3": -6.8,
+      "yoy": -3.74,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.036,
+      "contribAnn3": -0.43
+     },
+     {
+      "month": "2025-05",
+      "mom": -0.71,
+      "ann3": -9.19,
+      "yoy": -3.46,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.045,
+      "contribAnn3": -0.59
+     },
+     {
+      "month": "2025-06",
+      "mom": 0.43,
+      "ann3": -3.33,
+      "yoy": -0.83,
+      "trend": "혼재",
+      "inflection": "하락 지속",
+      "contribMom": 0.027,
+      "contribAnn3": -0.21
+     },
+     {
+      "month": "2025-07",
+      "mom": -0.62,
+      "ann3": -3.55,
+      "yoy": -1.55,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": -0.04,
+      "contribAnn3": -0.23
+     },
+     {
+      "month": "2025-08",
+      "mom": 0.69,
+      "ann3": 1.99,
+      "yoy": 0.22,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.044,
+      "contribAnn3": 0.13
+     },
+     {
+      "month": "2025-09",
+      "mom": 1.43,
+      "ann3": 6.13,
+      "yoy": 2.85,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.091,
+      "contribAnn3": 0.39
+     },
+     {
+      "month": "2025-11",
+      "mom": null,
+      "ann3": 11.94,
+      "yoy": 4.24,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": null,
+      "contribAnn3": 0.76
+     },
+     {
+      "month": "2025-12",
+      "mom": 0.34,
+      "ann3": 7.2,
+      "yoy": 2.3,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.022,
+      "contribAnn3": 0.46
+     },
+     {
+      "month": "2026-01",
+      "mom": -1.47,
+      "ann3": null,
+      "yoy": -0.14,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": -0.094,
+      "contribAnn3": null
+     },
+     {
+      "month": "2026-02",
+      "mom": 0.63,
+      "ann3": -1.99,
+      "yoy": 0.48,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.04,
+      "contribAnn3": -0.13
+     },
+     {
+      "month": "2026-03",
+      "mom": 10.87,
+      "ann3": 46.1,
+      "yoy": 12.53,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.694,
+      "contribAnn3": 2.94
+     },
+     {
+      "month": "2026-04",
+      "mom": 3.81,
+      "ann3": 79.98,
+      "yoy": 17.87,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.243,
+      "contribAnn3": 5.11
+     },
+     {
+      "month": "2026-05",
+      "mom": 3.88,
+      "ann3": 104.38,
+      "yoy": 23.54,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.248,
+      "contribAnn3": 6.66
+     },
+     {
+      "month": "2026-06",
+      "mom": -5.71,
+      "ann3": 6.89,
+      "yoy": 15.7,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.364,
+      "contribAnn3": 0.44
+     },
+     {
+      "month": "2026-07",
+      "mom": -1.48,
+      "ann3": -13.3,
+      "yoy": 14.73,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.094,
+      "contribAnn3": -0.85
+     },
+     {
+      "month": "2026-08",
+      "mom": 2.1,
+      "ann3": -19.11,
+      "yoy": 16.28,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.134,
+      "contribAnn3": -1.22
+     },
+     {
+      "month": "2026-09",
+      "mom": 5.2,
+      "ann3": 25.33,
+      "yoy": 20.45,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.332,
+      "contribAnn3": 1.62
+     },
+     {
+      "month": "2026-10",
+      "mom": 0.7,
+      "ann3": 36.82,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "재상승",
+      "contribMom": 0.045,
+      "contribAnn3": 2.35
+     },
+     {
+      "month": "2026-11",
+      "mom": -4.56,
+      "ann3": 4.49,
+      "yoy": 13.92,
+      "trend": "혼재",
+      "inflection": "재상승",
+      "contribMom": -0.291,
+      "contribAnn3": 0.29
+     }
+    ]
    },
    {
     "key": "energyCommodities",
     "label": "에너지 상품 CPI(차량 연료·연료유)",
     "kind": "cpi",
     "group": "refined",
-    "seasonallyAdjusted": null,
-    "status": "미확인",
-    "asOf": null,
-    "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
+    "seasonallyAdjusted": true,
+    "status": "정상",
+    "asOf": "2026-11",
+    "weight": 3.12,
+    "latest": {
+     "month": "2026-11",
+     "mom": -8.07,
+     "ann3": 5.33,
+     "ann3Prev": -29.57,
+     "yoy": 23.76,
+     "yoyPrev": 27.98,
+     "trend": "혼재",
+     "inflection": "재상승",
+     "contribMom": -0.252,
+     "contribAnn3": 0.17
+    },
+    "trend": "혼재",
+    "inflection": "재상승",
     "source": {
-     "label": "BLS CPI",
+     "label": "BLS CPI CUSR0000SACE",
      "url": "https://www.bls.gov/news.release/cpi.htm"
     },
-    "months": []
+    "months": [
+     {
+      "month": "2022-02",
+      "mom": 3.45,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.108,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-03",
+      "mom": 16.41,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.512,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-04",
+      "mom": -5.48,
+      "ann3": 67.84,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": -0.171,
+      "contribAnn3": 2.12
+     },
+     {
+      "month": "2022-05",
+      "mom": 5.73,
+      "ann3": 83.13,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.179,
+      "contribAnn3": 2.59
+     },
+     {
+      "month": "2022-06",
+      "mom": 9.64,
+      "ann3": 44.11,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.301,
+      "contribAnn3": 1.38
+     },
+     {
+      "month": "2022-07",
+      "mom": -8.32,
+      "ann3": 27.55,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.26,
+      "contribAnn3": 0.86
+     },
+     {
+      "month": "2022-08",
+      "mom": -10.22,
+      "ann3": -33.7,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.319,
+      "contribAnn3": -1.05
+     },
+     {
+      "month": "2022-09",
+      "mom": -3.57,
+      "ann3": -60.33,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.111,
+      "contribAnn3": -1.88
+     },
+     {
+      "month": "2022-10",
+      "mom": 4.56,
+      "ann3": -32.87,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": 0.142,
+      "contribAnn3": -1.03
+     },
+     {
+      "month": "2022-11",
+      "mom": -0.03,
+      "ann3": 3.23,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "재상승",
+      "contribMom": -0.001,
+      "contribAnn3": 0.1
+     },
+     {
+      "month": "2022-12",
+      "mom": -8.21,
+      "ann3": -15.23,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": -0.256,
+      "contribAnn3": -0.48
+     },
+     {
+      "month": "2023-01",
+      "mom": 2.11,
+      "ann3": -22.89,
+      "yoy": 2.75,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": 0.066,
+      "contribAnn3": -0.71
+     },
+     {
+      "month": "2023-02",
+      "mom": -0.72,
+      "ann3": -25.01,
+      "yoy": -1.35,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.022,
+      "contribAnn3": -0.78
+     },
+     {
+      "month": "2023-03",
+      "mom": -2.15,
+      "ann3": -3.16,
+      "yoy": -17.03,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": -0.067,
+      "contribAnn3": -0.1
+     },
+     {
+      "month": "2023-04",
+      "mom": -0.33,
+      "ann3": -12.1,
+      "yoy": -12.61,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.01,
+      "contribAnn3": -0.38
+     },
+     {
+      "month": "2023-05",
+      "mom": -3.42,
+      "ann3": -21.27,
+      "yoy": -20.44,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.107,
+      "contribAnn3": -0.66
+     },
+     {
+      "month": "2023-06",
+      "mom": 0.72,
+      "ann3": -11.62,
+      "yoy": -26.81,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": 0.022,
+      "contribAnn3": -0.36
+     },
+     {
+      "month": "2023-07",
+      "mom": -0.3,
+      "ann3": -11.51,
+      "yoy": -20.29,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.009,
+      "contribAnn3": -0.36
+     },
+     {
+      "month": "2023-08",
+      "mom": 7.8,
+      "ann3": 37.32,
+      "yoy": -4.2,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.243,
+      "contribAnn3": 1.16
+     },
+     {
+      "month": "2023-09",
+      "mom": 3.05,
+      "ann3": 50.48,
+      "yoy": 2.2,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.095,
+      "contribAnn3": 1.57
+     },
+     {
+      "month": "2023-10",
+      "mom": -3.85,
+      "ann3": 30.16,
+      "yoy": -6.23,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.12,
+      "contribAnn3": 0.94
+     },
+     {
+      "month": "2023-11",
+      "mom": -3.93,
+      "ann3": -17.88,
+      "yoy": -9.79,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.123,
+      "contribAnn3": -0.56
+     },
+     {
+      "month": "2023-12",
+      "mom": -1.26,
+      "ann3": -30.79,
+      "yoy": -2.91,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.039,
+      "contribAnn3": -0.96
+     },
+     {
+      "month": "2024-01",
+      "mom": -2.03,
+      "ann3": -25.4,
+      "yoy": -6.88,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.063,
+      "contribAnn3": -0.79
+     },
+     {
+      "month": "2024-02",
+      "mom": 1.92,
+      "ann3": -5.51,
+      "yoy": -4.17,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": 0.06,
+      "contribAnn3": -0.17
+     },
+     {
+      "month": "2024-03",
+      "mom": 2.98,
+      "ann3": 11.8,
+      "yoy": 0.87,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.093,
+      "contribAnn3": 0.37
+     },
+     {
+      "month": "2024-04",
+      "mom": -0.13,
+      "ann3": 20.72,
+      "yoy": 1.08,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.004,
+      "contribAnn3": 0.65
+     },
+     {
+      "month": "2024-05",
+      "mom": -2.1,
+      "ann3": 2.75,
+      "yoy": 2.16,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.066,
+      "contribAnn3": 0.09
+     },
+     {
+      "month": "2024-06",
+      "mom": -3.73,
+      "ann3": -21.53,
+      "yoy": -2.24,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.116,
+      "contribAnn3": -0.67
+     },
+     {
+      "month": "2024-07",
+      "mom": -0.09,
+      "ann3": -21.39,
+      "yoy": -2.03,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.003,
+      "contribAnn3": -0.67
+     },
+     {
+      "month": "2024-08",
+      "mom": -1.23,
+      "ann3": -18.53,
+      "yoy": -10.12,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.038,
+      "contribAnn3": -0.58
+     },
+     {
+      "month": "2024-09",
+      "mom": -2.72,
+      "ann3": -15.06,
+      "yoy": -15.29,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.085,
+      "contribAnn3": -0.47
+     },
+     {
+      "month": "2024-10",
+      "mom": -0.5,
+      "ann3": -16.45,
+      "yoy": -12.4,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.016,
+      "contribAnn3": -0.51
+     },
+     {
+      "month": "2024-11",
+      "mom": 0.29,
+      "ann3": -11.22,
+      "yoy": -8.49,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": 0.009,
+      "contribAnn3": -0.35
+     },
+     {
+      "month": "2024-12",
+      "mom": 3.86,
+      "ann3": 15.37,
+      "yoy": -3.87,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.12,
+      "contribAnn3": 0.48
+     },
+     {
+      "month": "2025-01",
+      "mom": 1.33,
+      "ann3": 24.1,
+      "yoy": -0.47,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.041,
+      "contribAnn3": 0.75
+     },
+     {
+      "month": "2025-02",
+      "mom": -1.1,
+      "ann3": 17.39,
+      "yoy": -3.18,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.034,
+      "contribAnn3": 0.54
+     },
+     {
+      "month": "2025-03",
+      "mom": -3.68,
+      "ann3": -13.16,
+      "yoy": -9.5,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.115,
+      "contribAnn3": -0.41
+     },
+     {
+      "month": "2025-04",
+      "mom": -2.4,
+      "ann3": -25.26,
+      "yoy": -11.51,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.075,
+      "contribAnn3": -0.79
+     },
+     {
+      "month": "2025-05",
+      "mom": -1.91,
+      "ann3": -27.71,
+      "yoy": -11.58,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.06,
+      "contribAnn3": -0.86
+     },
+     {
+      "month": "2025-06",
+      "mom": 0.17,
+      "ann3": -15.45,
+      "yoy": -7.95,
+      "trend": "혼재",
+      "inflection": "하락 지속",
+      "contribMom": 0.005,
+      "contribAnn3": -0.48
+     },
+     {
+      "month": "2025-07",
+      "mom": -1.1,
+      "ann3": -10.87,
+      "yoy": -8.96,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": -0.034,
+      "contribAnn3": -0.34
+     },
+     {
+      "month": "2025-08",
+      "mom": 1.58,
+      "ann3": 2.55,
+      "yoy": -6.22,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.049,
+      "contribAnn3": 0.08
+     },
+     {
+      "month": "2025-09",
+      "mom": 3.41,
+      "ann3": 16.49,
+      "yoy": -0.37,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.106,
+      "contribAnn3": 0.51
+     },
+     {
+      "month": "2025-11",
+      "mom": null,
+      "ann3": 20.46,
+      "yoy": 1.19,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": null,
+      "contribAnn3": 0.64
+     },
+     {
+      "month": "2025-12",
+      "mom": -0.31,
+      "ann3": 4.03,
+      "yoy": -3.01,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.01,
+      "contribAnn3": 0.13
+     },
+     {
+      "month": "2026-01",
+      "mom": -3.26,
+      "ann3": null,
+      "yoy": -7.29,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": -0.102,
+      "contribAnn3": null
+     },
+     {
+      "month": "2026-02",
+      "mom": 1.1,
+      "ann3": -9.61,
+      "yoy": -5.2,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.034,
+      "contribAnn3": -0.3
+     },
+     {
+      "month": "2026-03",
+      "mom": 21.35,
+      "ann3": 98.46,
+      "yoy": 19.41,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.666,
+      "contribAnn3": 3.07
+     },
+     {
+      "month": "2026-04",
+      "mom": 5.62,
+      "ann3": 181.96,
+      "yoy": 29.23,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.175,
+      "contribAnn3": 5.68
+     },
+     {
+      "month": "2026-05",
+      "mom": 6.7,
+      "ann3": 249.7,
+      "yoy": 40.61,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.209,
+      "contribAnn3": 7.79
+     },
+     {
+      "month": "2026-06",
+      "mom": -9.48,
+      "ann3": 8.3,
+      "yoy": 27.06,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.296,
+      "contribAnn3": 0.26
+     },
+     {
+      "month": "2026-07",
+      "mom": -2.92,
+      "ann3": -22.7,
+      "yoy": 24.73,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.091,
+      "contribAnn3": -0.71
+     },
+     {
+      "month": "2026-08",
+      "mom": 4.24,
+      "ann3": -29.57,
+      "yoy": 27.98,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.132,
+      "contribAnn3": -0.92
+     },
+     {
+      "month": "2026-09",
+      "mom": 9.32,
+      "ann3": 49.8,
+      "yoy": 35.28,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.291,
+      "contribAnn3": 1.55
+     },
+     {
+      "month": "2026-10",
+      "mom": 0.81,
+      "ann3": 74.15,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "재상승",
+      "contribMom": 0.025,
+      "contribAnn3": 2.31
+     },
+     {
+      "month": "2026-11",
+      "mom": -8.07,
+      "ann3": 5.33,
+      "yoy": 23.76,
+      "trend": "혼재",
+      "inflection": "재상승",
+      "contribMom": -0.252,
+      "contribAnn3": 0.17
+     }
+    ]
    },
    {
     "key": "gasoline",
@@ -4015,17 +6929,609 @@
     "kind": "cpi",
     "group": "refined",
     "seasonallyAdjusted": true,
-    "status": "미확인",
-    "asOf": null,
-    "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
+    "status": "정상",
+    "asOf": "2026-11",
+    "weight": 2.895,
+    "latest": {
+     "month": "2026-11",
+     "mom": -8.58,
+     "ann3": 3.09,
+     "ann3Prev": -30.96,
+     "yoy": 22.23,
+     "yoyPrev": 27.4,
+     "trend": "혼재",
+     "inflection": "재상승",
+     "contribMom": -0.248,
+     "contribAnn3": 0.09
+    },
+    "trend": "혼재",
+    "inflection": "재상승",
     "source": {
      "label": "BLS CPI CUSR0000SETB01",
      "url": "https://www.bls.gov/news.release/cpi.htm"
     },
-    "months": []
+    "months": [
+     {
+      "month": "2022-02",
+      "mom": 3.34,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.097,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-03",
+      "mom": 16.28,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.471,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-04",
+      "mom": -6.12,
+      "ann3": 61.92,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": -0.177,
+      "contribAnn3": 1.79
+     },
+     {
+      "month": "2022-05",
+      "mom": 5.21,
+      "ann3": 73.98,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.151,
+      "contribAnn3": 2.14
+     },
+     {
+      "month": "2022-06",
+      "mom": 10.32,
+      "ann3": 41.0,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.299,
+      "contribAnn3": 1.19
+     },
+     {
+      "month": "2022-07",
+      "mom": -8.36,
+      "ann3": 27.99,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.242,
+      "contribAnn3": 0.81
+     },
+     {
+      "month": "2022-08",
+      "mom": -10.68,
+      "ann3": -33.5,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.309,
+      "contribAnn3": -0.97
+     },
+     {
+      "month": "2022-09",
+      "mom": -3.72,
+      "ann3": -61.43,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.108,
+      "contribAnn3": -1.78
+     },
+     {
+      "month": "2022-10",
+      "mom": 4.46,
+      "ann3": -34.87,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": 0.129,
+      "contribAnn3": -1.01
+     },
+     {
+      "month": "2022-11",
+      "mom": -0.29,
+      "ann3": 1.13,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "재상승",
+      "contribMom": -0.008,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2022-12",
+      "mom": -8.08,
+      "ann3": -15.99,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": -0.234,
+      "contribAnn3": -0.46
+     },
+     {
+      "month": "2023-01",
+      "mom": 2.68,
+      "ann3": -21.58,
+      "yoy": 1.5,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": 0.078,
+      "contribAnn3": -0.62
+     },
+     {
+      "month": "2023-02",
+      "mom": -0.33,
+      "ann3": -21.7,
+      "yoy": -2.02,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.01,
+      "contribAnn3": -0.63
+     },
+     {
+      "month": "2023-03",
+      "mom": -2.07,
+      "ann3": 0.89,
+      "yoy": -17.42,
+      "trend": "미확인",
+      "inflection": "재상승",
+      "contribMom": -0.06,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2023-04",
+      "mom": -0.12,
+      "ann3": -9.67,
+      "yoy": -12.22,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.003,
+      "contribAnn3": -0.28
+     },
+     {
+      "month": "2023-05",
+      "mom": -3.42,
+      "ann3": -20.35,
+      "yoy": -19.72,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.099,
+      "contribAnn3": -0.59
+     },
+     {
+      "month": "2023-06",
+      "mom": 0.87,
+      "ann3": -10.35,
+      "yoy": -26.48,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.025,
+      "contribAnn3": -0.3
+     },
+     {
+      "month": "2023-07",
+      "mom": -0.27,
+      "ann3": -10.88,
+      "yoy": -19.87,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.008,
+      "contribAnn3": -0.31
+     },
+     {
+      "month": "2023-08",
+      "mom": 7.68,
+      "ann3": 37.68,
+      "yoy": -3.33,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.222,
+      "contribAnn3": 1.09
+     },
+     {
+      "month": "2023-09",
+      "mom": 2.79,
+      "ann3": 48.48,
+      "yoy": 3.03,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.081,
+      "contribAnn3": 1.4
+     },
+     {
+      "month": "2023-10",
+      "mom": -3.74,
+      "ann3": 28.86,
+      "yoy": -5.31,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.108,
+      "contribAnn3": 0.84
+     },
+     {
+      "month": "2023-11",
+      "mom": -4.24,
+      "ann3": -19.4,
+      "yoy": -8.89,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.123,
+      "contribAnn3": -0.56
+     },
+     {
+      "month": "2023-12",
+      "mom": -1.11,
+      "ann3": -30.94,
+      "yoy": -1.91,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.032,
+      "contribAnn3": -0.9
+     },
+     {
+      "month": "2024-01",
+      "mom": -2.03,
+      "ann3": -25.92,
+      "yoy": -6.36,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.059,
+      "contribAnn3": -0.75
+     },
+     {
+      "month": "2024-02",
+      "mom": 2.03,
+      "ann3": -4.53,
+      "yoy": -3.95,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": 0.059,
+      "contribAnn3": -0.13
+     },
+     {
+      "month": "2024-03",
+      "mom": 3.26,
+      "ann3": 13.47,
+      "yoy": 1.27,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.094,
+      "contribAnn3": 0.39
+     },
+     {
+      "month": "2024-04",
+      "mom": -0.1,
+      "ann3": 22.67,
+      "yoy": 1.24,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.003,
+      "contribAnn3": 0.66
+     },
+     {
+      "month": "2024-05",
+      "mom": -2.18,
+      "ann3": 3.65,
+      "yoy": 2.19,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.063,
+      "contribAnn3": 0.11
+     },
+     {
+      "month": "2024-06",
+      "mom": -3.85,
+      "ann3": -22.06,
+      "yoy": -2.46,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.111,
+      "contribAnn3": -0.64
+     },
+     {
+      "month": "2024-07",
+      "mom": -0.04,
+      "ann3": -21.86,
+      "yoy": -2.25,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.001,
+      "contribAnn3": -0.63
+     },
+     {
+      "month": "2024-08",
+      "mom": -1.28,
+      "ann3": -18.94,
+      "yoy": -10.26,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.037,
+      "contribAnn3": -0.55
+     },
+     {
+      "month": "2024-09",
+      "mom": -2.83,
+      "ann3": -15.45,
+      "yoy": -15.28,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.082,
+      "contribAnn3": -0.45
+     },
+     {
+      "month": "2024-10",
+      "mom": -0.17,
+      "ann3": -15.88,
+      "yoy": -12.23,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.005,
+      "contribAnn3": -0.46
+     },
+     {
+      "month": "2024-11",
+      "mom": 0.12,
+      "ann3": -10.99,
+      "yoy": -8.07,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": 0.003,
+      "contribAnn3": -0.32
+     },
+     {
+      "month": "2024-12",
+      "mom": 3.98,
+      "ann3": 16.69,
+      "yoy": -3.43,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.115,
+      "contribAnn3": 0.48
+     },
+     {
+      "month": "2025-01",
+      "mom": 1.24,
+      "ann3": 23.39,
+      "yoy": -0.17,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.036,
+      "contribAnn3": 0.68
+     },
+     {
+      "month": "2025-02",
+      "mom": -1.2,
+      "ann3": 17.01,
+      "yoy": -3.09,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.035,
+      "contribAnn3": 0.49
+     },
+     {
+      "month": "2025-03",
+      "mom": -3.79,
+      "ann3": -14.22,
+      "yoy": -9.77,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.11,
+      "contribAnn3": -0.41
+     },
+     {
+      "month": "2025-04",
+      "mom": -2.37,
+      "ann3": -25.79,
+      "yoy": -11.76,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.069,
+      "contribAnn3": -0.75
+     },
+     {
+      "month": "2025-05",
+      "mom": -2.13,
+      "ann3": -28.56,
+      "yoy": -11.95,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.062,
+      "contribAnn3": -0.83
+     },
+     {
+      "month": "2025-06",
+      "mom": 0.1,
+      "ann3": -16.29,
+      "yoy": -8.29,
+      "trend": "혼재",
+      "inflection": "하락 지속",
+      "contribMom": 0.003,
+      "contribAnn3": -0.47
+     },
+     {
+      "month": "2025-07",
+      "mom": -1.23,
+      "ann3": -12.33,
+      "yoy": -9.46,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": -0.036,
+      "contribAnn3": -0.36
+     },
+     {
+      "month": "2025-08",
+      "mom": 1.64,
+      "ann3": 2.0,
+      "yoy": -6.63,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.047,
+      "contribAnn3": 0.06
+     },
+     {
+      "month": "2025-09",
+      "mom": 3.59,
+      "ann3": 16.98,
+      "yoy": -0.52,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.104,
+      "contribAnn3": 0.49
+     },
+     {
+      "month": "2025-10",
+      "mom": -1.31,
+      "ann3": 16.63,
+      "yoy": -1.68,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.038,
+      "contribAnn3": 0.48
+     },
+     {
+      "month": "2025-11",
+      "mom": 2.73,
+      "ann3": 21.71,
+      "yoy": 0.94,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.079,
+      "contribAnn3": 0.63
+     },
+     {
+      "month": "2025-12",
+      "mom": -0.34,
+      "ann3": 4.26,
+      "yoy": -3.4,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.01,
+      "contribAnn3": 0.12
+     },
+     {
+      "month": "2026-01",
+      "mom": -3.19,
+      "ann3": -3.48,
+      "yoy": -7.49,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.092,
+      "contribAnn3": -0.1
+     },
+     {
+      "month": "2026-02",
+      "mom": 0.8,
+      "ann3": -10.53,
+      "yoy": -5.62,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.023,
+      "contribAnn3": -0.3
+     },
+     {
+      "month": "2026-03",
+      "mom": 21.23,
+      "ann3": 95.86,
+      "yoy": 18.92,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.615,
+      "contribAnn3": 2.78
+     },
+     {
+      "month": "2026-04",
+      "mom": 5.44,
+      "ann3": 175.59,
+      "yoy": 28.42,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.157,
+      "contribAnn3": 5.08
+     },
+     {
+      "month": "2026-05",
+      "mom": 7.04,
+      "ann3": 250.45,
+      "yoy": 40.46,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.204,
+      "contribAnn3": 7.25
+     },
+     {
+      "month": "2026-06",
+      "mom": -9.69,
+      "ann3": 7.95,
+      "yoy": 26.72,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.281,
+      "contribAnn3": 0.23
+     },
+     {
+      "month": "2026-07",
+      "mom": -2.86,
+      "ann3": -22.21,
+      "yoy": 24.64,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.083,
+      "contribAnn3": -0.64
+     },
+     {
+      "month": "2026-08",
+      "mom": 3.9,
+      "ann3": -30.96,
+      "yoy": 27.4,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.113,
+      "contribAnn3": -0.9
+     },
+     {
+      "month": "2026-09",
+      "mom": 9.09,
+      "ann3": 47.0,
+      "yoy": 34.17,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.263,
+      "contribAnn3": 1.36
+     },
+     {
+      "month": "2026-10",
+      "mom": 1.04,
+      "ann3": 72.03,
+      "yoy": 37.36,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.03,
+      "contribAnn3": 2.09
+     },
+     {
+      "month": "2026-11",
+      "mom": -8.58,
+      "ann3": 3.09,
+      "yoy": 22.23,
+      "trend": "혼재",
+      "inflection": "재상승",
+      "contribMom": -0.248,
+      "contribAnn3": 0.09
+     }
+    ]
    },
    {
     "key": "fuelOil",
@@ -4033,17 +7539,599 @@
     "kind": "cpi",
     "group": "refined",
     "seasonallyAdjusted": true,
-    "status": "미확인",
-    "asOf": null,
-    "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
+    "status": "정상",
+    "asOf": "2026-11",
+    "weight": 0.083,
+    "latest": {
+     "month": "2026-11",
+     "mom": -12.03,
+     "ann3": 14.7,
+     "ann3Prev": -6.28,
+     "yoy": 51.94,
+     "yoyPrev": 52.04,
+     "trend": "혼재",
+     "inflection": "재상승",
+     "contribMom": -0.01,
+     "contribAnn3": 0.01
+    },
+    "trend": "혼재",
+    "inflection": "재상승",
     "source": {
      "label": "BLS CPI CUSR0000SEHE01",
      "url": "https://www.bls.gov/news.release/cpi.htm"
     },
-    "months": []
+    "months": [
+     {
+      "month": "2022-02",
+      "mom": 6.3,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.005,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-03",
+      "mom": 24.29,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.02,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-04",
+      "mom": 4.85,
+      "ann3": 268.12,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.004,
+      "contribAnn3": 0.22
+     },
+     {
+      "month": "2022-05",
+      "mom": 20.38,
+      "ann3": 505.51,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.017,
+      "contribAnn3": 0.42
+     },
+     {
+      "month": "2022-06",
+      "mom": -0.58,
+      "ann3": 147.91,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": -0.0,
+      "contribAnn3": 0.12
+     },
+     {
+      "month": "2022-07",
+      "mom": -13.03,
+      "ann3": 17.39,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.011,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2022-08",
+      "mom": -3.73,
+      "ann3": -51.99,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.003,
+      "contribAnn3": -0.04
+     },
+     {
+      "month": "2022-09",
+      "mom": -3.1,
+      "ann3": -56.68,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.003,
+      "contribAnn3": -0.05
+     },
+     {
+      "month": "2022-10",
+      "mom": 15.68,
+      "ann3": 35.6,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.013,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2022-11",
+      "mom": 1.55,
+      "ann3": 67.88,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "재상승",
+      "contribMom": 0.001,
+      "contribAnn3": 0.06
+     },
+     {
+      "month": "2022-12",
+      "mom": -16.02,
+      "ann3": -5.26,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": -0.013,
+      "contribAnn3": -0.0
+     },
+     {
+      "month": "2023-01",
+      "mom": -3.67,
+      "ann3": -54.43,
+      "yoy": 27.67,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.003,
+      "contribAnn3": -0.05
+     },
+     {
+      "month": "2023-02",
+      "mom": -9.24,
+      "ann3": -70.92,
+      "yoy": 9.23,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": -0.008,
+      "contribAnn3": -0.06
+     },
+     {
+      "month": "2023-03",
+      "mom": -2.47,
+      "ann3": -47.12,
+      "yoy": -14.2,
+      "trend": "미확인",
+      "inflection": "하락 지속",
+      "contribMom": -0.002,
+      "contribAnn3": -0.04
+     },
+     {
+      "month": "2023-04",
+      "mom": -2.26,
+      "ann3": -43.96,
+      "yoy": -20.23,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.002,
+      "contribAnn3": -0.04
+     },
+     {
+      "month": "2023-05",
+      "mom": -4.86,
+      "ann3": -32.36,
+      "yoy": -37.04,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.004,
+      "contribAnn3": -0.03
+     },
+     {
+      "month": "2023-06",
+      "mom": -0.02,
+      "ann3": -25.3,
+      "yoy": -36.55,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.0,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2023-07",
+      "mom": 0.45,
+      "ann3": -16.67,
+      "yoy": -26.54,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": 0.0,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2023-08",
+      "mom": 11.66,
+      "ann3": 58.15,
+      "yoy": -14.85,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.01,
+      "contribAnn3": 0.05
+     },
+     {
+      "month": "2023-09",
+      "mom": 8.29,
+      "ann3": 117.65,
+      "yoy": -5.06,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.007,
+      "contribAnn3": 0.1
+     },
+     {
+      "month": "2023-10",
+      "mom": -4.11,
+      "ann3": 80.74,
+      "yoy": -21.39,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.003,
+      "contribAnn3": 0.07
+     },
+     {
+      "month": "2023-11",
+      "mom": -2.86,
+      "ann3": 3.52,
+      "yoy": -24.76,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.002,
+      "contribAnn3": 0.0
+     },
+     {
+      "month": "2023-12",
+      "mom": -5.06,
+      "ann3": -38.84,
+      "yoy": -14.74,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.004,
+      "contribAnn3": -0.03
+     },
+     {
+      "month": "2024-01",
+      "mom": -2.84,
+      "ann3": -35.53,
+      "yoy": -14.21,
+      "trend": "혼재",
+      "inflection": "하락 전환",
+      "contribMom": -0.002,
+      "contribAnn3": -0.03
+     },
+     {
+      "month": "2024-02",
+      "mom": -0.06,
+      "ann3": -27.77,
+      "yoy": -5.43,
+      "trend": "혼재",
+      "inflection": "하락 전환",
+      "contribMom": -0.0,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2024-03",
+      "mom": -0.92,
+      "ann3": -14.31,
+      "yoy": -3.68,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": -0.001,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2024-04",
+      "mom": 1.01,
+      "ann3": 0.11,
+      "yoy": -0.76,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.001,
+      "contribAnn3": 0.0
+     },
+     {
+      "month": "2024-05",
+      "mom": -0.5,
+      "ann3": -1.66,
+      "yoy": 3.65,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": -0.0,
+      "contribAnn3": -0.0
+     },
+     {
+      "month": "2024-06",
+      "mom": -2.94,
+      "ann3": -9.45,
+      "yoy": 0.84,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": -0.002,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2024-07",
+      "mom": -0.78,
+      "ann3": -15.72,
+      "yoy": -0.32,
+      "trend": "혼재",
+      "inflection": "하락 전환",
+      "contribMom": -0.001,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2024-08",
+      "mom": -1.56,
+      "ann3": -19.24,
+      "yoy": -12.09,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.001,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2024-09",
+      "mom": -4.08,
+      "ann3": -22.94,
+      "yoy": -22.36,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.003,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2024-10",
+      "mom": -2.37,
+      "ann3": -27.78,
+      "yoy": -20.84,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.002,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2024-11",
+      "mom": -1.26,
+      "ann3": -26.91,
+      "yoy": -19.49,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.001,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2024-12",
+      "mom": 2.64,
+      "ann3": -4.19,
+      "yoy": -13.07,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": 0.002,
+      "contribAnn3": -0.0
+     },
+     {
+      "month": "2025-01",
+      "mom": 5.84,
+      "ann3": 32.34,
+      "yoy": -5.27,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.005,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2025-02",
+      "mom": 0.22,
+      "ann3": 40.48,
+      "yoy": -5.06,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.0,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2025-03",
+      "mom": -3.81,
+      "ann3": 8.38,
+      "yoy": -7.57,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.003,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2025-04",
+      "mom": -1.09,
+      "ann3": -17.32,
+      "yoy": -9.59,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.001,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2025-05",
+      "mom": 0.82,
+      "ann3": -15.31,
+      "yoy": -8.57,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.001,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2025-06",
+      "mom": 1.04,
+      "ann3": 3.1,
+      "yoy": -4.73,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": 0.001,
+      "contribAnn3": 0.0
+     },
+     {
+      "month": "2025-07",
+      "mom": 1.03,
+      "ann3": 12.2,
+      "yoy": -2.95,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.001,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2025-08",
+      "mom": 0.74,
+      "ann3": 11.84,
+      "yoy": -0.52,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.001,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2025-09",
+      "mom": 0.67,
+      "ann3": 10.22,
+      "yoy": 4.06,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.001,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2025-11",
+      "mom": null,
+      "ann3": 15.0,
+      "yoy": 11.33,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": null,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2025-12",
+      "mom": -0.77,
+      "ann3": 8.56,
+      "yoy": 7.44,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.001,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2026-01",
+      "mom": -5.72,
+      "ann3": null,
+      "yoy": -4.21,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": -0.005,
+      "contribAnn3": null
+     },
+     {
+      "month": "2026-02",
+      "mom": 11.07,
+      "ann3": 16.61,
+      "yoy": 6.16,
+      "trend": "혼재",
+      "inflection": "상승 가속",
+      "contribMom": 0.009,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2026-03",
+      "mom": 30.67,
+      "ann3": 250.57,
+      "yoy": 44.21,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.025,
+      "contribAnn3": 0.21
+     },
+     {
+      "month": "2026-04",
+      "mom": 5.85,
+      "ann3": 457.02,
+      "yoy": 54.32,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.005,
+      "contribAnn3": 0.38
+     },
+     {
+      "month": "2026-05",
+      "mom": 3.82,
+      "ann3": 325.18,
+      "yoy": 58.91,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.003,
+      "contribAnn3": 0.27
+     },
+     {
+      "month": "2026-06",
+      "mom": -9.16,
+      "ann3": -0.71,
+      "yoy": 42.86,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.008,
+      "contribAnn3": -0.0
+     },
+     {
+      "month": "2026-07",
+      "mom": -1.66,
+      "ann3": -26.03,
+      "yoy": 39.06,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.001,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2026-08",
+      "mom": 10.15,
+      "ann3": -6.28,
+      "yoy": 52.04,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.008,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2026-09",
+      "mom": 15.33,
+      "ann3": 143.54,
+      "yoy": 74.18,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.013,
+      "contribAnn3": 0.12
+     },
+     {
+      "month": "2026-10",
+      "mom": 2.0,
+      "ann3": 181.94,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "재상승",
+      "contribMom": 0.002,
+      "contribAnn3": 0.15
+     },
+     {
+      "month": "2026-11",
+      "mom": -12.03,
+      "ann3": 14.7,
+      "yoy": 51.94,
+      "trend": "혼재",
+      "inflection": "재상승",
+      "contribMom": -0.01,
+      "contribAnn3": 0.01
+     }
+    ]
    },
    {
     "key": "ulsd",
@@ -4051,17 +8139,323 @@
     "kind": "spot",
     "group": "refined",
     "seasonallyAdjusted": null,
-    "status": "미확인",
-    "asOf": null,
+    "status": "정상",
+    "asOf": "2026-11",
     "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
-    "source": {
-     "label": null,
-     "url": null
+    "latest": {
+     "month": "2026-11",
+     "mom": -15.47,
+     "ann3": -6.37,
+     "ann3Prev": 31.77,
+     "yoy": 65.7,
+     "yoyPrev": 82.88,
+     "trend": "둔화",
+     "inflection": "하락 전환"
     },
-    "months": []
+    "trend": "둔화",
+    "inflection": "하락 전환",
+    "source": {
+     "label": "미 EIA 일간 현물가격 · EER_EPD2DXL0_PF4_Y35NY_DPG",
+     "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
+    },
+    "months": [
+     {
+      "month": "2023-11",
+      "mom": -6.68,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2023-12",
+      "mom": -9.42,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2024-01",
+      "mom": 1.88,
+      "ann3": -45.01,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2024-02",
+      "mom": 3.38,
+      "ann3": -17.18,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2024-03",
+      "mom": -3.52,
+      "ann3": 6.62,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2024-04",
+      "mom": -2.0,
+      "ann3": -8.73,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2024-05",
+      "mom": -7.25,
+      "ann3": -40.85,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-06",
+      "mom": -0.15,
+      "ann3": -32.16,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2024-07",
+      "mom": 1.91,
+      "ann3": -20.66,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-08",
+      "mom": -7.79,
+      "ann3": -22.49,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2024-09",
+      "mom": -7.5,
+      "ann3": -42.91,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-10",
+      "mom": 5.07,
+      "ann3": -35.5,
+      "yoy": -28.81,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-11",
+      "mom": 0.47,
+      "ann3": -9.09,
+      "yoy": -23.35,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2024-12",
+      "mom": -1.14,
+      "ann3": 18.6,
+      "yoy": -16.34,
+      "trend": "미확인",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-01",
+      "mom": 12.88,
+      "ann3": 58.02,
+      "yoy": -7.31,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-02",
+      "mom": -0.56,
+      "ann3": 51.65,
+      "yoy": -10.84,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-03",
+      "mom": -9.08,
+      "ann3": 8.49,
+      "yoy": -15.98,
+      "trend": "혼재",
+      "inflection": "상승세 둔화"
+     },
+     {
+      "month": "2025-04",
+      "mom": -5.13,
+      "ann3": -45.88,
+      "yoy": -18.66,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-05",
+      "mom": -2.35,
+      "ann3": -49.67,
+      "yoy": -14.36,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-06",
+      "mom": 9.61,
+      "ann3": 6.34,
+      "yoy": -5.99,
+      "trend": "혼재",
+      "inflection": "상승세 둔화"
+     },
+     {
+      "month": "2025-07",
+      "mom": 7.5,
+      "ann3": 75.35,
+      "yoy": -0.83,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-08",
+      "mom": -5.2,
+      "ann3": 55.75,
+      "yoy": 1.96,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-09",
+      "mom": 2.81,
+      "ann3": 20.52,
+      "yoy": 13.32,
+      "trend": "재가속",
+      "inflection": "상승 가속"
+     },
+     {
+      "month": "2025-10",
+      "mom": -2.17,
+      "ann3": -17.35,
+      "yoy": 5.51,
+      "trend": "혼재",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-11",
+      "mom": 7.94,
+      "ann3": 38.93,
+      "yoy": 13.36,
+      "trend": "혼재",
+      "inflection": "상승세 둔화"
+     },
+     {
+      "month": "2025-12",
+      "mom": -10.45,
+      "ann3": -20.04,
+      "yoy": 2.68,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2026-01",
+      "mom": -0.13,
+      "ann3": -13.17,
+      "yoy": -9.15,
+      "trend": "혼재",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2026-02",
+      "mom": 10.81,
+      "ann3": -3.56,
+      "yoy": 1.23,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2026-03",
+      "mom": 58.1,
+      "ann3": 837.06,
+      "yoy": 76.04,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-04",
+      "mom": 0.85,
+      "ann3": 874.48,
+      "yoy": 87.14,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-05",
+      "mom": -0.49,
+      "ann3": 533.66,
+      "yoy": 90.69,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-06",
+      "mom": -14.28,
+      "ann3": -45.23,
+      "yoy": 49.13,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2026-07",
+      "mom": 15.0,
+      "ann3": -7.4,
+      "yoy": 59.53,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2026-08",
+      "mom": 8.68,
+      "ann3": 31.77,
+      "yoy": 82.88,
+      "trend": "둔화",
+      "inflection": "상승세 둔화"
+     },
+     {
+      "month": "2026-09",
+      "mom": 16.54,
+      "ann3": 350.07,
+      "yoy": 107.31,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-10",
+      "mom": -0.14,
+      "ann3": 155.87,
+      "yoy": 111.61,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-11",
+      "mom": -15.47,
+      "ann3": -6.37,
+      "yoy": 65.7,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     }
+    ]
    },
    {
     "key": "gasolineNyh",
@@ -4069,17 +8463,323 @@
     "kind": "spot",
     "group": "refined",
     "seasonallyAdjusted": null,
-    "status": "미확인",
-    "asOf": null,
+    "status": "정상",
+    "asOf": "2026-11",
     "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
-    "source": {
-     "label": null,
-     "url": null
+    "latest": {
+     "month": "2026-11",
+     "mom": -21.14,
+     "ann3": -69.19,
+     "ann3Prev": -33.92,
+     "yoy": 23.47,
+     "yoyPrev": 51.06,
+     "trend": "둔화",
+     "inflection": "하락 지속"
     },
-    "months": []
+    "trend": "둔화",
+    "inflection": "하락 지속",
+    "source": {
+     "label": "미 EIA 일간 현물가격 · EER_EPMRU_PF4_Y35NY_DPG",
+     "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
+    },
+    "months": [
+     {
+      "month": "2023-11",
+      "mom": -8.61,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2023-12",
+      "mom": -3.46,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2024-01",
+      "mom": 0.84,
+      "ann3": -37.33,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2024-02",
+      "mom": 3.64,
+      "ann3": 3.66,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2024-03",
+      "mom": 6.64,
+      "ann3": 54.33,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2024-04",
+      "mom": 10.83,
+      "ann3": 125.13,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2024-05",
+      "mom": -7.94,
+      "ann3": 40.17,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속"
+     },
+     {
+      "month": "2024-06",
+      "mom": -3.47,
+      "ann3": -5.88,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2024-07",
+      "mom": 1.94,
+      "ann3": -32.64,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2024-08",
+      "mom": -6.5,
+      "ann3": -28.34,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2024-09",
+      "mom": -11.71,
+      "ann3": -49.85,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-10",
+      "mom": 4.66,
+      "ann3": -44.27,
+      "yoy": -14.69,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-11",
+      "mom": -1.87,
+      "ann3": -32.38,
+      "yoy": -8.4,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-12",
+      "mom": -3.34,
+      "ann3": -2.89,
+      "yoy": -8.29,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2025-01",
+      "mom": 5.39,
+      "ann3": -0.15,
+      "yoy": -4.16,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2025-02",
+      "mom": -1.81,
+      "ann3": 0.09,
+      "yoy": -9.2,
+      "trend": "혼재",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-03",
+      "mom": -5.92,
+      "ann3": -10.15,
+      "yoy": -19.89,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2025-04",
+      "mom": -4.05,
+      "ann3": -38.26,
+      "yoy": -30.64,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2025-05",
+      "mom": 3.07,
+      "ann3": -25.05,
+      "yoy": -22.35,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-06",
+      "mom": 6.81,
+      "ann3": 24.5,
+      "yoy": -14.09,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-07",
+      "mom": 3.45,
+      "ann3": 68.2,
+      "yoy": -12.81,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-08",
+      "mom": -2.04,
+      "ann3": 37.25,
+      "yoy": -8.65,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-09",
+      "mom": -5.59,
+      "ann3": -16.23,
+      "yoy": -2.33,
+      "trend": "혼재",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-10",
+      "mom": -5.81,
+      "ann3": -42.43,
+      "yoy": -12.1,
+      "trend": "혼재",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-11",
+      "mom": 2.51,
+      "ann3": -30.96,
+      "yoy": -8.18,
+      "trend": "혼재",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-12",
+      "mom": -8.55,
+      "ann3": -39.2,
+      "yoy": -13.12,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2026-01",
+      "mom": 16.34,
+      "ann3": 41.53,
+      "yoy": -4.09,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-02",
+      "mom": 0.85,
+      "ann3": 32.57,
+      "yoy": -1.5,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-03",
+      "mom": 41.9,
+      "ann3": 668.44,
+      "yoy": 48.57,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-04",
+      "mom": 11.15,
+      "ann3": 540.09,
+      "yoy": 72.1,
+      "trend": "재가속",
+      "inflection": "상승 가속"
+     },
+     {
+      "month": "2026-05",
+      "mom": 8.61,
+      "ann3": 761.15,
+      "yoy": 81.36,
+      "trend": "재가속",
+      "inflection": "상승 가속"
+     },
+     {
+      "month": "2026-06",
+      "mom": -14.81,
+      "ann3": 11.86,
+      "yoy": 44.65,
+      "trend": "둔화",
+      "inflection": "상승세 둔화"
+     },
+     {
+      "month": "2026-07",
+      "mom": 6.11,
+      "ann3": -7.07,
+      "yoy": 48.37,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2026-08",
+      "mom": -0.26,
+      "ann3": -33.92,
+      "yoy": 51.06,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2026-09",
+      "mom": 6.88,
+      "ann3": 63.69,
+      "yoy": 71.02,
+      "trend": "재가속",
+      "inflection": "상승 가속"
+     },
+     {
+      "month": "2026-10",
+      "mom": -11.6,
+      "ann3": -21.16,
+      "yoy": 60.51,
+      "trend": "혼재",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2026-11",
+      "mom": -21.14,
+      "ann3": -69.19,
+      "yoy": 23.47,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     }
+    ]
    },
    {
     "key": "itGoods",
@@ -4087,17 +8787,483 @@
     "kind": "cpi",
     "group": "it",
     "seasonallyAdjusted": true,
-    "status": "미확인",
-    "asOf": null,
+    "status": "정상",
+    "asOf": "2026-11",
     "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
+    "latest": {
+     "month": "2026-11",
+     "mom": -0.11,
+     "ann3": 5.08,
+     "ann3Prev": 2.25,
+     "yoy": -2.04,
+     "yoyPrev": -4.35,
+     "trend": "재가속",
+     "inflection": "상승 가속"
+    },
+    "trend": "재가속",
+    "inflection": "상승 가속",
     "source": {
      "label": "BLS CPI CUSR0000SEEEC",
      "url": "https://www.bls.gov/news.release/cpi.htm"
     },
-    "months": []
+    "months": [
+     {
+      "month": "2022-02",
+      "mom": -0.52,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2022-03",
+      "mom": -0.76,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2022-04",
+      "mom": -2.69,
+      "ann3": -14.8,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2022-05",
+      "mom": -2.22,
+      "ann3": -20.49,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2022-06",
+      "mom": 0.17,
+      "ann3": -17.48,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2022-07",
+      "mom": -1.02,
+      "ann3": -11.64,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2022-08",
+      "mom": -0.86,
+      "ann3": -6.63,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2022-09",
+      "mom": -0.44,
+      "ann3": -8.88,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2022-10",
+      "mom": -1.21,
+      "ann3": -9.59,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2022-11",
+      "mom": -1.6,
+      "ann3": -12.25,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2022-12",
+      "mom": -1.23,
+      "ann3": -15.0,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2023-01",
+      "mom": -0.03,
+      "ann3": -10.87,
+      "yoy": -11.72,
+      "trend": "미확인",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2023-02",
+      "mom": -0.81,
+      "ann3": -7.98,
+      "yoy": -12.0,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2023-03",
+      "mom": -0.16,
+      "ann3": -3.94,
+      "yoy": -11.47,
+      "trend": "미확인",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2023-04",
+      "mom": -0.36,
+      "ann3": -5.19,
+      "yoy": -9.35,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2023-05",
+      "mom": -0.26,
+      "ann3": -3.08,
+      "yoy": -7.59,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2023-06",
+      "mom": 0.04,
+      "ann3": -2.29,
+      "yoy": -7.69,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2023-07",
+      "mom": -1.92,
+      "ann3": -8.3,
+      "yoy": -8.46,
+      "trend": "혼재",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2023-08",
+      "mom": -1.15,
+      "ann3": -11.52,
+      "yoy": -8.72,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2023-09",
+      "mom": 0.51,
+      "ann3": -9.85,
+      "yoy": -7.94,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2023-10",
+      "mom": -0.91,
+      "ann3": -6.07,
+      "yoy": -7.56,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2023-11",
+      "mom": -2.21,
+      "ann3": -10.04,
+      "yoy": -8.27,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2023-12",
+      "mom": -0.58,
+      "ann3": -13.9,
+      "yoy": -7.64,
+      "trend": "혼재",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-01",
+      "mom": 0.78,
+      "ann3": -7.86,
+      "yoy": -6.88,
+      "trend": "혼재",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-02",
+      "mom": 0.29,
+      "ann3": 1.94,
+      "yoy": -5.88,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2024-03",
+      "mom": -0.96,
+      "ann3": 0.41,
+      "yoy": -6.63,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2024-04",
+      "mom": -0.42,
+      "ann3": -4.3,
+      "yoy": -6.61,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2024-05",
+      "mom": -1.79,
+      "ann3": -11.98,
+      "yoy": -8.1,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2024-06",
+      "mom": -0.52,
+      "ann3": -10.4,
+      "yoy": -8.54,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2024-07",
+      "mom": 0.04,
+      "ann3": -8.7,
+      "yoy": -6.72,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-08",
+      "mom": -0.96,
+      "ann3": -5.59,
+      "yoy": -6.5,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2024-09",
+      "mom": -0.88,
+      "ann3": -6.94,
+      "yoy": -7.87,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2024-10",
+      "mom": -0.87,
+      "ann3": -10.29,
+      "yoy": -7.72,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-11",
+      "mom": -1.36,
+      "ann3": -11.74,
+      "yoy": -7.06,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2024-12",
+      "mom": -1.1,
+      "ann3": -12.54,
+      "yoy": -7.59,
+      "trend": "혼재",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2025-01",
+      "mom": -0.01,
+      "ann3": -9.48,
+      "yoy": -8.24,
+      "trend": "혼재",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2025-02",
+      "mom": -0.1,
+      "ann3": -4.75,
+      "yoy": -8.58,
+      "trend": "혼재",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2025-03",
+      "mom": 0.33,
+      "ann3": 0.88,
+      "yoy": -7.39,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-04",
+      "mom": 0.18,
+      "ann3": 1.65,
+      "yoy": -6.81,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-05",
+      "mom": 0.0,
+      "ann3": 2.05,
+      "yoy": -5.14,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2025-06",
+      "mom": -0.07,
+      "ann3": 0.43,
+      "yoy": -4.67,
+      "trend": "혼재",
+      "inflection": "상승세 둔화"
+     },
+     {
+      "month": "2025-07",
+      "mom": -1.2,
+      "ann3": -4.97,
+      "yoy": -5.89,
+      "trend": "혼재",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-08",
+      "mom": -0.35,
+      "ann3": -6.31,
+      "yoy": -5.31,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-09",
+      "mom": -0.6,
+      "ann3": -8.25,
+      "yoy": -5.08,
+      "trend": "둔화",
+      "inflection": "하락 전환"
+     },
+     {
+      "month": "2025-11",
+      "mom": null,
+      "ann3": -4.13,
+      "yoy": -3.32,
+      "trend": "재가속",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2025-12",
+      "mom": -1.78,
+      "ann3": -8.62,
+      "yoy": -4.06,
+      "trend": "혼재",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2026-01",
+      "mom": 0.2,
+      "ann3": null,
+      "yoy": -3.79,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2026-02",
+      "mom": -3.11,
+      "ann3": -17.31,
+      "yoy": -6.69,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2026-03",
+      "mom": 0.3,
+      "ann3": -10.07,
+      "yoy": -6.69,
+      "trend": "둔화",
+      "inflection": "하락 지속"
+     },
+     {
+      "month": "2026-04",
+      "mom": 0.64,
+      "ann3": -8.48,
+      "yoy": -6.28,
+      "trend": "미확인",
+      "inflection": "미확인"
+     },
+     {
+      "month": "2026-05",
+      "mom": -0.07,
+      "ann3": 3.55,
+      "yoy": -6.34,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-06",
+      "mom": -0.93,
+      "ann3": -1.45,
+      "yoy": -7.15,
+      "trend": "혼재",
+      "inflection": "하락세 완화"
+     },
+     {
+      "month": "2026-07",
+      "mom": 1.36,
+      "ann3": 1.41,
+      "yoy": -4.77,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-08",
+      "mom": 0.14,
+      "ann3": 2.25,
+      "yoy": -4.35,
+      "trend": "혼재",
+      "inflection": "상승세 둔화"
+     },
+     {
+      "month": "2026-09",
+      "mom": 0.91,
+      "ann3": 10.05,
+      "yoy": -2.87,
+      "trend": "재가속",
+      "inflection": "재상승"
+     },
+     {
+      "month": "2026-10",
+      "mom": 0.44,
+      "ann3": 6.11,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속"
+     },
+     {
+      "month": "2026-11",
+      "mom": -0.11,
+      "ann3": 5.08,
+      "yoy": -2.04,
+      "trend": "재가속",
+      "inflection": "상승 가속"
+     }
+    ]
    },
    {
     "key": "computers",
@@ -4105,27 +9271,617 @@
     "kind": "cpi",
     "group": "it",
     "seasonallyAdjusted": false,
-    "status": "미확인",
-    "asOf": null,
-    "weight": null,
-    "latest": null,
-    "trend": "미확인",
-    "inflection": "미확인",
+    "status": "정상",
+    "asOf": "2026-11",
+    "weight": 0.293,
+    "latest": {
+     "month": "2026-11",
+     "mom": -2.54,
+     "ann3": -2.52,
+     "ann3Prev": 29.19,
+     "yoy": 10.51,
+     "yoyPrev": 8.43,
+     "trend": "혼재",
+     "inflection": "하락 전환",
+     "contribMom": -0.007,
+     "contribAnn3": -0.01
+    },
+    "trend": "혼재",
+    "inflection": "하락 전환",
     "source": {
      "label": "BLS CPI CUUR0000SEEE01",
      "url": "https://www.bls.gov/news.release/cpi.htm"
     },
-    "months": []
+    "months": [
+     {
+      "month": "2022-02",
+      "mom": 0.77,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.002,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-03",
+      "mom": 0.86,
+      "ann3": null,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.003,
+      "contribAnn3": null
+     },
+     {
+      "month": "2022-04",
+      "mom": -2.12,
+      "ann3": -2.05,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": -0.006,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2022-05",
+      "mom": -1.36,
+      "ann3": -10.09,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": -0.004,
+      "contribAnn3": -0.03
+     },
+     {
+      "month": "2022-06",
+      "mom": 1.32,
+      "ann3": -8.46,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.004,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2022-07",
+      "mom": -1.78,
+      "ann3": -7.17,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 지속",
+      "contribMom": -0.005,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2022-08",
+      "mom": -0.65,
+      "ann3": -4.45,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": -0.002,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2022-09",
+      "mom": 1.84,
+      "ann3": -2.47,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": 0.005,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2022-10",
+      "mom": -0.25,
+      "ann3": 3.74,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "재상승",
+      "contribMom": -0.001,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2022-11",
+      "mom": -2.7,
+      "ann3": -4.59,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 지속",
+      "contribMom": -0.008,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2022-12",
+      "mom": -2.38,
+      "ann3": -19.43,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "하락 지속",
+      "contribMom": -0.007,
+      "contribAnn3": -0.06
+     },
+     {
+      "month": "2023-01",
+      "mom": 0.26,
+      "ann3": -17.78,
+      "yoy": -6.16,
+      "trend": "미확인",
+      "inflection": "하락 전환",
+      "contribMom": 0.001,
+      "contribAnn3": -0.05
+     },
+     {
+      "month": "2023-02",
+      "mom": 1.35,
+      "ann3": -3.2,
+      "yoy": -5.62,
+      "trend": "미확인",
+      "inflection": "하락세 완화",
+      "contribMom": 0.004,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2023-03",
+      "mom": 0.65,
+      "ann3": 9.39,
+      "yoy": -5.82,
+      "trend": "미확인",
+      "inflection": "재상승",
+      "contribMom": 0.002,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2023-04",
+      "mom": -1.34,
+      "ann3": 2.59,
+      "yoy": -5.06,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": -0.004,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2023-05",
+      "mom": -0.43,
+      "ann3": -4.41,
+      "yoy": -4.16,
+      "trend": "혼재",
+      "inflection": "하락 지속",
+      "contribMom": -0.001,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2023-06",
+      "mom": 0.18,
+      "ann3": -6.17,
+      "yoy": -5.24,
+      "trend": "혼재",
+      "inflection": "하락 전환",
+      "contribMom": 0.001,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2023-07",
+      "mom": -1.44,
+      "ann3": -6.55,
+      "yoy": -4.9,
+      "trend": "혼재",
+      "inflection": "하락 전환",
+      "contribMom": -0.004,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2023-08",
+      "mom": -0.79,
+      "ann3": -7.91,
+      "yoy": -5.04,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.002,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2023-09",
+      "mom": 1.69,
+      "ann3": -2.24,
+      "yoy": -5.18,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": 0.005,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2023-10",
+      "mom": -0.81,
+      "ann3": 0.27,
+      "yoy": -5.71,
+      "trend": "혼재",
+      "inflection": "재상승",
+      "contribMom": -0.002,
+      "contribAnn3": 0.0
+     },
+     {
+      "month": "2023-11",
+      "mom": -1.59,
+      "ann3": -2.93,
+      "yoy": -4.63,
+      "trend": "재가속",
+      "inflection": "하락세 완화",
+      "contribMom": -0.005,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2023-12",
+      "mom": -1.34,
+      "ann3": -13.99,
+      "yoy": -3.62,
+      "trend": "혼재",
+      "inflection": "하락 지속",
+      "contribMom": -0.004,
+      "contribAnn3": -0.04
+     },
+     {
+      "month": "2024-01",
+      "mom": 1.87,
+      "ann3": -4.31,
+      "yoy": -2.07,
+      "trend": "혼재",
+      "inflection": "하락 전환",
+      "contribMom": 0.005,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2024-02",
+      "mom": 0.7,
+      "ann3": 4.91,
+      "yoy": -2.7,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.002,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2024-03",
+      "mom": -0.46,
+      "ann3": 8.71,
+      "yoy": -3.76,
+      "trend": "혼재",
+      "inflection": "재상승",
+      "contribMom": -0.001,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2024-04",
+      "mom": 0.92,
+      "ann3": 4.74,
+      "yoy": -1.56,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.003,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2024-05",
+      "mom": -1.06,
+      "ann3": -2.37,
+      "yoy": -2.18,
+      "trend": "혼재",
+      "inflection": "하락 전환",
+      "contribMom": -0.003,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2024-06",
+      "mom": -1.91,
+      "ann3": -7.96,
+      "yoy": -4.23,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": -0.006,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2024-07",
+      "mom": 0.42,
+      "ann3": -9.78,
+      "yoy": -2.42,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.001,
+      "contribAnn3": -0.03
+     },
+     {
+      "month": "2024-08",
+      "mom": -0.38,
+      "ann3": -7.29,
+      "yoy": -2.02,
+      "trend": "혼재",
+      "inflection": "하락 지속",
+      "contribMom": -0.001,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2024-09",
+      "mom": -1.08,
+      "ann3": -4.09,
+      "yoy": -4.68,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": -0.003,
+      "contribAnn3": -0.01
+     },
+     {
+      "month": "2024-10",
+      "mom": -1.57,
+      "ann3": -11.49,
+      "yoy": -5.42,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.005,
+      "contribAnn3": -0.03
+     },
+     {
+      "month": "2024-11",
+      "mom": -1.69,
+      "ann3": -16.06,
+      "yoy": -5.51,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.005,
+      "contribAnn3": -0.05
+     },
+     {
+      "month": "2024-12",
+      "mom": -0.93,
+      "ann3": -15.54,
+      "yoy": -5.12,
+      "trend": "둔화",
+      "inflection": "하락 지속",
+      "contribMom": -0.003,
+      "contribAnn3": -0.05
+     },
+     {
+      "month": "2025-01",
+      "mom": 0.87,
+      "ann3": -6.84,
+      "yoy": -6.05,
+      "trend": "혼재",
+      "inflection": "하락세 완화",
+      "contribMom": 0.003,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2025-02",
+      "mom": 0.7,
+      "ann3": 2.57,
+      "yoy": -6.04,
+      "trend": "혼재",
+      "inflection": "재상승",
+      "contribMom": 0.002,
+      "contribAnn3": 0.01
+     },
+     {
+      "month": "2025-03",
+      "mom": 0.2,
+      "ann3": 7.32,
+      "yoy": -5.42,
+      "trend": "혼재",
+      "inflection": "재상승",
+      "contribMom": 0.001,
+      "contribAnn3": 0.02
+     },
+     {
+      "month": "2025-04",
+      "mom": 0.75,
+      "ann3": 6.8,
+      "yoy": -5.59,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.002,
+      "contribAnn3": 0.02
+     },
+     {
+      "month": "2025-05",
+      "mom": 1.14,
+      "ann3": 8.68,
+      "yoy": -3.49,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.003,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2025-06",
+      "mom": 1.37,
+      "ann3": 13.84,
+      "yoy": -0.26,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.004,
+      "contribAnn3": 0.04
+     },
+     {
+      "month": "2025-07",
+      "mom": -1.15,
+      "ann3": 5.49,
+      "yoy": -1.83,
+      "trend": "혼재",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.003,
+      "contribAnn3": 0.02
+     },
+     {
+      "month": "2025-08",
+      "mom": -0.59,
+      "ann3": -1.56,
+      "yoy": -2.03,
+      "trend": "혼재",
+      "inflection": "하락 전환",
+      "contribMom": -0.002,
+      "contribAnn3": -0.0
+     },
+     {
+      "month": "2025-09",
+      "mom": 0.22,
+      "ann3": -5.96,
+      "yoy": -0.75,
+      "trend": "둔화",
+      "inflection": "하락 전환",
+      "contribMom": 0.001,
+      "contribAnn3": -0.02
+     },
+     {
+      "month": "2025-11",
+      "mom": null,
+      "ann3": -9.67,
+      "yoy": -0.22,
+      "trend": "혼재",
+      "inflection": "하락 지속",
+      "contribMom": null,
+      "contribAnn3": -0.03
+     },
+     {
+      "month": "2025-12",
+      "mom": -1.33,
+      "ann3": -15.12,
+      "yoy": -0.62,
+      "trend": "혼재",
+      "inflection": "하락 지속",
+      "contribMom": -0.004,
+      "contribAnn3": -0.04
+     },
+     {
+      "month": "2026-01",
+      "mom": 3.09,
+      "ann3": null,
+      "yoy": 1.57,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.009,
+      "contribAnn3": null
+     },
+     {
+      "month": "2026-02",
+      "mom": 0.03,
+      "ann3": 7.18,
+      "yoy": 0.88,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.0,
+      "contribAnn3": 0.02
+     },
+     {
+      "month": "2026-03",
+      "mom": 1.47,
+      "ann3": 19.86,
+      "yoy": 2.16,
+      "trend": "재가속",
+      "inflection": "재상승",
+      "contribMom": 0.004,
+      "contribAnn3": 0.06
+     },
+     {
+      "month": "2026-04",
+      "mom": 0.87,
+      "ann3": 9.87,
+      "yoy": 2.29,
+      "trend": "미확인",
+      "inflection": "미확인",
+      "contribMom": 0.003,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2026-05",
+      "mom": 0.17,
+      "ann3": 10.51,
+      "yoy": 1.31,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.0,
+      "contribAnn3": 0.03
+     },
+     {
+      "month": "2026-06",
+      "mom": -0.72,
+      "ann3": 1.29,
+      "yoy": -0.78,
+      "trend": "둔화",
+      "inflection": "상승세 둔화",
+      "contribMom": -0.002,
+      "contribAnn3": 0.0
+     },
+     {
+      "month": "2026-07",
+      "mom": 3.49,
+      "ann3": 12.21,
+      "yoy": 3.88,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.01,
+      "contribAnn3": 0.04
+     },
+     {
+      "month": "2026-08",
+      "mom": 3.76,
+      "ann3": 29.19,
+      "yoy": 8.43,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.011,
+      "contribAnn3": 0.09
+     },
+     {
+      "month": "2026-09",
+      "mom": 1.39,
+      "ann3": 40.52,
+      "yoy": 9.7,
+      "trend": "재가속",
+      "inflection": "상승 가속",
+      "contribMom": 0.004,
+      "contribAnn3": 0.12
+     },
+     {
+      "month": "2026-10",
+      "mom": 0.55,
+      "ann3": 25.23,
+      "yoy": null,
+      "trend": "미확인",
+      "inflection": "상승 가속",
+      "contribMom": 0.002,
+      "contribAnn3": 0.07
+     },
+     {
+      "month": "2026-11",
+      "mom": -2.54,
+      "ann3": -2.52,
+      "yoy": 10.51,
+      "trend": "혼재",
+      "inflection": "하락 전환",
+      "contribMom": -0.007,
+      "contribAnn3": -0.01
+     }
+    ]
    }
   ],
   "groups": {
    "refined": {
-    "state": "미확인",
-    "items": []
+    "state": "혼재",
+    "items": [
+     "휘발유 CPI 재상승",
+     "연료유 CPI 재상승",
+     "뉴욕항 경유 현물(EIA) 하락 전환",
+     "뉴욕항 휘발유 현물(EIA) 하락 지속"
+    ]
    },
    "it": {
-    "state": "미확인",
-    "items": []
+    "state": "혼재",
+    "items": [
+     "IT 상품 CPI 상승 가속",
+     "컴퓨터·주변기기·스마트홈 CPI(비계절조정) 하락 전환"
+    ]
    }
   },
   "policy": {
@@ -4137,51 +9893,51 @@
    {
     "id": "coreSlowing",
     "text": "헤드라인·근원 CPI 동반 둔화(3개월 연율·전년비)",
-    "met": null,
-    "basis": "헤드라인 CPI 미확인 · 근원 CPI 미확인"
+    "met": false,
+    "basis": "헤드라인 CPI 재가속 · 근원 CPI 재가속"
    },
    {
     "id": "shelterSlowing",
     "text": "주거비 CPI 둔화",
-    "met": null,
-    "basis": "주거비 미확인"
+    "met": false,
+    "basis": "주거비 재가속"
    },
    {
     "id": "refinedItDown",
     "text": "정제유·IT 가격 하방 변곡(상승세 둔화·하락 전환)",
-    "met": null,
-    "basis": "정제유 미확인 · IT 미확인"
+    "met": false,
+    "basis": "정제유 혼재 · IT 혼재"
    },
    {
     "id": "refinedItUp",
     "text": "정제유·IT 가격 재상승",
-    "met": null,
-    "basis": "정제유 미확인 · IT 미확인"
+    "met": false,
+    "basis": "정제유 혼재 · IT 혼재"
    },
    {
     "id": "hikeEasing",
     "text": "물가 둔화에 따른 금리 인상 기대 약화",
-    "met": null,
+    "met": false,
     "basis": "FedWatch 2027-01-27 회의 인상 확률 2026-12-08 66.6% → 2026-12-10 75.8%(수기 확인값)"
    },
    {
     "id": "hikeRising",
     "text": "물가 재가속에 따른 금리 인상 기대 강화",
-    "met": null,
+    "met": true,
     "basis": "FedWatch 2027-01-27 회의 인상 확률 2026-12-08 66.6% → 2026-12-10 75.8%(수기 확인값)"
    }
   ],
   "candidate": {
-   "state": "미확인",
-   "text": "CPI 지수 또는 FedWatch 직전 확인값이 없어 판단 보류"
+   "state": "하락 초기 신호 후보",
+   "text": "헤드라인·근원 CPI 동반 재가속과 금리 인상 기대 강화가 함께 나타남 · 후보일 뿐 국면 판정·하락 확정 아님"
   },
   "recessionCheck": {
    "state": "성장·신용 악화 동반",
    "text": "현재 물가 동반 둔화 조합이 아님 · 성장·신용 상태는 참고용",
-   "basis": "경기 환경 긍정·방향 개선 · 고용 환경 긍정·방향 유지 · 신용 및 기업 자금조달 환경 부정·방향 악화 · 산업생산 미확인",
+   "basis": "경기 환경 긍정·방향 개선 · 고용 환경 긍정·방향 유지 · 신용 및 기업 자금조달 환경 부정·방향 악화 · 산업생산 2026-10 전월비 −0.4%(연준 G.17 · 보조)",
    "applies": false
   },
-  "summary": "미확인 헤드라인 CPI 전월비 미확인·3개월 연율 미확인·전년비 미확인 · 헤드라인·근원 미확인 · 주거비 미확인 · 정제유 미확인 · IT 미확인 · 금리 기대 인상 기대 강화 → 미확인"
+  "summary": "2026-11 헤드라인 CPI 전월비 −0.1%·3개월 연율 +3.7%·전년비 +3.7% · 헤드라인·근원 동반 재가속 · 주거비 재가속 · 정제유 혼재 · IT 혼재 · 금리 기대 인상 기대 강화 → 하락 초기 신호 후보"
  },
  "manufacturingCycle": {
   "version": "2026-12-14.1",
@@ -4220,24 +9976,24 @@
     {
      "id": "production",
      "text": "생산 50 초과(생산 확장)",
-     "value": null,
-     "met": null
+     "value": 54.8,
+     "met": true
     },
     {
      "id": "backlog",
      "text": "수주잔고 50 초과(수주잔고 증가)",
-     "value": null,
-     "met": null
+     "value": 53.6,
+     "met": true
     }
    ],
    "row": {
     "month": "2026-11",
     "pmi": 55.4,
     "newOrders": 56.9,
-    "production": null,
+    "production": 54.8,
     "inventories": 51.0,
     "customersInventories": 42.6,
-    "backlog": null,
+    "backlog": 53.6,
     "prices": 70.2,
     "spread": 5.9,
     "ordersChange": 3.2,
@@ -4248,58 +10004,463 @@
   },
   "months": [
    {
-    "month": "2026-03",
-    "pmi": 52.7,
-    "newOrders": 53.5,
-    "production": null,
-    "inventories": 47.1,
-    "customersInventories": 40.1,
-    "backlog": null,
-    "prices": 78.3,
-    "spread": 6.4,
+    "month": "2023-12",
+    "pmi": 47.4,
+    "newOrders": 47.1,
+    "production": 50.3,
+    "inventories": 44.3,
+    "customersInventories": 48.1,
+    "backlog": 45.3,
+    "prices": 45.2,
+    "spread": 2.8,
     "ordersChange": null,
     "inventoryLevel": "낮음",
     "ordersTrend": null,
     "cycle": "미확인"
+   },
+   {
+    "month": "2024-01",
+    "pmi": 49.1,
+    "newOrders": 52.5,
+    "production": 50.4,
+    "inventories": 46.2,
+    "customersInventories": 43.7,
+    "backlog": 44.7,
+    "prices": 52.9,
+    "spread": 6.3,
+    "ordersChange": null,
+    "inventoryLevel": "낮음",
+    "ordersTrend": null,
+    "cycle": "미확인"
+   },
+   {
+    "month": "2024-02",
+    "pmi": 47.8,
+    "newOrders": 49.2,
+    "production": 48.4,
+    "inventories": 45.3,
+    "customersInventories": 45.8,
+    "backlog": 46.3,
+    "prices": 52.5,
+    "spread": 3.9,
+    "ordersChange": null,
+    "inventoryLevel": "낮음",
+    "ordersTrend": null,
+    "cycle": "미확인"
+   },
+   {
+    "month": "2024-03",
+    "pmi": 50.3,
+    "newOrders": 51.4,
+    "production": 54.6,
+    "inventories": 48.2,
+    "customersInventories": 44.0,
+    "backlog": 46.3,
+    "prices": 55.8,
+    "spread": 3.2,
+    "ordersChange": 4.3,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2024-04",
+    "pmi": 49.2,
+    "newOrders": 49.1,
+    "production": 51.3,
+    "inventories": 48.2,
+    "customersInventories": 47.8,
+    "backlog": 45.4,
+    "prices": 60.9,
+    "spread": 0.9,
+    "ordersChange": -3.4,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2024-05",
+    "pmi": 48.7,
+    "newOrders": 45.4,
+    "production": 50.2,
+    "inventories": 47.9,
+    "customersInventories": 48.3,
+    "backlog": 42.4,
+    "prices": 57.0,
+    "spread": -2.5,
+    "ordersChange": -3.8,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2024-06",
+    "pmi": 48.5,
+    "newOrders": 49.3,
+    "production": 48.5,
+    "inventories": 45.4,
+    "customersInventories": 47.4,
+    "backlog": 41.7,
+    "prices": 52.1,
+    "spread": 3.9,
+    "ordersChange": -2.1,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2024-07",
+    "pmi": 46.8,
+    "newOrders": 47.4,
+    "production": 45.9,
+    "inventories": 44.5,
+    "customersInventories": 45.8,
+    "backlog": 41.7,
+    "prices": 52.9,
+    "spread": 2.9,
+    "ordersChange": -1.7,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2024-08",
+    "pmi": 47.2,
+    "newOrders": 44.6,
+    "production": 44.8,
+    "inventories": 50.3,
+    "customersInventories": 48.4,
+    "backlog": 43.6,
+    "prices": 54.0,
+    "spread": -5.7,
+    "ordersChange": -0.8,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2024-09",
+    "pmi": 47.2,
+    "newOrders": 46.1,
+    "production": 49.8,
+    "inventories": 43.9,
+    "customersInventories": 50.0,
+    "backlog": 44.1,
+    "prices": 48.3,
+    "spread": 2.2,
+    "ordersChange": -3.2,
+    "inventoryLevel": "기준선",
+    "ordersTrend": "감소",
+    "cycle": "분류 보류"
+   },
+   {
+    "month": "2024-10",
+    "pmi": 46.5,
+    "newOrders": 47.1,
+    "production": 46.2,
+    "inventories": 42.6,
+    "customersInventories": 46.8,
+    "backlog": 42.3,
+    "prices": 54.8,
+    "spread": 4.5,
+    "ordersChange": -0.3,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2024-11",
+    "pmi": 48.4,
+    "newOrders": 50.4,
+    "production": 46.8,
+    "inventories": 48.1,
+    "customersInventories": 48.4,
+    "backlog": 41.8,
+    "prices": 50.3,
+    "spread": 2.3,
+    "ordersChange": 5.8,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2024-12",
+    "pmi": 49.3,
+    "newOrders": 52.5,
+    "production": 50.3,
+    "inventories": 48.4,
+    "customersInventories": 46.7,
+    "backlog": 45.9,
+    "prices": 52.5,
+    "spread": 4.1,
+    "ordersChange": 6.4,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2025-01",
+    "pmi": 50.9,
+    "newOrders": 55.1,
+    "production": 52.5,
+    "inventories": 45.9,
+    "customersInventories": 46.7,
+    "backlog": 44.9,
+    "prices": 54.9,
+    "spread": 9.2,
+    "ordersChange": 8.0,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2025-02",
+    "pmi": 50.3,
+    "newOrders": 48.6,
+    "production": 50.7,
+    "inventories": 49.9,
+    "customersInventories": 45.3,
+    "backlog": 46.8,
+    "prices": 62.4,
+    "spread": -1.3,
+    "ordersChange": -1.8,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2025-03",
+    "pmi": 49.0,
+    "newOrders": 45.2,
+    "production": 48.3,
+    "inventories": 53.4,
+    "customersInventories": 46.8,
+    "backlog": 44.5,
+    "prices": 69.4,
+    "spread": -8.2,
+    "ordersChange": -7.3,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2025-04",
+    "pmi": 48.7,
+    "newOrders": 47.2,
+    "production": 44.0,
+    "inventories": 50.8,
+    "customersInventories": 46.2,
+    "backlog": 43.7,
+    "prices": 69.8,
+    "spread": -3.6,
+    "ordersChange": -7.9,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2025-05",
+    "pmi": 48.5,
+    "newOrders": 47.6,
+    "production": 45.4,
+    "inventories": 46.7,
+    "customersInventories": 44.5,
+    "backlog": 47.1,
+    "prices": 69.4,
+    "spread": 0.9,
+    "ordersChange": -1.0,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2025-06",
+    "pmi": 49.0,
+    "newOrders": 46.4,
+    "production": 50.3,
+    "inventories": 49.2,
+    "customersInventories": 46.7,
+    "backlog": 44.3,
+    "prices": 69.7,
+    "spread": -2.8,
+    "ordersChange": 1.2,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2025-07",
+    "pmi": 48.0,
+    "newOrders": 47.1,
+    "production": 51.4,
+    "inventories": 48.9,
+    "customersInventories": 45.7,
+    "backlog": 46.8,
+    "prices": 64.8,
+    "spread": -1.8,
+    "ordersChange": -0.1,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2025-08",
+    "pmi": 48.7,
+    "newOrders": 51.4,
+    "production": 47.8,
+    "inventories": 49.4,
+    "customersInventories": 44.6,
+    "backlog": 44.7,
+    "prices": 63.7,
+    "spread": 2.0,
+    "ordersChange": 3.8,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2025-09",
+    "pmi": 49.1,
+    "newOrders": 48.9,
+    "production": 51.0,
+    "inventories": 47.7,
+    "customersInventories": 43.7,
+    "backlog": 46.2,
+    "prices": 61.9,
+    "spread": 1.2,
+    "ordersChange": 2.5,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2025-10",
+    "pmi": 48.7,
+    "newOrders": 49.4,
+    "production": 48.2,
+    "inventories": 45.8,
+    "customersInventories": 43.9,
+    "backlog": 47.9,
+    "prices": 58.0,
+    "spread": 3.6,
+    "ordersChange": 2.3,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2025-11",
+    "pmi": 48.2,
+    "newOrders": 47.4,
+    "production": 51.4,
+    "inventories": 48.9,
+    "customersInventories": 44.7,
+    "backlog": 44.0,
+    "prices": 58.5,
+    "spread": -1.5,
+    "ordersChange": -4.0,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2025-12",
+    "pmi": 47.9,
+    "newOrders": 47.7,
+    "production": 51.0,
+    "inventories": 45.2,
+    "customersInventories": 43.3,
+    "backlog": 45.8,
+    "prices": 58.5,
+    "spread": 2.5,
+    "ordersChange": -1.2,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2026-01",
+    "pmi": 52.6,
+    "newOrders": 57.1,
+    "production": 55.9,
+    "inventories": 47.6,
+    "customersInventories": 38.7,
+    "backlog": 51.6,
+    "prices": 59.0,
+    "spread": 9.5,
+    "ordersChange": 7.7,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2026-02",
+    "pmi": 52.4,
+    "newOrders": 55.8,
+    "production": 53.5,
+    "inventories": 48.8,
+    "customersInventories": 38.8,
+    "backlog": 56.6,
+    "prices": 70.5,
+    "spread": 7.0,
+    "ordersChange": 8.4,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2026-03",
+    "pmi": 52.7,
+    "newOrders": 53.5,
+    "production": 55.1,
+    "inventories": 47.1,
+    "customersInventories": 40.1,
+    "backlog": 54.4,
+    "prices": 78.3,
+    "spread": 6.4,
+    "ordersChange": 5.8,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
    },
    {
     "month": "2026-04",
     "pmi": 52.7,
     "newOrders": 54.1,
-    "production": null,
+    "production": 53.4,
     "inventories": 49.0,
     "customersInventories": 39.1,
-    "backlog": null,
+    "backlog": 51.4,
     "prices": 84.6,
     "spread": 5.1,
-    "ordersChange": null,
+    "ordersChange": -3.0,
     "inventoryLevel": "낮음",
-    "ordersTrend": null,
-    "cycle": "미확인"
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
    },
    {
     "month": "2026-05",
     "pmi": 54.0,
     "newOrders": 56.8,
-    "production": null,
+    "production": 54.3,
     "inventories": 49.9,
     "customersInventories": 42.7,
-    "backlog": null,
+    "backlog": 52.2,
     "prices": 82.1,
     "spread": 6.9,
-    "ordersChange": null,
+    "ordersChange": 1.0,
     "inventoryLevel": "낮음",
-    "ordersTrend": null,
-    "cycle": "미확인"
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
    },
    {
     "month": "2026-06",
     "pmi": 53.3,
     "newOrders": 56.0,
-    "production": null,
+    "production": 52.2,
     "inventories": 51.4,
     "customersInventories": 42.3,
-    "backlog": null,
+    "backlog": 50.5,
     "prices": 73.0,
     "spread": 4.6,
     "ordersChange": 2.5,
@@ -4311,10 +10472,10 @@
     "month": "2026-07",
     "pmi": 55.6,
     "newOrders": 56.7,
-    "production": null,
+    "production": 58.5,
     "inventories": 51.2,
     "customersInventories": 40.7,
-    "backlog": null,
+    "backlog": 55.0,
     "prices": 71.1,
     "spread": 5.5,
     "ordersChange": 2.6,
@@ -4326,10 +10487,10 @@
     "month": "2026-08",
     "pmi": 54.6,
     "newOrders": 53.7,
-    "production": null,
+    "production": 58.3,
     "inventories": 50.6,
     "customersInventories": 42.8,
-    "backlog": null,
+    "backlog": 51.8,
     "prices": 71.1,
     "spread": 3.1,
     "ordersChange": -3.1,
@@ -4341,10 +10502,10 @@
     "month": "2026-09",
     "pmi": 54.5,
     "newOrders": 55.3,
-    "production": null,
+    "production": 56.7,
     "inventories": 48.6,
     "customersInventories": 41.6,
-    "backlog": null,
+    "backlog": 56.4,
     "prices": 77.9,
     "spread": 6.7,
     "ordersChange": -0.7,
@@ -4356,10 +10517,10 @@
     "month": "2026-10",
     "pmi": 55.5,
     "newOrders": 55.5,
-    "production": null,
+    "production": 59.0,
     "inventories": 51.4,
     "customersInventories": 41.6,
-    "backlog": null,
+    "backlog": 54.6,
     "prices": 75.2,
     "spread": 4.1,
     "ordersChange": -1.2,
@@ -4371,10 +10532,10 @@
     "month": "2026-11",
     "pmi": 55.4,
     "newOrders": 56.9,
-    "production": null,
+    "production": 54.8,
     "inventories": 51.0,
     "customersInventories": 42.6,
-    "backlog": null,
+    "backlog": 53.6,
     "prices": 70.2,
     "spread": 5.9,
     "ordersChange": 3.2,
@@ -4516,8 +10677,17 @@
   {
    "key": "inflationTurn",
    "title": "물가 변곡(별도 진단 · 국면 미반영)",
-   "text": "미확인 헤드라인 CPI 전월비 미확인·3개월 연율 미확인·전년비 미확인 · 헤드라인·근원 미확인 · 주거비 미확인 · 정제유 미확인 · IT 미확인 · 금리 기대 인상 기대 강화 → 미확인",
-   "refs": []
+   "text": "2026-11 헤드라인 CPI 전월비 −0.1%·3개월 연율 +3.7%·전년비 +3.7% · 헤드라인·근원 동반 재가속 · 주거비 재가속 · 정제유 혼재 · IT 혼재 · 금리 기대 인상 기대 강화 → 하락 초기 신호 후보",
+   "refs": [
+    {
+     "id": "cpiHeadline",
+     "asOf": "2026-11-01"
+    },
+    {
+     "id": "cpi",
+     "asOf": "2026-11-01"
+    }
+   ]
   },
   {
    "key": "manufacturingCycle",
@@ -4548,12 +10718,12 @@
   },
   "note": "같은 규칙 버전의 저장 판단끼리만 비교"
  },
- "judgedAt": "2026-12-14T05:03:19Z",
+ "judgedAt": "2026-12-14T05:04:01Z",
  "inputs": {
   "credit": {
    "file": "us-credit/data.json",
-   "sha256": "36e3945b93fb9443",
-   "collectedAt": "2026-12-13T09:59:03Z"
+   "sha256": "b3471883ecfc41de",
+   "collectedAt": "2026-12-14T05:03:35Z"
   },
   "macro": {
    "file": "us-macro/data.json",
