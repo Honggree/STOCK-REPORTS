@@ -1,6 +1,6 @@
 # 미국 매크로 자동 추적
 
-공개 화면: `https://honggree.github.io/STOCK-REPORTS/#macro/us` (상단 `매크로` → `미국`). 예전 주소 `#macro/us-credit`는 같은 화면의 신용환경 영역으로 이동한다.
+공개 화면: `https://vogohedge.github.io/STOCK-REPORTS/#macro/us` (상단 `매크로` → `미국`). 예전 주소 `#macro/us-credit`는 같은 화면의 신용환경 영역으로 이동한다.
 
 ## 구성
 
