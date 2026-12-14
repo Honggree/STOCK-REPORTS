@@ -602,7 +602,45 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 #usmacro-view .us-calendar-table td .usmacro-chip { margin:1px 4px 1px 0 }
 #usmacro-view .us-calendar-table tr[data-watch] > * { box-shadow:inset 0 0 0 9999px rgba(138,75,85,.14) }
 #usmacro-view .us-calendar-table tr[data-watch] > th { border-inline-start:3px solid #8a4b55 }
-#usmacro-view #us-heatmap-section,#usmacro-view #us-factors,#usmacro-view #us-checklist,#usmacro-view #us-history,#usmacro-view #us-calendar,#usmacro-view #us-detail { margin-top:30px }
+#usmacro-view #us-heatmap-section,#usmacro-view #us-factors,#usmacro-view #us-checklist,#usmacro-view #us-history,#usmacro-view #us-calendar,#usmacro-view #us-detail,#usmacro-view .us-core-analysis { margin-top:30px }
+#usmacro-view .us-calendar-table td.us-diff { font-variant-numeric:tabular-nums; white-space:nowrap }
+#usmacro-view .us-core-verdict { margin:6px 0 10px; padding:10px 14px; border:1px solid var(--line); border-inline-start:4px solid var(--line); border-radius:12px; background:var(--panel); font-size:.92rem; line-height:1.6 }
+#usmacro-view .us-core-verdict[data-tone=met] { border-inline-start-color:#3f7f69 }
+#usmacro-view .us-core-verdict[data-tone=unmet] { border-inline-start-color:#8a4b55 }
+#usmacro-view .us-core-verdict[data-tone=review] { border-inline-start-color:#8a7440; border-inline-start-style:dashed }
+#usmacro-view .us-core-verdict > strong { margin-right:6px; font-size:1.05rem }
+#usmacro-view .us-core-verdict small { display:block; color:var(--muted); font-size:.8rem }
+#usmacro-view .us-chart-controls { display:flex; flex-wrap:wrap; gap:8px 16px; margin:0 0 10px }
+#usmacro-view .us-chart-controls [role=radiogroup] { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden }
+#usmacro-view .us-chart-controls button { padding:4px 12px; border:0; background:transparent; color:var(--muted); font:inherit; font-size:.82rem; cursor:pointer }
+#usmacro-view .us-chart-controls button + button { border-inline-start:1px solid var(--line) }
+#usmacro-view .us-chart-controls button[aria-checked=true] { background:var(--raised); color:var(--text); font-weight:700 }
+#usmacro-view .us-chart-controls button:focus-visible { outline:2px solid #bc9cff; outline-offset:-2px }
+#usmacro-view .us-core-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:12px }
+#usmacro-view .us-core-wide { grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr)) }
+#usmacro-view .us-tchart { position:relative; margin:0; min-width:0; padding:10px 12px 8px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
+#usmacro-view .us-tchart:focus-visible { outline:2px solid #bc9cff; outline-offset:2px }
+#usmacro-view .us-tchart figcaption { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 10px; font-weight:650; font-size:.92rem }
+#usmacro-view .us-tchart figcaption small { color:var(--muted); font-weight:500; font-size:.74rem }
+#usmacro-view .us-tchart figcaption .usmacro-chip { margin:0 0 0 4px; font-weight:600 }
+#usmacro-view .us-tchart svg { display:block; width:100%; height:auto; overflow:visible }
+#usmacro-view .us-tchart text { fill:var(--muted); font:11px "Pretendard Variable",system-ui,sans-serif }
+#usmacro-view .us-tchart-legend { display:flex; flex-wrap:wrap; gap:2px 12px; margin:4px 0 0; padding:0; list-style:none; font-size:.76rem; color:var(--muted) }
+#usmacro-view .us-tchart-legend svg { display:inline-block; width:18px; height:8px; margin-inline-end:4px; vertical-align:middle }
+#usmacro-view .us-tchart-tip { position:absolute; z-index:5; min-width:150px; max-width:min(300px,92%); padding:7px 10px; border:1px solid var(--line); border-radius:9px; background:#0d1422; font-size:.76rem; line-height:1.5; pointer-events:none }
+#usmacro-view .us-tchart-tip strong { display:block; font-size:.84rem }
+#usmacro-view .us-tchart-tip p { margin:0; display:flex; justify-content:space-between; gap:10px }
+#usmacro-view .us-tchart-tip b { font-variant-numeric:tabular-nums }
+#usmacro-view .us-tchart-empty { margin:30px 0; color:var(--muted); font-size:.84rem; text-align:center }
+#usmacro-view .us-mark-legend span { margin-inline:6px 2px }
+#usmacro-view .us-contrib-table { min-width:860px }
+#usmacro-view .us-contrib-table td { font-variant-numeric:tabular-nums; white-space:nowrap }
+#usmacro-view .us-contrib-table td:nth-child(n+2):nth-child(-n+7) { text-align:right }
+#usmacro-view .us-contrib-table td small,#usmacro-view .us-contrib-table th small { display:block; color:var(--muted); font-size:.72rem; font-weight:500 }
+#usmacro-view .us-cycle-legend { list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:4px 16px; font-size:.78rem; color:var(--muted) }
+#usmacro-view .us-cycle-legend i { display:inline-block; width:11px; height:11px; margin-inline-end:5px; border-radius:3px; vertical-align:-1px }
+#usmacro-view .us-meanings { margin:6px 0 0; padding-inline-start:1.1em; font-size:.84rem; line-height:1.5 }
+#usmacro-view .us-meanings strong { margin-right:4px }
 @media (max-width:980px) {
     #usmacro-view .us-tiles { grid-template-columns:repeat(3,minmax(0,1fr)) }
     #usmacro-view .us-area-cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -708,6 +746,48 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <div id="us-area-cards" class="us-area-cards"></div>
 <p class="note us-legend"><span class="usmacro-chip" data-status="met">우호 · 개선</span><span class="usmacro-chip">중립 · 유지</span><span class="usmacro-chip" data-status="unmet">비우호 · 악화</span><span class="usmacro-chip" data-status="review">미확인(자료 부족 · 중립 아님)</span> 카드 왼쪽 선은 현재 환경, 위쪽 선은 최근 방향입니다. 색은 판정 구분이며 점수가 아닙니다. 작은 차트는 자동 수집된 대표 지표 관측치이며, 시계열이 없는 영역은 그리지 않습니다.</p>
 </section>
+<section id="us-inflation-turn" class="us-core-analysis" aria-labelledby="us-inflation-turn-title">
+<h2 id="us-inflation-turn-title">CPI · 물가 변곡 분석</h2>
+<p id="us-infl-verdict" class="us-core-verdict">확인 중</p>
+<div class="us-chart-controls">
+<div role="radiogroup" aria-label="물가 표시 기준" id="us-infl-metric">
+<button type="button" role="radio" data-metric="yoy" aria-checked="true">전년비</button><button type="button" role="radio" data-metric="mom" aria-checked="false">전월비</button><button type="button" role="radio" data-metric="ann3" aria-checked="false">3개월 연율</button>
+</div>
+<div role="radiogroup" aria-label="표시 기간" id="us-infl-range">
+<button type="button" role="radio" data-range="12" aria-checked="false">12개월</button><button type="button" role="radio" data-range="24" aria-checked="true">24개월</button><button type="button" role="radio" data-range="36" aria-checked="false">36개월</button><button type="button" role="radio" data-range="0" aria-checked="false">전체</button>
+</div>
+</div>
+<div id="us-infl-charts" class="us-core-charts"></div>
+<p class="note us-mark-legend"><span aria-hidden="true">▼</span> 하락 전환 <span aria-hidden="true">▲</span> 재상승(정제유·IT 항목 · 3개월 연율 부호가 바뀐 달) · 차트 제목 옆 표시는 최근 달 상태(상승세 둔화·상승 가속·하락세 완화 포함) · 값을 가리키면 달마다 상태가 나옵니다</p>
+<div class="us-two">
+<div><h3>판단 조건</h3><ul id="us-infl-conditions" class="us-check-list"></ul></div>
+<div><h3>금리 기대 · 침체형 둔화 점검</h3><ul id="us-infl-cross" class="us-check-list"></ul></div>
+</div>
+<h3>전체 물가 기여도</h3>
+<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-contrib-table">
+<thead><tr><th scope="col">항목</th><th scope="col">CPI 비중</th><th scope="col">전월비</th><th scope="col">기여도 · 전월비</th><th scope="col">3개월 연율</th><th scope="col">기여도 · 3개월 연율</th><th scope="col">전년비</th><th scope="col">추세 · 변곡</th></tr></thead>
+<tbody id="us-contrib-rows"></tbody>
+</table></div>
+<p id="us-infl-method" class="note"></p>
+<p id="us-infl-status" class="note"></p>
+</section>
+<section id="us-ism-cycle" class="us-core-analysis" aria-labelledby="us-ism-cycle-title">
+<h2 id="us-ism-cycle-title">ISM 제조업 · 주문·재고 사이클</h2>
+<p id="us-cycle-verdict" class="us-core-verdict">확인 중</p>
+<div class="us-chart-controls">
+<div role="radiogroup" aria-label="표시 기간" id="us-cycle-range">
+<button type="button" role="radio" data-range="12" aria-checked="false">12개월</button><button type="button" role="radio" data-range="24" aria-checked="false">24개월</button><button type="button" role="radio" data-range="36" aria-checked="true">36개월</button><button type="button" role="radio" data-range="0" aria-checked="false">전체</button>
+</div>
+</div>
+<div id="us-cycle-charts" class="us-core-charts us-core-wide"></div>
+<ul id="us-cycle-legend" class="us-cycle-legend" aria-label="재고 사이클 구분"></ul>
+<div class="us-two">
+<div><h3>보조 확인(분류에 쓰지 않음)</h3><ul id="us-cycle-checks" class="us-check-list"></ul></div>
+<div><h3>지수의 기준과 의미</h3><ul id="us-cycle-meanings" class="us-meanings"></ul></div>
+</div>
+<p id="us-cycle-method" class="note"></p>
+<p id="us-cycle-status" class="note"></p>
+</section>
 <section id="us-factors" aria-labelledby="us-factors-title">
 <h2 id="us-factors-title">주요 긍정 요인 및 위험 요인</h2>
 <div class="us-two">
@@ -768,21 +848,17 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <section id="us-calendar" aria-labelledby="us-calendar-title">
 <h2 id="us-calendar-title">주요 경제지표 발표 일정</h2>
 <div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-calendar-table">
-<thead><tr><th scope="col">발표(KST)</th><th scope="col">지표</th><th scope="col">이전치</th><th scope="col">시장 예상치</th><th scope="col">실제 발표치</th><th scope="col">관련 영역</th></tr></thead>
+<thead><tr><th scope="col">발표일 · 시간(KST)</th><th scope="col">경제지표</th><th scope="col">이전치</th><th scope="col">시장 예상치</th><th scope="col">실제 발표치</th><th scope="col">예상 대비</th></tr></thead>
 <tbody id="us-calendar-rows"></tbody>
 </table></div>
 <p id="us-calendar-note" class="note"></p>
-<p class="note">수기 예상치 · <a href="https://www.mql5.com/en/economic-calendar/united-states">MQL5 경제 캘린더</a>(2026.12.11 확인) · 자동 추적 일정 · <a href="https://www.bls.gov/schedule/news_release/cpi.htm">BLS CPI</a> · <a href="https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/">ISM</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">연준 FOMC</a> · 이전치는 수집된 직전 발표값, 확보하지 못한 값은 미확인</p>
-<details class="us-more">
-<summary>자동 추적 발표의 확인 조건</summary>
-<ul id="usmacro-next" class="usmacro-events"></ul>
-</details>
+<p class="note">시장 예상치 · <a href="https://www.mql5.com/en/economic-calendar/united-states">MQL5 경제 캘린더</a> 수기 확인(<span id="us-calendar-asof">2026.12.11</span>) · 확보하지 못한 예상치는 미확인 · 일정 <a href="https://www.bls.gov/schedule/news_release/">BLS</a> · <a href="https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/">ISM</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">연준</a></p>
 <script id="us-calendar-manual" type="application/json">
 {"forecastAsOf":"2026-12-11","rows":[
- {"at":"2026-12-15T22:30:00+09:00","title":"생산자물가(PPI) · 전월비","forecast":"+0.4%","areas":["물가","통화정책"]},
- {"at":"2026-12-15T22:30:00+09:00","title":"근원 생산자물가 · 전월비","forecast":"+0.3%","areas":["물가","통화정책"]},
+ {"at":"2026-12-15T22:30:00+09:00","title":"생산자물가(PPI) 최종수요 · 전월비","forecast":"+0.4%","areas":["물가","통화정책"],"auto":"ppi","period":"2026-11"},
+ {"at":"2026-12-15T22:30:00+09:00","title":"근원 생산자물가 · 전월비","forecast":"+0.3%","areas":["물가","통화정책"],"auto":"ppiCore","period":"2026-11"},
  {"at":"2026-12-16T22:30:00+09:00","title":"소매판매 · 전월비","forecast":"+0.3%","areas":["경기"]},
- {"at":"2026-12-16T23:15:00+09:00","title":"산업생산 · 전월비","forecast":"−0.1%","areas":["경기"]},
+ {"at":"2026-12-16T23:15:00+09:00","title":"산업생산 · 전월비","forecast":"−0.1%","areas":["경기"],"auto":"ip","period":"2026-11"},
  {"at":"2026-12-19T00:00:00+09:00","title":"미시간대 소비심리","forecast":"55.7","areas":["경기","물가"]}
 ]}
 </script>
@@ -790,6 +866,10 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <section id="us-detail" aria-labelledby="us-detail-title">
 <h2 id="us-detail-title">영역별 세부 지표 및 차트</h2>
 <p class="note">영역마다 현재 수치 · 과거 대비 수준 · 최근 변화 · 환경·방향·속도 · 주식시장 영향 · 기준일·출처와 기존 차트가 있습니다. <button type="button" class="us-area-toggle" data-open="1">모두 펼치기</button> <button type="button" class="us-area-toggle" data-open="0">모두 접기</button></p>
+<details class="usmacro-auto">
+<summary>자동 추적 발표(CPI·ISM·FOMC)의 확인 조건</summary>
+<ul id="usmacro-next" class="usmacro-events"></ul>
+</details>
 <details class="usmacro-auto us-area" id="us-area-liquidity" data-area="유동성">
 <summary><strong>유동성</strong> <span class="us-area-badge"></span></summary>
 <div class="us-area-indicators"></div>
@@ -5469,6 +5549,27 @@ function usWatchAreas(data) {
     return watch;
 }
 
+// 발표 일정 · 이전치·실제치는 수집 자료에서만(PPI·산업생산·CPI·ISM·FOMC) · 예상치는 수기 확인값만 · 없으면 미확인
+const usSignedPct = (value, unit = "%") => Number.isFinite(value) ? (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(1) + unit : "미확인";
+const usParseNumber = text => {
+    const match = String(text || "").replace("−", "-").match(/[-+]?\d+(?:\.\d+)?/);
+    return match ? Number(match[0]) : NaN;
+};
+function usMonthlyMom(points, month) {
+    const map = Object.fromEntries((points || []).map(([day, value]) => [String(day).slice(0, 7), value]));
+    const [y, m] = month.split("-").map(Number);
+    const prev = `${m === 1 ? y - 1 : y}-${String(m === 1 ? 12 : m - 1).padStart(2, "0")}`;
+    return Number.isFinite(map[month]) && Number.isFinite(map[prev]) ? Math.round((map[month] / map[prev] - 1) * 1000) / 10 : NaN;
+}
+function usPrevMonth(month) {
+    const [y, m] = month.split("-").map(Number);
+    return `${m === 1 ? y - 1 : y}-${String(m === 1 ? 12 : m - 1).padStart(2, "0")}`;
+}
+function usAutoValue(kind, month) {
+    if (kind === "ppi" || kind === "ppiCore") return usMonthlyMom(siteData.usCredit?.series?.[kind]?.points, month);
+    if (kind === "ip") return siteData.usCredit?.industrialProduction?.months?.[month]?.mom ?? NaN;
+    return NaN;
+}
 function renderUsCalendar(data) {
     const body = byId("us-calendar-rows");
     if (!body) return;
@@ -5477,54 +5578,437 @@ function renderUsCalendar(data) {
     try { manual = JSON.parse(byId("us-calendar-manual").textContent); } catch {}
     const macro = usMacro.data;
     const now = Date.now();
-    const rows = manual.rows.map(row => ({...row, time: Date.parse(row.at), when: usMacroTime(row.at, false), prior: "미확인",
-        forecast: row.forecast ? `${row.forecast}(${usDay(manual.forecastAsOf).slice(5)} 확인)` : "미확인",
-        actual: Date.parse(row.at) > now ? "발표 전" : "미수집(자동 수집 대상 아님)", origin: "수기"}));
+    const asOf = manual.forecastAsOf ? usDay(manual.forecastAsOf).slice(5) : "";
+    const rows = manual.rows.map(row => {
+        const released = Date.parse(row.at) <= now;
+        const prior = row.auto && row.period ? usAutoValue(row.auto, usPrevMonth(row.period)) : NaN;
+        const actual = row.auto && row.period ? usAutoValue(row.auto, row.period) : NaN;
+        const unit = /%/.test(row.forecast || "") ? "%" : "";
+        return {...row, time: Date.parse(row.at), when: usMacroTime(row.at, false),
+            prior: Number.isFinite(prior) ? usSignedPct(prior) + `(${Number(usPrevMonth(row.period).slice(5))}월)` : "미확인",
+            forecast: row.forecast ? `${row.forecast}(${asOf} 확인)` : "미확인",
+            actual: !released ? "발표 전" : Number.isFinite(actual) ? usSignedPct(actual) : row.auto ? "미수집(자동 수집 대기)" : "미확인(자동 수집 대상 아님)",
+            diff: released && Number.isFinite(actual) && Number.isFinite(usParseNumber(row.forecast)) ? usSignedPct(actual - usParseNumber(row.forecast), unit ? "%p" : "") : released ? "미확인" : "—"};
+    });
     const fedwatch = usEquity().market?.fedwatch;
+    const describe = (kind, v, period) => {
+        const month = period ? Number(period.slice(5, 7)) + "월" : "";
+        if (kind === "cpi") return `헤드라인 ${usMacroPct(v.headlineMoM)} · 근원 ${usMacroPct(v.coreMoM)}(${month} 전월비)`;
+        if (kind === "ism") return `PMI ${v.pmi?.toFixed(1)} · 신규 주문 ${v.newOrders?.toFixed(1)}(${month})`;
+        if (kind === "fomc") return `${usMacroRate(v.range)}(${v.action === "raise" ? `+${v.changeBp}bp 인상` : v.action === "cut" ? `−${v.changeBp}bp 인하` : "동결"})`;
+        return "미확인";
+    };
+    const areasOf = kind => ({cpi:["물가","통화정책"], ism:["경기","물가"], fomc:["통화정책","유동성"]}[kind] || []);
+    const seen = new Set();
     for (const event of macro?.upcoming || []) {
+        seen.add(event.id);
         const release = lensRelease(event.kind);
-        const v = release?.values || {};
-        const month = release?.period ? Number(release.period.slice(5, 7)) + "월" : "";
-        const prior = event.kind === "cpi" && release ? `헤드라인 ${usMacroPct(v.headlineMoM)} · 근원 ${usMacroPct(v.coreMoM)}(${month} 전월비)`
-            : event.kind === "ism" && release ? `PMI ${v.pmi?.toFixed(1)} · 신규 주문 ${v.newOrders?.toFixed(1)} · 가격 ${v.prices?.toFixed(1)}(${month})`
-            : event.kind === "fomc" && release ? `${usMacroRate(v.range)}(${usDay(release.period).slice(5)} ${v.action === "raise" ? `+${v.changeBp}bp 인상` : v.action === "cut" ? `−${v.changeBp}bp 인하` : "동결"})`
-            : "미확인";
         const forecast = event.kind === "fomc" && fedwatch && fedwatch.meeting === event.period
-            ? `금리선물 인상 ${fedwatch.hikeProb}% · 동결 ${fedwatch.holdProb}% · 인하 ${fedwatch.cutProb}%(${usDay(fedwatch.asOf).slice(5)} · 시장 기대)` : "미확인";
-        const areas = {cpi:["물가","통화정책"], ism:["경기","물가"], fomc:["통화정책","유동성"]}[event.kind] || [];
-        rows.push({title: event.title + (event.verified === false ? " · 일정 자동 대조 불가" : ""), areas, prior, forecast,
+            ? `금리선물 인상 ${fedwatch.hikeProb}% · 동결 ${fedwatch.holdProb}%(${usDay(fedwatch.asOf).slice(5)} 확인 · 시장 기대)` : "미확인";
+        rows.push({title: event.title + (event.verified === false ? " · 일정 자동 대조 불가" : ""), areas: areasOf(event.kind),
+            prior: release ? describe(event.kind, release.values || {}, release.period) : "미확인", forecast,
             time: Date.parse(event.at || event.start + "T00:00:00-05:00"),
             when: event.timeKnown ? usMacroTime(event.at, false) : `${usDay(event.start)}~${event.end.slice(8)}(미국 동부 · 시각 미정)`,
-            actual: event.status === "예정" ? "발표 전" : event.status, origin: "자동"});
+            actual: event.status === "예정" ? "발표 전" : event.status, diff: event.status === "예정" ? "—" : "미확인"});
+    }
+    // 최근 7일 안에 발표된 자동 추적 지표 · 실제치와 직전치는 발표 자료에서, 예상치는 수집하지 않아 미확인
+    for (const release of macro?.releases || []) {
+        const time = Date.parse(release.releasedAt || "");
+        if (!(time > now - 7 * 86400000) || seen.has(release.id) || !["cpi", "ism", "fomc"].includes(release.kind)) continue;
+        const v = release.values || {};
+        const prev = release.kind === "cpi" ? {headlineMoM: v.headlineMoMPrev, coreMoM: v.coreMoMPrev}
+            : release.kind === "ism" ? {pmi: v.pmiPrev, newOrders: v.newOrdersPrev} : release.kind === "fomc" ? {range: v.previousRange, action: "hold"} : {};
+        const title = release.kind === "cpi" ? `${Number(release.period.slice(5))}월 CPI` : release.kind === "ism" ? `${Number(release.period.slice(5))}월 ISM 제조업` : "FOMC";
+        rows.push({title, areas: areasOf(release.kind), time, when: usMacroTime(release.releasedAt, false),
+            prior: release.kind === "fomc" ? (v.previousRange ? usMacroRate(v.previousRange) : "미확인") : describe(release.kind, prev, usPrevMonth(release.period)),
+            forecast: "미확인", actual: describe(release.kind, v, release.period), diff: "미확인"});
     }
     const watch = usWatchAreas(data);
     const shown = rows.filter(row => !(row.time < now - 7 * 86400000)).sort((a, b) => a.time - b.time);
     for (const row of shown) {
         const tr = element(body, "tr");
         const hits = row.areas.filter(area => watch.has(area));
-        if (hits.length) tr.dataset.watch = "1";
+        if (hits.length) {
+            tr.dataset.watch = "1";
+            tr.title = "현재 판단과 관련 · " + hits.map(area => `${area}: ${watch.get(area).join(", ")}`).join(" / ");
+        }
         const th = element(tr, "th", row.when || "미확인");
         th.scope = "row";
-        const title = element(tr, "td");
-        element(title, "strong", row.title);
-        if (hits.length) {
-            const chip = usMacroChip(element(title, "div"), "unmet", "위험·반등 조건 관련");
-            chip.title = hits.map(area => `${area}: ${watch.get(area).join(", ")}`).join(" / ");
-        }
-        element(title, "small", row.origin === "자동" ? "자동 추적" : "수기 입력");
+        element(element(tr, "td"), "strong", row.title);
         element(tr, "td", row.prior);
         element(tr, "td", row.forecast);
         element(tr, "td", row.actual);
-        const areaCell = element(tr, "td");
-        for (const area of row.areas) {
-            const chip = usMacroChip(areaCell, watch.has(area) ? "unmet" : "", usAreaShort(area));
-            if (watch.has(area)) chip.title = watch.get(area).join(", ");
-        }
+        element(tr, "td", row.diff).className = "us-diff";
     }
     if (!shown.length) { const td = element(element(body, "tr"), "td", "확인된 발표 일정 없음"); td.colSpan = 6; }
-    byId("us-calendar-note").textContent = `강조 행 · 관련 영역이 현재 위험 요인(환경 비우호·방향 악화·악화 중인 하락 원인) 또는 미충족 반등 조건과 연결된 발표` +
-        (watch.size ? ` · 현재 해당 영역 ${[...watch.keys()].map(usAreaShort).join("·")}` : "") +
-        ` · 지표와 영역의 연결은 발표 성격에 따른 표시용 분류(CPI·PPI→물가·통화정책, FOMC→통화정책·유동성, ISM→경기·물가, 소매판매·산업생산→경기, 소비심리→경기·물가)이며 판정에 쓰지 않습니다`;
+    byId("us-calendar-note").textContent = `강조 행 · 현재 시장 판단과 관련된 지표(관련 영역 ${watch.size ? [...watch.keys()].map(usAreaShort).join("·") : "없음"}가 환경 비우호·방향 악화·악화 중인 하락 원인·미충족 반등 조건)` +
+        ` · 이전치·실제치는 자동 수집 자료로 계산(PPI·산업생산·CPI·ISM·FOMC), 그 밖은 미확인 · 예상 대비 = 실제 − 시장 예상치`;
+}
+
+// ───────── 물가 변곡·제조업 주문·재고 사이클(엔진 별도 진단 · 국면 미반영) ─────────
+const US_LINE_COLORS = ["#a884f5", "#3fa884", "#d9853f", "#6b8ff0"];  // 사이트 색상 계열의 진한 단계 · 어두운 패널 대비·색각 구분 검증
+const US_LINE_DASH = ["", "6 4", "2 3", "10 3 2 3"];
+const US_CYCLE_COLORS = {"낮은 재고+신규 주문 회복": "#3f7f69", "높은 재고+신규 주문 회복": "#4f68a8", "낮은 재고+신규 주문 감소": "#8a7440", "높은 재고+신규 주문 감소": "#8a4b55"};
+const usChartState = {metric: "yoy", inflRange: 24, cycleRange: 36};
+const usMonthLabel = month => `${month.slice(2, 4)}.${month.slice(5, 7)}`;
+
+// 공통 월별 선 차트 · 한 축 · 기준선 · 마우스·키보드 값 확인 · 선택 시 월별 사이클 띠와 변곡 표시
+function usTimeChart(parent, {title, unit = "", digits = 1, baseline, months, series, marks = [], band = null, chips = [], note = ""}) {
+    const figure = element(parent, "figure");
+    figure.className = "us-tchart";
+    figure.tabIndex = 0;
+    const caption = element(figure, "figcaption");
+    const head = element(caption, "span", title);
+    for (const [status, text] of chips) usMacroChip(head, status, text);
+    if (note) element(caption, "small", note);
+    const fmt = value => Number.isFinite(value) ? (unit === "%" || unit === "%p" || unit === "pt" ? (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(digits) : value.toFixed(digits)) + (unit === "pt" ? "" : unit) : "미확인";
+    const values = series.flatMap(s => months.map(m => s.values[m]).filter(Number.isFinite));
+    if (!months.length || !values.length) { element(figure, "p", "자료 없음 · 미확인").className = "us-tchart-empty"; return figure; }
+    // 실제 폭으로 그려 글자 크기를 유지(숨겨진 상태면 640)
+    const measured = Math.round(figure.clientWidth - 24);
+    const W = measured >= 260 ? Math.min(measured, 900) : 640, left = 42, right = W - 12, top = 12, bottom = band ? 172 : 182, H = band ? 214 : 204;
+    let low = Math.min(...values, ...(Number.isFinite(baseline) ? [baseline] : []));
+    let high = Math.max(...values, ...(Number.isFinite(baseline) ? [baseline] : []));
+    const pad = (high - low) * 0.08 || 1;
+    low -= pad; high += pad;
+    const x = i => months.length === 1 ? (left + right) / 2 : left + i * (right - left) / (months.length - 1);
+    const y = v => bottom - (v - low) * (bottom - top) / (high - low);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("role", "img");
+    const last = months.at(-1);
+    svg.setAttribute("aria-label", `${title} · ${usMonthLabel(months[0])}~${usMonthLabel(last)} · 최근 ` + series.map(s => `${s.name} ${fmt(s.values[last])}`).join(", "));
+    const draw = (type, attrs, parentNode = svg) => {
+        const node = document.createElementNS(svg.namespaceURI, type);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        parentNode.append(node);
+        return node;
+    };
+    // 눈금 · 위·아래·기준선 세 줄만
+    const ticks = [high - pad, low + pad];
+    for (const tick of ticks) {
+        draw("line", {x1:left, x2:right, y1:y(tick), y2:y(tick), stroke:"#2a3550", "stroke-width":1});
+        draw("text", {x:left - 6, y:y(tick) + 4, "text-anchor":"end"}).textContent = Number(tick.toFixed(1)).toString();
+    }
+    if (Number.isFinite(baseline) && baseline > low && baseline < high) {
+        draw("line", {x1:left, x2:right, y1:y(baseline), y2:y(baseline), stroke:"#8192b6", "stroke-dasharray":"4 4", "stroke-width":1});
+        draw("text", {x:left - 6, y:y(baseline) + 4, "text-anchor":"end"}).textContent = String(baseline);
+    }
+    const step = Math.max(1, Math.ceil(months.length / Math.max(3, Math.floor((right - left) / 70))));
+    months.forEach((month, i) => {
+        if (i % step === 0 || i === months.length - 1) draw("text", {x:x(i), y:H - 4, "text-anchor":"middle"}).textContent = usMonthLabel(month);
+    });
+    if (band) {
+        const width = months.length > 1 ? (right - left) / (months.length - 1) : 12;
+        months.forEach((month, i) => {
+            const cycle = band[month];
+            draw("rect", {x:x(i) - width / 2 + 1, y:bottom + 8, width:Math.max(2, width - 2), height:9, rx:2,
+                fill:US_CYCLE_COLORS[cycle] || "#33425e", opacity:US_CYCLE_COLORS[cycle] ? 1 : .6});
+        });
+    }
+    series.forEach((s, k) => {
+        let path = "", pen = false;
+        months.forEach((month, i) => {
+            const v = s.values[month];
+            if (!Number.isFinite(v)) { pen = false; return; }
+            path += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+            pen = true;
+        });
+        draw("path", {d:path, fill:"none", stroke:US_LINE_COLORS[k], "stroke-width":2, "stroke-linejoin":"round", "stroke-linecap":"round", "stroke-dasharray":US_LINE_DASH[k]});
+        months.forEach((month, i) => {  // 앞뒤 달이 모두 비어 선이 안 보이는 달은 점으로
+            if (Number.isFinite(s.values[month]) && !Number.isFinite(s.values[months[i - 1]]) && !Number.isFinite(s.values[months[i + 1]]))
+                draw("circle", {cx:x(i), cy:y(s.values[month]), r:2.5, fill:US_LINE_COLORS[k]});
+        });
+        const lastIndex = months.findLastIndex(m => Number.isFinite(s.values[m]));
+        if (lastIndex >= 0) draw("circle", {cx:x(lastIndex), cy:y(s.values[months[lastIndex]]), r:4, fill:US_LINE_COLORS[k], stroke:"#121a2a", "stroke-width":2});
+    });
+    for (const mark of marks) {
+        const i = months.indexOf(mark.month);
+        const v = series[mark.series]?.values[mark.month];
+        if (i < 0 || !Number.isFinite(v)) continue;
+        const cx = x(i), cy = y(v) + (mark.up ? -9 : 9);
+        draw("path", {d: mark.up ? `M${cx - 5},${cy + 4}L${cx + 5},${cy + 4}L${cx},${cy - 4}Z` : `M${cx - 5},${cy - 4}L${cx + 5},${cy - 4}L${cx},${cy + 4}Z`,
+            fill:US_LINE_COLORS[mark.series], stroke:"#121a2a", "stroke-width":1.5});
+    }
+    const cross = draw("line", {x1:0, x2:0, y1:top, y2:bottom, stroke:"#8192b6", "stroke-width":1, visibility:"hidden"});
+    figure.append(svg);
+    if (series.length > 1) {
+        const legend = element(figure, "ul");
+        legend.className = "us-tchart-legend";
+        series.forEach((s, k) => {
+            const li = element(legend, "li");
+            const sample = document.createElementNS(svg.namespaceURI, "svg");
+            sample.setAttribute("viewBox", "0 0 18 8");
+            sample.setAttribute("aria-hidden", "true");
+            const line = document.createElementNS(svg.namespaceURI, "line");
+            for (const [key, value] of Object.entries({x1:0, x2:18, y1:4, y2:4, stroke:US_LINE_COLORS[k], "stroke-width":2.5, "stroke-dasharray":US_LINE_DASH[k]})) line.setAttribute(key, value);
+            sample.append(line);
+            li.append(sample, s.name);
+        });
+    }
+    const tip = element(figure, "div");
+    tip.className = "us-tchart-tip";
+    tip.hidden = true;
+    tip.setAttribute("role", "status");
+    let index = months.length - 1;
+    const show = i => {
+        index = Math.max(0, Math.min(months.length - 1, i));
+        const month = months[index];
+        cross.setAttribute("x1", x(index)); cross.setAttribute("x2", x(index)); cross.setAttribute("visibility", "visible");
+        tip.replaceChildren();
+        element(tip, "strong", `20${usMonthLabel(month)}`);
+        series.forEach(s => {
+            const p = element(tip, "p");
+            element(p, "span", s.name + (s.extra?.[month] ? ` · ${s.extra[month]}` : ""));
+            element(p, "b", fmt(s.values[month]));
+        });
+        if (band?.[month]) element(tip, "p", band[month]);
+        tip.hidden = false;
+        const box = svg.getBoundingClientRect(), frame = figure.getBoundingClientRect();
+        const px = box.left - frame.left + x(index) * box.width / W;
+        tip.style.top = "34px";
+        tip.style.left = Math.min(Math.max(4, px + 12 > frame.width - tip.offsetWidth - 4 ? px - tip.offsetWidth - 12 : px + 12), frame.width - tip.offsetWidth - 4) + "px";
+    };
+    const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+    svg.addEventListener("pointermove", event => {
+        const box = svg.getBoundingClientRect();
+        const vx = (event.clientX - box.left) * W / box.width;
+        show(Math.round((vx - left) / ((right - left) / Math.max(1, months.length - 1))));
+    });
+    svg.addEventListener("pointerleave", hide);
+    figure.addEventListener("focus", () => show(index));
+    figure.addEventListener("blur", hide);
+    figure.addEventListener("keydown", event => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); show(index + (event.key === "ArrowLeft" ? -1 : 1)); }
+        else if (event.key === "Escape") hide();
+    });
+    return figure;
+}
+
+// 첫 달~마지막 달을 빠짐없이 잇는다 · 자료가 없는 달(예: 발표되지 않은 달)은 축에 남기고 선을 끊는다
+function usRangeMonths(allMonths, range) {
+    const sorted = [...new Set(allMonths)].sort();
+    if (!sorted.length) return [];
+    const out = [];
+    for (let month = sorted[0]; month <= sorted.at(-1); ) {
+        out.push(month);
+        const [y, m] = month.split("-").map(Number);
+        month = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}`;
+    }
+    return range > 0 ? out.slice(-range) : out;
+}
+
+const US_INFL_CHARTS = [
+    ["헤드라인 CPI", ["headline"]], ["근원 CPI", ["core"]], ["주거비 CPI", ["shelter"]], ["에너지 CPI", ["energy"]],
+    ["정제유 관련 가격", ["gasoline", "fuelOil", "ulsd", "gasolineNyh"]], ["IT 기기 관련 CPI", ["itGoods", "computers"]],
+];
+const US_METRIC_LABEL = {yoy: "전년비", mom: "전월비", ann3: "3개월 연율"};
+const US_GOOD_TREND = {"둔화": "met", "재가속": "unmet", "혼재": "", "유지": "", "미확인": "review"};
+const US_TURN_TONE = {"하락 전환": "met", "상승세 둔화": "met", "재상승": "unmet", "상승 가속": "unmet", "미확인": "review"};
+
+function usFeedText(label, feed) {
+    if (!feed) return `${label} 미확인`;
+    const status = {updated: "갱신", revised: "수정 반영", "no-new": "새 발표 없음", stale: "이전 기준월 응답(최신 유지)", delayed: "갱신 실패 · 직전 자료 유지"}[feed.status] || feed.status || "상태 미확인";
+    const last = feed.lastSuccessAt ? ` · 마지막 정상 ${usMacroTime(feed.lastSuccessAt, false)}` : "";
+    return `${label} ${status}${feed.status === "delayed" && feed.error ? `(${String(feed.error).slice(0, 60)})` : ""}${last}`;
+}
+
+function renderUsInflationTurn(data) {
+    const charts = byId("us-infl-charts");
+    if (!charts) return;
+    charts.replaceChildren();
+    const infl = data?.inflationTurn;
+    const verdict = byId("us-infl-verdict");
+    verdict.replaceChildren();
+    for (const button of document.querySelectorAll("#us-infl-metric button")) button.setAttribute("aria-checked", String(button.dataset.metric === usChartState.metric));
+    for (const button of document.querySelectorAll("#us-infl-range button")) button.setAttribute("aria-checked", String(Number(button.dataset.range) === usChartState.inflRange));
+    if (!infl) {
+        verdict.dataset.tone = "review";
+        verdict.textContent = siteData.loaded ? "물가 변곡 진단 미확인 · 엔진 결과가 아직 갱신되지 않았습니다" : "확인 중";
+        return;
+    }
+    const state = infl.candidate?.state || "미확인";
+    verdict.dataset.tone = {"반등 초기 신호 후보": "met", "하락 초기 신호 후보": "unmet", "미확인": "review"}[state] || "";
+    element(verdict, "strong", state);
+    verdict.append(infl.summary || "");
+    element(verdict, "small", `${infl.candidate?.text || ""} · ${infl.notice}`);
+    const byKey = Object.fromEntries((infl.series || []).map(s => [s.key, s]));
+    const metric = usChartState.metric;
+    const all = (infl.series || []).flatMap(s => s.months.filter(r => Number.isFinite(r[metric])).map(r => r.month));
+    const months = usRangeMonths(all.filter(m => (byKey.headline?.months || []).some(r => r.month === m && Number.isFinite(r[metric]))), usChartState.inflRange);
+    for (const [title, keys] of US_INFL_CHARTS) {
+        const list = keys.map(key => byKey[key]).filter(Boolean);
+        const series = list.map(s => ({name: s.label.replace(/\(.*\)/, ""), values: Object.fromEntries(s.months.map(r => [r.month, r[metric]])),
+            extra: Object.fromEntries(s.months.map(r => [r.month, ["refined", "it"].includes(s.group) ? r.inflection : r.trend]))}));
+        const marks = [];
+        list.forEach((s, k) => {
+            if (!["refined", "it"].includes(s.group)) return;
+            for (const r of s.months) {
+                if (r.inflection === "하락 전환" || r.inflection === "재상승") marks.push({month: r.month, series: k, up: r.inflection === "재상승"});
+            }
+        });
+        const chips = list.length === 1
+            ? [[US_GOOD_TREND[list[0].trend] ?? "", list[0].trend]]
+            : list.filter(s => s.inflection !== "미확인").slice(0, 2).map(s => [US_TURN_TONE[s.inflection] ?? "", `${s.label.split(" ")[0].replace(/\(.*\)/, "")} ${s.inflection}`]);
+        const last = list[0]?.latest?.month;
+        usTimeChart(charts, {title, unit: "%", baseline: 0, months, series, marks, chips,
+            note: `${US_METRIC_LABEL[metric]}${last ? ` · ${usMonthLabel(last)}` : ""}`});
+    }
+    // 조건
+    const goodIds = new Set(["coreSlowing", "shelterSlowing", "refinedItDown", "hikeEasing"]);
+    const list = byId("us-infl-conditions");
+    list.replaceChildren();
+    for (const c of infl.conditions || []) {
+        const li = element(list, "li");
+        const status = c.met == null ? "review" : c.met ? (goodIds.has(c.id) ? "met" : "unmet") : "";
+        usMacroChip(li, status, c.met == null ? "미확인" : c.met ? "충족" : "미충족");
+        const span = element(li, "span", c.text);
+        element(span, "small", c.basis || "");
+    }
+    const cross = byId("us-infl-cross");
+    cross.replaceChildren();
+    const policy = infl.policy || {};
+    let li = element(cross, "li");
+    usMacroChip(li, {"인상 기대 약화": "met", "인상 기대 강화": "unmet", "미확인": "review"}[policy.state] ?? "", policy.state || "미확인");
+    let span = element(li, "span", "금리 인상 기대 변화");
+    element(span, "small", `${policy.basis || ""} · ${policy.supplement || ""}`);
+    const rec = infl.recessionCheck || {};
+    li = element(cross, "li");
+    const recLabel = rec.state === "성장·신용 악화 동반" ? "악화 동반" : rec.state === "미확인" ? "미확인" : "동반 없음";
+    usMacroChip(li, !rec.applies ? "" : rec.state === "성장·신용 악화 동반" ? "unmet" : rec.state === "미확인" ? "review" : "met", rec.applies ? recLabel : `참고 · ${recLabel}`);
+    span = element(li, "span", rec.text || "침체형 둔화 점검");
+    element(span, "small", rec.basis || "");
+    // 기여도 표
+    const body = byId("us-contrib-rows");
+    body.replaceChildren();
+    const pp = (v, d = 2) => Number.isFinite(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d) + "%p" : "미확인";
+    for (const s of infl.series || []) {
+        const r = s.latest || {};
+        const tr = element(body, "tr");
+        const th = element(tr, "th", s.label);
+        th.scope = "row";
+        element(th, "small", `${s.asOf ? usMonthLabel(s.asOf) : "미확인"}${s.status !== "정상" ? " · " + s.status : ""}`);
+        element(tr, "td", s.kind === "spot" ? "CPI 항목 아님" : Number.isFinite(s.weight) ? s.weight.toFixed(3) + "%" : "미확인");
+        element(tr, "td", usSignedPct(r.mom));
+        element(tr, "td", s.kind === "spot" ? "—" : pp(r.contribMom, 3));
+        element(tr, "td", usSignedPct(r.ann3));
+        element(tr, "td", s.kind === "spot" ? "—" : pp(r.contribAnn3, 2));
+        element(tr, "td", usSignedPct(r.yoy));
+        element(tr, "td", `${s.trend} · ${s.inflection}`);
+    }
+    const w = infl.weights || {};
+    const method = byId("us-infl-method");
+    method.replaceChildren(`판정 방법 · ${infl.method} · CPI 비중은 `);
+    element(method, "a", `BLS 상대 중요도(${w.basis || "미확인"})`).href = w.sourceUrl || "https://www.bls.gov/cpi/tables/relative-importance/";
+    method.append(" 수기 입력 · IT 상품 집계는 표에 없어 미확인 · 전체 CPI 비중은 2025년 12월 기준이며 매월 가격 변화로 달라집니다.");
+    const head = byKey.headline?.months || [];
+    const gaps = usRangeMonths(head.map(r => r.month), 0).filter(m => !head.some(r => r.month === m));
+    if (gaps.length) method.append(` · BLS 응답에 없는 달 ${gaps.map(usMonthLabel).join("·")}은 선을 끊고, 그 달이 필요한 전월비·3개월 연율·전년비는 미확인으로 둡니다.`);
+    const credit = siteData.usCredit || {};
+    byId("us-infl-status").textContent = "자료 상태 · " + [usFeedText("CPI 지수(BLS)", credit.cpiDetail), usFeedText("뉴욕항 경유 현물(EIA)", credit.series?.ulsd),
+        usFeedText("뉴욕항 휘발유 현물(EIA)", credit.series?.gasolineNyh)].join(" · ") + ` · 엔진 판단 ${data.judgedAt ? usMacroTime(data.judgedAt, false) : "미확인"}`;
+}
+
+function renderUsIsmCycle(data) {
+    const charts = byId("us-cycle-charts");
+    if (!charts) return;
+    charts.replaceChildren();
+    const cycle = data?.manufacturingCycle;
+    const verdict = byId("us-cycle-verdict");
+    verdict.replaceChildren();
+    for (const button of document.querySelectorAll("#us-cycle-range button")) button.setAttribute("aria-checked", String(Number(button.dataset.range) === usChartState.cycleRange));
+    if (!cycle) {
+        verdict.dataset.tone = "review";
+        verdict.textContent = siteData.loaded ? "재고 사이클 진단 미확인 · 엔진 결과가 아직 갱신되지 않았습니다" : "확인 중";
+        return;
+    }
+    const latest = cycle.latest || {};
+    verdict.dataset.tone = latest.signal ? "met" : latest.cycle === "미확인" ? "review" : latest.cycle?.includes("감소") ? "unmet" : "";
+    element(verdict, "strong", latest.signal || latest.cycle || "미확인");
+    verdict.append(cycle.summary || "");
+    element(verdict, "small", cycle.notice || "");
+    const rows = cycle.months || [];
+    const months = usRangeMonths(rows.map(r => r.month), usChartState.cycleRange);
+    const pick = key => Object.fromEntries(rows.map(r => [r.month, r[key]]));
+    const band = Object.fromEntries(rows.map(r => [r.month, r.cycle]));
+    const got = months.length;
+    const span = got < usChartState.cycleRange && usChartState.cycleRange ? ` · 확보 ${got}개월` : "";
+    usTimeChart(charts, {title: "신규 주문 · 제조업체 재고 · 고객 재고", baseline: 50, months, band, note: `같은 달 비교 · 50 기준${span}`,
+        series: [{name: "신규 주문", values: pick("newOrders"), extra: pick("ordersTrend")}, {name: "제조업체 재고", values: pick("inventories")},
+                 {name: "고객 재고(수준 판단)", values: pick("customersInventories"), extra: pick("inventoryLevel")}]});
+    usTimeChart(charts, {title: "신규 주문 − 제조업체 재고", unit: "pt", baseline: 0, months, note: `0 위 = 주문이 재고보다 강함${span}`,
+        series: [{name: "신규 주문 − 재고", values: pick("spread")}]});
+    usTimeChart(charts, {title: "PMI · 생산 · 수주잔고", baseline: 50, months, note: `50 기준${span}`,
+        series: [{name: "PMI", values: pick("pmi")}, {name: "생산", values: pick("production")}, {name: "수주잔고", values: pick("backlog")}]});
+    const legend = byId("us-cycle-legend");
+    legend.replaceChildren();
+    for (const [name, color] of Object.entries(US_CYCLE_COLORS)) {
+        const li = element(legend, "li");
+        element(li, "i").style.background = color;
+        li.append(name + (name === "낮은 재고+신규 주문 회복" ? "(재고 재축적·생산 확대 가능성)" : ""));
+    }
+    element(element(legend, "li"), "span", "띠 · 첫 차트 아래 월별 사이클(고객 재고 50 기준 × 신규 주문 3개월 변화)");
+    const checks = byId("us-cycle-checks");
+    checks.replaceChildren();
+    for (const c of latest.checks || []) {
+        const li = element(checks, "li");
+        usMacroChip(li, c.met == null ? "review" : c.met ? "met" : "", c.met == null ? "미확인" : c.met ? "해당" : "아님");
+        const s = element(li, "span", c.text);
+        element(s, "small", `${latest.row?.month ? usMonthLabel(latest.row.month) : ""} 값 ${Number.isFinite(c.value) ? c.value : "미확인"}`);
+    }
+    const meanings = byId("us-cycle-meanings");
+    meanings.replaceChildren();
+    const names = {pmi: "PMI", newOrders: "신규 주문", production: "생산", inventories: "제조업체 재고", customersInventories: "고객 재고", backlog: "수주잔고"};
+    for (const [key, text] of Object.entries(cycle.meanings || {})) {
+        const li = element(meanings, "li");
+        element(li, "strong", names[key] || key);
+        li.append(text);
+    }
+    const method = byId("us-cycle-method");
+    method.replaceChildren(`판정 방법 · ${cycle.method} · ${cycle.caveat} · 원문 `);
+    element(method, "a", "ISM Report On Business(PR Newswire 배포)").href = latest.row?.url || cycle.source?.url || "https://www.ismworld.org/";
+    byId("us-cycle-status").textContent = "자료 상태 · " + [usFeedText("ISM 제조업", siteData.usCredit?.ismHistory), usFeedText("산업생산(G.17)", siteData.usCredit?.industrialProduction)].join(" · ") +
+        ` · 엔진 판단 ${data.judgedAt ? usMacroTime(data.judgedAt, false) : "미확인"}`;
+}
+
+function bindUsChartControls() {
+    const bind = (id, apply) => {
+        const group = byId(id);
+        if (!group || group.dataset.bound) return;
+        group.dataset.bound = "1";
+        group.addEventListener("click", event => {
+            const button = event.target.closest("button");
+            if (!button) return;
+            apply(button);
+            const data = siteData.usEngine || null;
+            if (id.startsWith("us-infl")) renderUsInflationTurn(data); else renderUsIsmCycle(data);
+            byId(id).querySelector("button[aria-checked=true]")?.focus();
+        });
+        group.addEventListener("keydown", event => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            const buttons = [...group.querySelectorAll("button")];
+            const at = buttons.indexOf(document.activeElement);
+            const next = buttons[(at + (event.key === "ArrowLeft" ? -1 : 1) + buttons.length) % buttons.length];
+            event.preventDefault();
+            next.click();
+        });
+    };
+    bind("us-infl-metric", button => { usChartState.metric = button.dataset.metric; });
+    bind("us-infl-range", button => { usChartState.inflRange = Number(button.dataset.range); });
+    bind("us-cycle-range", button => { usChartState.cycleRange = Number(button.dataset.range); });
+    if (!usChartState.resizeBound) {
+        usChartState.resizeBound = true;
+        let timer = 0, width = window.innerWidth;
+        window.addEventListener("resize", () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                if (Math.abs(window.innerWidth - width) < 40 || byId("usmacro-view")?.hidden) return;
+                width = window.innerWidth;
+                renderUsInflationTurn(siteData.usEngine || null);
+                renderUsIsmCycle(siteData.usEngine || null);
+            }, 200);
+        });
+    }
 }
 
 function renderUsEngineCoverage(data) {
@@ -5546,6 +6030,8 @@ function renderUsEngine() {
     renderUsFactors(data);
     renderUsChecklist(data);
     renderUsPhaseHistory(data);
+    renderUsInflationTurn(data);
+    renderUsIsmCycle(data);
     renderUsCalendar(data);
     renderUsAreaDetails(data);
     renderUsEngineCoverage(data);
@@ -5664,6 +6150,7 @@ function renderUsMacroPage() {
         ref.dataset.bound = "1";
         ref.addEventListener("change", () => renderUsPhaseChart(siteData.usEngine || null));
     }
+    bindUsChartControls();
     renderUsPrice();
     renderUsAreaCharts();
     renderUsMacroCharts();
