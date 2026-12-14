@@ -3912,6 +3912,480 @@
   }
  ],
  "notice": "자동 판정 · 가중치·점수·확률 없음 · 매수·매도 신호가 아님",
+ "inflationTurn": {
+  "version": "2026-12-14.1",
+  "asOf": null,
+  "notice": "별도 진단 · 영역·그룹·교차 검증·국면·반등 조건에 반영하지 않음(CPI·ISM은 이미 물가·경기 영역에 반영돼 중복 반영 방지) · 점수·가중치·확률 없음 · 매수·매도 신호 아님",
+  "method": "지수 수준에서 전월비·3개월 연율((지수/3개월 전 지수)^4−1)·전년비(비계절조정 지수) 계산 · 둔화 = 3개월 연율이 직전 3개월보다 낮고 전년비도 3개월 전보다 낮음 · 재가속 = 둘 다 높음 · 변곡은 3개월 연율의 부호와 직전 3개월 대비 크기 비교(소수 첫째 자리 기준) · 기여도는 BLS 상대 중요도(2025년 12월) × 변화율의 근사(BLS 공식 기여도 아님) · 정제유 현물은 월평균(진행 중인 달 제외)",
+  "weights": null,
+  "series": [
+   {
+    "key": "headline",
+    "label": "헤드라인 CPI",
+    "kind": "cpi",
+    "group": "core",
+    "seasonallyAdjusted": true,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": "BLS CPI CUSR0000SA0",
+     "url": "https://www.bls.gov/news.release/cpi.htm"
+    },
+    "months": []
+   },
+   {
+    "key": "core",
+    "label": "근원 CPI",
+    "kind": "cpi",
+    "group": "core",
+    "seasonallyAdjusted": true,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": "BLS CPI CUSR0000SA0L1E",
+     "url": "https://www.bls.gov/news.release/cpi.htm"
+    },
+    "months": []
+   },
+   {
+    "key": "shelter",
+    "label": "주거비 CPI",
+    "kind": "cpi",
+    "group": "shelter",
+    "seasonallyAdjusted": true,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": "BLS CPI CUSR0000SAH1",
+     "url": "https://www.bls.gov/news.release/cpi.htm"
+    },
+    "months": []
+   },
+   {
+    "key": "energy",
+    "label": "에너지 CPI",
+    "kind": "cpi",
+    "group": "energy",
+    "seasonallyAdjusted": true,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": "BLS CPI CUSR0000SA0E",
+     "url": "https://www.bls.gov/news.release/cpi.htm"
+    },
+    "months": []
+   },
+   {
+    "key": "energyCommodities",
+    "label": "에너지 상품 CPI(차량 연료·연료유)",
+    "kind": "cpi",
+    "group": "refined",
+    "seasonallyAdjusted": null,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": "BLS CPI",
+     "url": "https://www.bls.gov/news.release/cpi.htm"
+    },
+    "months": []
+   },
+   {
+    "key": "gasoline",
+    "label": "휘발유 CPI",
+    "kind": "cpi",
+    "group": "refined",
+    "seasonallyAdjusted": true,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": "BLS CPI CUSR0000SETB01",
+     "url": "https://www.bls.gov/news.release/cpi.htm"
+    },
+    "months": []
+   },
+   {
+    "key": "fuelOil",
+    "label": "연료유 CPI",
+    "kind": "cpi",
+    "group": "refined",
+    "seasonallyAdjusted": true,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": "BLS CPI CUSR0000SEHE01",
+     "url": "https://www.bls.gov/news.release/cpi.htm"
+    },
+    "months": []
+   },
+   {
+    "key": "ulsd",
+    "label": "뉴욕항 경유 현물(EIA)",
+    "kind": "spot",
+    "group": "refined",
+    "seasonallyAdjusted": null,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": null,
+     "url": null
+    },
+    "months": []
+   },
+   {
+    "key": "gasolineNyh",
+    "label": "뉴욕항 휘발유 현물(EIA)",
+    "kind": "spot",
+    "group": "refined",
+    "seasonallyAdjusted": null,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": null,
+     "url": null
+    },
+    "months": []
+   },
+   {
+    "key": "itGoods",
+    "label": "IT 상품 CPI",
+    "kind": "cpi",
+    "group": "it",
+    "seasonallyAdjusted": true,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": "BLS CPI CUSR0000SEEEC",
+     "url": "https://www.bls.gov/news.release/cpi.htm"
+    },
+    "months": []
+   },
+   {
+    "key": "computers",
+    "label": "컴퓨터·주변기기·스마트홈 CPI(비계절조정)",
+    "kind": "cpi",
+    "group": "it",
+    "seasonallyAdjusted": false,
+    "status": "미확인",
+    "asOf": null,
+    "weight": null,
+    "latest": null,
+    "trend": "미확인",
+    "inflection": "미확인",
+    "source": {
+     "label": "BLS CPI CUUR0000SEEE01",
+     "url": "https://www.bls.gov/news.release/cpi.htm"
+    },
+    "months": []
+   }
+  ],
+  "groups": {
+   "refined": {
+    "state": "미확인",
+    "items": []
+   },
+   "it": {
+    "state": "미확인",
+    "items": []
+   }
+  },
+  "policy": {
+   "state": "인상 기대 강화",
+   "basis": "FedWatch 2027-01-27 회의 인상 확률 2026-12-08 66.6% → 2026-12-10 75.8%(수기 확인값)",
+   "supplement": "보조: 미 국채 2년 1개월 +1bp(판정 미사용)"
+  },
+  "conditions": [
+   {
+    "id": "coreSlowing",
+    "text": "헤드라인·근원 CPI 동반 둔화(3개월 연율·전년비)",
+    "met": null,
+    "basis": "헤드라인 CPI 미확인 · 근원 CPI 미확인"
+   },
+   {
+    "id": "shelterSlowing",
+    "text": "주거비 CPI 둔화",
+    "met": null,
+    "basis": "주거비 미확인"
+   },
+   {
+    "id": "refinedItDown",
+    "text": "정제유·IT 가격 하방 변곡(상승세 둔화·하락 전환)",
+    "met": null,
+    "basis": "정제유 미확인 · IT 미확인"
+   },
+   {
+    "id": "refinedItUp",
+    "text": "정제유·IT 가격 재상승",
+    "met": null,
+    "basis": "정제유 미확인 · IT 미확인"
+   },
+   {
+    "id": "hikeEasing",
+    "text": "물가 둔화에 따른 금리 인상 기대 약화",
+    "met": null,
+    "basis": "FedWatch 2027-01-27 회의 인상 확률 2026-12-08 66.6% → 2026-12-10 75.8%(수기 확인값)"
+   },
+   {
+    "id": "hikeRising",
+    "text": "물가 재가속에 따른 금리 인상 기대 강화",
+    "met": null,
+    "basis": "FedWatch 2027-01-27 회의 인상 확률 2026-12-08 66.6% → 2026-12-10 75.8%(수기 확인값)"
+   }
+  ],
+  "candidate": {
+   "state": "미확인",
+   "text": "CPI 지수 또는 FedWatch 직전 확인값이 없어 판단 보류"
+  },
+  "recessionCheck": {
+   "state": "성장·신용 악화 동반",
+   "text": "현재 물가 동반 둔화 조합이 아님 · 성장·신용 상태는 참고용",
+   "basis": "경기 환경 긍정·방향 개선 · 고용 환경 긍정·방향 유지 · 신용 및 기업 자금조달 환경 부정·방향 악화 · 산업생산 미확인",
+   "applies": false
+  },
+  "summary": "미확인 헤드라인 CPI 전월비 미확인·3개월 연율 미확인·전년비 미확인 · 헤드라인·근원 미확인 · 주거비 미확인 · 정제유 미확인 · IT 미확인 · 금리 기대 인상 기대 강화 → 미확인"
+ },
+ "manufacturingCycle": {
+  "version": "2026-12-14.1",
+  "asOf": "2026-11",
+  "status": "정상",
+  "notice": "별도 진단 · 영역·그룹·교차 검증·국면·반등 조건에 반영하지 않음(CPI·ISM은 이미 물가·경기 영역에 반영돼 중복 반영 방지) · 점수·가중치·확률 없음 · 매수·매도 신호 아님",
+  "method": "고객 재고가 50 미만이면 낮은 재고, 50 초과면 높은 재고 · 신규 주문이 3개월 전보다 높으면 회복, 낮으면 감소 · 네 조합으로 사이클 구분 · 제조업체 재고·신규 주문−재고·생산·수주잔고는 보조 확인(분류에 쓰지 않음)",
+  "meanings": {
+   "pmi": "50 초과 = 제조업 전반 확장, 50 미만 = 위축(전월 대비 응답의 확산지수)",
+   "newOrders": "50 초과 = 신규 주문이 전월보다 늘었다는 응답 우세",
+   "production": "50 초과 = 생산이 전월보다 늘었다는 응답 우세",
+   "inventories": "제조업체 자체 재고 · 50 초과 = 재고가 전월보다 늘었다는 응답 우세(재고 수준이 아니라 변화 방향)",
+   "customersInventories": "고객 재고 판단 · 50 미만 = 고객 재고가 '너무 적다', 50 초과 = '너무 많다' · 확장·위축 지표가 아니라 수준 판단 지표이며 낮을수록 향후 주문에 유리하게 해석되는 경향",
+   "backlog": "50 초과 = 수주잔고가 전월보다 늘었다는 응답 우세"
+  },
+  "source": {
+   "label": "ISM 제조업 보고서 'Manufacturing at a Glance' 표(PR Newswire 배포 원문)",
+   "url": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/"
+  },
+  "latest": {
+   "cycle": "낮은 재고+신규 주문 회복",
+   "signal": "재고 재축적 및 향후 생산 확대 가능성",
+   "checks": [
+    {
+     "id": "inventories",
+     "text": "제조업체 재고 50 미만(전월보다 재고 감소 응답 우세)",
+     "value": 51.0,
+     "met": false
+    },
+    {
+     "id": "spread",
+     "text": "신규 주문 − 제조업체 재고 > 0",
+     "value": 5.9,
+     "met": true
+    },
+    {
+     "id": "production",
+     "text": "생산 50 초과(생산 확장)",
+     "value": null,
+     "met": null
+    },
+    {
+     "id": "backlog",
+     "text": "수주잔고 50 초과(수주잔고 증가)",
+     "value": null,
+     "met": null
+    }
+   ],
+   "row": {
+    "month": "2026-11",
+    "pmi": 55.4,
+    "newOrders": 56.9,
+    "production": null,
+    "inventories": 51.0,
+    "customersInventories": 42.6,
+    "backlog": null,
+    "prices": 70.2,
+    "spread": 5.9,
+    "ordersChange": 3.2,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   }
+  },
+  "months": [
+   {
+    "month": "2026-03",
+    "pmi": 52.7,
+    "newOrders": 53.5,
+    "production": null,
+    "inventories": 47.1,
+    "customersInventories": 40.1,
+    "backlog": null,
+    "prices": 78.3,
+    "spread": 6.4,
+    "ordersChange": null,
+    "inventoryLevel": "낮음",
+    "ordersTrend": null,
+    "cycle": "미확인"
+   },
+   {
+    "month": "2026-04",
+    "pmi": 52.7,
+    "newOrders": 54.1,
+    "production": null,
+    "inventories": 49.0,
+    "customersInventories": 39.1,
+    "backlog": null,
+    "prices": 84.6,
+    "spread": 5.1,
+    "ordersChange": null,
+    "inventoryLevel": "낮음",
+    "ordersTrend": null,
+    "cycle": "미확인"
+   },
+   {
+    "month": "2026-05",
+    "pmi": 54.0,
+    "newOrders": 56.8,
+    "production": null,
+    "inventories": 49.9,
+    "customersInventories": 42.7,
+    "backlog": null,
+    "prices": 82.1,
+    "spread": 6.9,
+    "ordersChange": null,
+    "inventoryLevel": "낮음",
+    "ordersTrend": null,
+    "cycle": "미확인"
+   },
+   {
+    "month": "2026-06",
+    "pmi": 53.3,
+    "newOrders": 56.0,
+    "production": null,
+    "inventories": 51.4,
+    "customersInventories": 42.3,
+    "backlog": null,
+    "prices": 73.0,
+    "spread": 4.6,
+    "ordersChange": 2.5,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2026-07",
+    "pmi": 55.6,
+    "newOrders": 56.7,
+    "production": null,
+    "inventories": 51.2,
+    "customersInventories": 40.7,
+    "backlog": null,
+    "prices": 71.1,
+    "spread": 5.5,
+    "ordersChange": 2.6,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   },
+   {
+    "month": "2026-08",
+    "pmi": 54.6,
+    "newOrders": 53.7,
+    "production": null,
+    "inventories": 50.6,
+    "customersInventories": 42.8,
+    "backlog": null,
+    "prices": 71.1,
+    "spread": 3.1,
+    "ordersChange": -3.1,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2026-09",
+    "pmi": 54.5,
+    "newOrders": 55.3,
+    "production": null,
+    "inventories": 48.6,
+    "customersInventories": 41.6,
+    "backlog": null,
+    "prices": 77.9,
+    "spread": 6.7,
+    "ordersChange": -0.7,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2026-10",
+    "pmi": 55.5,
+    "newOrders": 55.5,
+    "production": null,
+    "inventories": 51.4,
+    "customersInventories": 41.6,
+    "backlog": null,
+    "prices": 75.2,
+    "spread": 4.1,
+    "ordersChange": -1.2,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "감소",
+    "cycle": "낮은 재고+신규 주문 감소"
+   },
+   {
+    "month": "2026-11",
+    "pmi": 55.4,
+    "newOrders": 56.9,
+    "production": null,
+    "inventories": 51.0,
+    "customersInventories": 42.6,
+    "backlog": null,
+    "prices": 70.2,
+    "spread": 5.9,
+    "ordersChange": 3.2,
+    "inventoryLevel": "낮음",
+    "ordersTrend": "회복",
+    "cycle": "낮은 재고+신규 주문 회복"
+   }
+  ],
+  "caveat": "ISM 단일 조사만으로 제조업 회복이나 주식시장 반등을 확정하지 않음",
+  "summary": "2026-11 신규 주문 56.9(3개월 +3.2pt) · 고객 재고 42.6 · 제조업체 재고 51 · 신규 주문−재고 5.9 → 낮은 재고+신규 주문 회복 · 재고 재축적 및 향후 생산 확대 가능성 · ISM 단일 조사만으로 제조업 회복이나 주식시장 반등을 확정하지 않음"
+ },
  "comment": [
   {
    "key": "phase",
@@ -4038,6 +4512,27 @@
    "title": "현재 판단의 반증 조건",
    "text": "가격 모멘텀 1개월 상승 전환; 매크로 방향 개선과 하락 둔화 동반 · 현재 미발생",
    "refs": []
+  },
+  {
+   "key": "inflationTurn",
+   "title": "물가 변곡(별도 진단 · 국면 미반영)",
+   "text": "미확인 헤드라인 CPI 전월비 미확인·3개월 연율 미확인·전년비 미확인 · 헤드라인·근원 미확인 · 주거비 미확인 · 정제유 미확인 · IT 미확인 · 금리 기대 인상 기대 강화 → 미확인",
+   "refs": []
+  },
+  {
+   "key": "manufacturingCycle",
+   "title": "제조업 주문·재고 사이클(별도 진단 · 국면 미반영)",
+   "text": "2026-11 신규 주문 56.9(3개월 +3.2pt) · 고객 재고 42.6 · 제조업체 재고 51 · 신규 주문−재고 5.9 → 낮은 재고+신규 주문 회복 · 재고 재축적 및 향후 생산 확대 가능성 · ISM 단일 조사만으로 제조업 회복이나 주식시장 반등을 확정하지 않음",
+   "refs": [
+    {
+     "id": "ism",
+     "asOf": "2026-11-01"
+    },
+    {
+     "id": "ismCustomerInv",
+     "asOf": "2026-11-01"
+    }
+   ]
   }
  ],
  "changes": {
@@ -4053,7 +4548,7 @@
   },
   "note": "같은 규칙 버전의 저장 판단끼리만 비교"
  },
- "judgedAt": "2026-12-14T02:13:03Z",
+ "judgedAt": "2026-12-14T05:03:19Z",
  "inputs": {
   "credit": {
    "file": "us-credit/data.json",

@@ -28,7 +28,10 @@
     "risk": "미확인"
    },
    "coverage": 94,
-   "ruleVersion": "2026-12-14.3"
+   "ruleVersion": "2026-12-14.3",
+   "inflationSignal": "미확인",
+   "manufacturingCycle": "낮은 재고+신규 주문 회복",
+   "diagnosticsVersion": "2026-12-14.1"
   }
  ]
 }
