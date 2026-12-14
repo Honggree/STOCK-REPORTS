@@ -31,6 +31,7 @@ def eia_html(rows):
 OIL = {"RWTCD": eia_html([("2026 Nov-30 to Dec- 4", ["82.77", "86.72", "87.39", "84.71", "85.15"]),
                           ("2026 Dec- 7 to Dec-11", ["83.58", "84.21", "", "", ""])]),
        "RBRTED": eia_html([("2026 Dec- 7 to Dec-11", ["95.19", "101.36", "", "", ""])])}
+REFINED_HTML = eia_html([("2026 Dec- 7 to Dec-11", ["2.41", "2.45", "", "", ""])])
 YEAR_END = eia_html([("2026 Dec-28 to Jan- 1", ["95.19", "101.36", "", "", "99.00"])])
 
 
@@ -41,9 +42,10 @@ BLS_JSON = json.dumps({"status": "REQUEST_SUCCEEDED", "message": [], "Results": 
     {"seriesID": "LNS14000000", "data": [{"year": "2026", "period": p, "value": v} for p, v in
                                          (("M11", "4.0"), ("M10", "4.1"), ("M09", "4.2"), ("M08", "4.2"))]}]}})
 def cpi_json(last_month=11):
-    # 지수 100에서 매달 1%씩 오르고, 2025년 같은 달은 90 · 휘발유만 마지막 달 −10%
+    # 지수 100에서 매달 1%씩 오르고, 2025년 같은 달은 90 · 휘발유만 마지막 달 −10% · PPI 계열도 같은 응답에 포함
     series = []
-    ids = {row[2] for row in collect.CPI_DETAIL} | {row[2].replace("CUSR", "CUUR") for row in collect.CPI_DETAIL}
+    ids = ({row[2] for row in collect.CPI_DETAIL} | {row[2].replace("CUSR", "CUUR") for row in collect.CPI_DETAIL}
+           | set(collect.PPI_SERIES.values()))
     for series_id in sorted(ids):
         data = [{"year": "2025", "period": f"M{last_month:02d}", "value": "90"}]
         level = 100.0
@@ -69,7 +71,10 @@ def ism_html(month):
             f"<tr><td>Production</td><td>50.0</td><td>50.0</td><td>0.0</td></tr>"
             f"<tr><td>Inventories</td><td>51.0</td><td>50.0</td><td>+1.0</td></tr>"
             f"<tr><td>Customers&#8217; Inventories</td><td>42.6</td><td>41.6</td><td>+1.0</td></tr>"
-            f"<tr><td>Prices</td><td>70.2</td><td>75.2</td><td>-5.0</td></tr></table><p>OVERALL ECONOMY</p>")
+            f"<tr><td>Prices</td><td>70.2</td><td>75.2</td><td>-5.0</td></tr>"
+            f"<tr><td>Backlog of Orders</td><td>47.5</td><td>45.0</td><td>+2.5</td></tr></table><p>OVERALL ECONOMY</p>")
+G17_HTML = ("<p>Release Date: November 17, 2026</p><p>Industrial production (IP) decreased 0.4 percent in October after increasing "
+            "0.7 percent in September. Manufacturing output rose 0.3 percent.</p>")
 STATES = [f"S{i:02d}" for i in range(52)]
 CLAIMS_CSV = ('"st","rptdate","c1","c2","c3"\n'
               + "".join(f'"{s}","2026-11-28",47,2026-11-21,4000\n' for s in STATES)
@@ -91,6 +96,8 @@ class FakeHttp(collect.Http):
         self.oil = oil or OIL
         self.bls, self.claims, self.cpi = bls, claims, cpi
         self.ism_months = [(10, "october"), (11, "november")]
+        self.ism_pages = {}
+        self.g17 = G17_HTML
 
     def post_json(self, url, body):
         self.calls.append(url)
@@ -110,18 +117,29 @@ class FakeHttp(collect.Http):
             return FSI_CSV
         if "datadownload" in url:
             return DOLLAR_CSV
+        if "g17" in url:
+            if "g17" in self.fail:
+                raise collect.SourceError("HTTP Error 503")
+            return self.g17
         if "prnewswire" in url:
             if "ism" in self.fail:
                 raise collect.SourceError("HTTP Error 403")
             if url == collect.ISM_LIST:
                 return "".join(f'<a href="/news-releases/manufacturing-pmi-at-5{m}-{name}-2026-ism-manufacturing-pmi-report-{900 + m}.html">x</a>'
                                for m, name in self.ism_months)
+            if url.startswith(collect.ISM_LIST + "?page="):
+                return self.ism_pages.get(int(url.split("page=")[1].split("&")[0]), "")
             month = int(url.rsplit("-", 1)[1].split(".")[0]) - 900
             return ism_html(month)
         if "eia.gov" in url:
             if "oil" in self.fail:
                 raise collect.SourceError("timed out")
-            return self.oil[url.rsplit("/", 1)[1].split(".")[0]]
+            code = url.rsplit("/", 1)[1].split(".")[0]
+            if code in collect.REFINED_CODES.values():
+                if "refined" in self.fail:
+                    raise collect.SourceError("timed out")
+                return REFINED_HTML
+            return self.oil[code]
         if "treasury" in url:
             if "treasury" in self.fail:
                 raise collect.SourceError("HTTP Error 503")
@@ -310,6 +328,73 @@ class CreditTests(unittest.TestCase):
         failed = self.run_collect(data, FakeHttp(fail={"ism"}))
         self.assertEqual(failed["ismHistory"]["status"], "delayed")
         self.assertEqual(failed["ismHistory"]["months"], months)
+
+    def test_cpi_index_weights_ppi_and_first_print(self):
+        data = self.run_collect()
+        cpi = data["cpiDetail"]
+        head = next(row for row in cpi["series"] if row["key"] == "headline")
+        self.assertEqual(head["index"][-1], ["2026-11", round(100 * 1.01 ** 10, 3)])
+        self.assertEqual(head["indexNsa"][0], ["2025-11", 90.0])
+        self.assertEqual(head["weight"]["value"], 100.0)
+        self.assertIsNone(next(r for r in cpi["series"] if r["key"] == "itGoods")["weight"])  # 상대 중요도 표에 없는 집계 · 미확인
+        self.assertEqual(head["firstIndex"]["2026-11"], head["index"][-1][1])
+        self.assertEqual(data["series"]["ppi"]["points"][-1][0], "2026-11-01")
+        self.assertIn("2026-11-01", data["series"]["ppi"]["first"])
+        # 같은 달 지수가 수정돼도 처음 확인한 값은 그대로
+        revised = json.loads(CPI_JSON)
+        for series in revised["Results"]["series"]:
+            for row in series["data"]:
+                if row["year"] == "2026" and row["period"] == "M11":
+                    row["value"] = "111"
+        again = self.run_collect(data, FakeHttp(cpi=json.dumps(revised)))
+        head2 = next(row for row in again["cpiDetail"]["series"] if row["key"] == "headline")
+        self.assertEqual(head2["index"][-1], ["2026-11", 111.0])
+        self.assertEqual(head2["firstIndex"]["2026-11"], head["index"][-1][1])
+        self.assertEqual(again["series"]["ppi"]["first"]["2026-11-01"], data["series"]["ppi"]["points"][-1][1])
+        self.assertEqual(again["series"]["ppi"]["revisedCount"], 1)
+        self.assertEqual(collect.validate(again, now=NOW), [])
+
+    def test_refined_products_and_industrial_production(self):
+        data = self.run_collect()
+        self.assertEqual(data["series"]["ulsd"]["points"], [["2026-12-07", 2.41], ["2026-12-08", 2.45]])
+        ip = data["industrialProduction"]
+        self.assertEqual(ip["months"]["2026-10"]["mom"], -0.4)
+        self.assertEqual(ip["months"]["2026-09"]["mom"], 0.7)
+        self.assertEqual(ip["status"], "updated")
+        failed = self.run_collect(data, FakeHttp(fail={"g17", "refined"}))
+        self.assertEqual(failed["industrialProduction"]["status"], "delayed")
+        self.assertEqual(failed["industrialProduction"]["months"], ip["months"])
+        self.assertEqual(failed["series"]["ulsd"]["status"], "delayed")
+        self.assertEqual(failed["series"]["ulsd"]["points"], data["series"]["ulsd"]["points"])
+        self.assertEqual(failed["series"]["wti"]["status"], "no-new")  # 정제유 실패가 원유에 번지지 않음
+        jan = FakeHttp()
+        jan.g17 = ("<p>Release Date: January 16, 2027</p><p>Industrial production was unchanged in December after edging down "
+                   "0.1 percent in November.</p>")
+        later = self.run_collect(data, jan)["industrialProduction"]["months"]
+        self.assertEqual(later["2026-12"]["mom"], 0.0)
+        self.assertEqual(later["2026-11"]["mom"], -0.1)
+        self.assertEqual(collect.validate(data, now=NOW), [])
+
+    def test_ism_backfill_pages_and_extra_rows(self):
+        http = FakeHttp()
+        # 2025년 봄 이전 보고서는 주소 끝이 'manufacturing-ism-report-on-business'
+        http.ism_pages = {2: '<a href="/news-releases/manufacturing-pmi-at-50-september-2026-manufacturing-ism-report-on-business-909.html">x</a>'
+                             '<a href="/news-releases/services-pmi-at-50-august-2026-services-ism-report-on-business-908.html">x</a>'}
+        data = self.run_collect(http=http)
+        months = data["ismHistory"]["months"]
+        self.assertEqual(list(months), ["2026-09", "2026-10", "2026-11"])
+        self.assertEqual(months["2026-11"]["production"], 50.0)
+        self.assertEqual(months["2026-11"]["backlog"], 47.5)
+        self.assertTrue(data["ismHistory"]["backfill"]["done"])
+        # 생산·수주잔고가 없던 기존 달은 원문을 한 번 다시 읽어 두 항목만 보탠다
+        old = json.loads(json.dumps(data))
+        for row in old["ismHistory"]["months"].values():
+            row.pop("production"), row.pop("backlog")
+            row["pmi"] = 10.0
+        again = self.run_collect(old, FakeHttp())["ismHistory"]["months"]
+        self.assertEqual(again["2026-11"]["backlog"], 47.5)
+        self.assertEqual(again["2026-11"]["pmi"], 10.0)  # 처음 읽은 값은 바꾸지 않음
+        self.assertEqual(collect.validate(data, now=NOW), [])
 
     def test_main_dry_run_and_validate(self):
         out = Path(self.tmp.name) / "out.json"

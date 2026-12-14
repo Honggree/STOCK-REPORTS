@@ -324,7 +324,8 @@ class Comment(unittest.TestCase):
     def test_comment_from_result(self):
         result = engine.evaluate(INPUTS, RULES, TODAY)
         keys = [c["key"] for c in result["comment"]]
-        self.assertEqual(keys, ["phase", "causes", "resolution", "turns", "rebound", "trend", "invalidation"])
+        self.assertEqual(keys, ["phase", "causes", "resolution", "turns", "rebound", "trend", "invalidation",
+                                "inflationTurn", "manufacturingCycle"])  # 마지막 두 줄은 별도 진단(국면 미반영)
         self.assertTrue(result["comment"][0]["text"].startswith(result["phase"]["state"]))
         for c in result["comment"]:
             self.assertTrue(c["text"])
@@ -359,6 +360,99 @@ class CrossChecks(unittest.TestCase):
             self.assertEqual((oil["status"], oil["stress"]), ("동반 악화", True))
             growth = next(c for c in result["causes"] if c["id"] == "growth")
             self.assertEqual(growth["status"], "해당")
+
+
+def cpi_index(rates, end="2026-11"):
+    """월별 상승률(%) 목록 → 끝 달이 end인 지수 [[월, 값]]."""
+    months = [engine.ym_add(end, -(len(rates) - 1 - i)) for i in range(len(rates))]
+    level, out = 100.0, []
+    for month, rate in zip(months, rates):
+        level *= 1 + rate / 100
+        out.append([month, round(level, 3)])
+    return out
+
+
+def with_cpi(inputs, pattern, hike=None):
+    data = copy.deepcopy(inputs)
+    rows = data["credit"]["cpiDetail"]["series"]
+    for row in rows:
+        points = cpi_index(pattern(row["key"]))
+        row.update({"index": points, "indexNsa": points,
+                    "weight": {"value": {"headline": 100.0, "core": 79.919, "gasoline": 2.895}.get(row["key"])}
+                    if row["key"] in ("headline", "core", "gasoline") else None})
+    if hike:
+        data["equity"]["market"]["fedwatch"].update({"prevHikeProb": hike[0], "hikeProb": hike[1]})
+    return data
+
+
+SLOWING = lambda key: [0.4] * 30 + [0.3] * 3 + [0.1] * 3
+REACCEL = lambda key: [0.1] * 30 + [0.2] * 3 + [0.5] * 3
+
+
+class Diagnostics(unittest.TestCase):
+    """물가 변곡·제조업 재고 사이클 · 국면·영역·조건에 되먹임되지 않는 별도 진단."""
+
+    def test_not_double_counted(self):
+        plain = {k: v for k, v in RULES.items() if k != "diagnostics"}
+        for data in (INPUTS, with_cpi(INPUTS, SLOWING, (80.0, 40.0)), with_cpi(INPUTS, REACCEL, (40.0, 80.0))):
+            a, b = engine.evaluate(data, plain, TODAY), engine.evaluate(data, RULES, TODAY)
+            for key in ("phase", "areas", "groups", "conditions", "flags", "separation", "causes", "crossChecks", "positives", "negatives"):
+                self.assertEqual(a[key], b[key], key)
+            self.assertNotIn("inflationTurn", a)
+            self.assertIn("inflationTurn", b)
+
+    def test_candidates(self):
+        up = engine.evaluate(with_cpi(INPUTS, SLOWING, (80.0, 40.0)), RULES, TODAY)["inflationTurn"]
+        self.assertEqual(up["candidate"]["state"], "반등 초기 신호 후보")
+        self.assertTrue(up["recessionCheck"]["applies"])
+        self.assertIn(up["recessionCheck"]["state"], ("성장·신용 악화 동반", "성장·신용 악화 동반 없음", "미확인"))
+        down = engine.evaluate(with_cpi(INPUTS, REACCEL, (40.0, 80.0)), RULES, TODAY)["inflationTurn"]
+        self.assertEqual(down["candidate"]["state"], "하락 초기 신호 후보")
+        mixed = engine.evaluate(with_cpi(INPUTS, SLOWING, (40.0, 80.0)), RULES, TODAY)["inflationTurn"]
+        self.assertEqual(mixed["candidate"]["state"], "해당 없음")  # 물가 둔화인데 인상 기대 강화
+        # 옛 자료(지수 없음)는 임의로 판정하지 않는다
+        self.assertEqual(engine.evaluate(INPUTS, RULES, TODAY)["inflationTurn"]["candidate"]["state"], "미확인")
+
+    def test_inflection_and_contribution(self):
+        turns = {"gasoline": [0.5] * 30 + [0.5] * 3 + [-0.5] * 3,   # 하락 전환
+                 "fuelOil": [-0.5] * 33 + [0.4] * 3,                # 재상승
+                 "itGoods": [1.0] * 33 + [0.3] * 3}                 # 상승세 둔화
+        result = engine.evaluate(with_cpi(INPUTS, lambda k: turns.get(k, [0.2] * 36)), RULES, TODAY)["inflationTurn"]
+        by = {s["key"]: s for s in result["series"]}
+        self.assertEqual(by["gasoline"]["inflection"], "하락 전환")
+        self.assertEqual(by["fuelOil"]["inflection"], "재상승")
+        self.assertEqual(by["itGoods"]["inflection"], "상승세 둔화")
+        self.assertEqual(result["groups"]["it"]["state"], "하방 변곡")
+        head = by["headline"]["latest"]
+        self.assertAlmostEqual(head["contribMom"], round(head["mom"], 3), places=2)  # 비중 100
+        self.assertIsNone(by["itGoods"]["weight"])  # BLS 상대 중요도 표에 없는 집계 · 미확인
+        self.assertNotIn("contribMom", by["itGoods"]["latest"])
+        self.assertEqual(by["ulsd"]["status"], "미확인")  # 정제유 현물 자료 없음
+
+    def test_manufacturing_cycle(self):
+        data = copy.deepcopy(INPUTS)
+        months = data["credit"]["ismHistory"]["months"]
+        last = sorted(months)[-1]
+        before = engine.ym_add(last, -3)
+        cases = {(45.0, 52.0): ("낮은 재고+신규 주문 회복", True), (55.0, 52.0): ("높은 재고+신규 주문 회복", False),
+                 (45.0, 40.0): ("낮은 재고+신규 주문 감소", False), (55.0, 40.0): ("높은 재고+신규 주문 감소", False)}
+        months[before]["newOrders"] = 46.0
+        for (cust, orders), (cycle, signal) in cases.items():
+            months[last].update({"customersInventories": cust, "newOrders": orders})
+            result = engine.evaluate(data, RULES, TODAY)["manufacturingCycle"]
+            self.assertEqual(result["latest"]["cycle"], cycle)
+            self.assertEqual(result["latest"]["signal"] is not None, signal)
+            self.assertIn("확정하지 않음", result["summary"])
+        row = result["latest"]["row"]
+        self.assertEqual(row["spread"], round(row["newOrders"] - row["inventories"], 1))
+
+    def test_as_of_view_filters_new_fields(self):
+        data = with_cpi(INPUTS, SLOWING)
+        data["credit"]["industrialProduction"] = {"months": {"2026-09": {"mom": 0.7, "first": 0.7}, "2026-10": {"mom": -0.4, "first": -0.4}}}
+        view = engine.as_of_view(data, date(2026, 11, 10), RULES)
+        head = next(r for r in view["credit"]["cpiDetail"]["series"] if r["key"] == "headline")
+        self.assertEqual(head["index"][-1][0], "2026-09")  # 10월 CPI는 11월 중순 공개
+        self.assertEqual(list(view["credit"]["industrialProduction"]["months"]), ["2026-09"])
 
 
 class AsOfView(unittest.TestCase):

@@ -13,12 +13,17 @@ on:
     - cron: "35 4 * * 1-5"
     # 16:40 KST 평일: 한국·일본 정규장 15:30 종료와 공급원 반영 여유 후 당일 종가.
     - cron: "40 7 * * 1-5"
+    # 미국 경제지표 발표 직후(us-credit만 · scope=macro). 서머타임 여부와 관계없이 발표 15분 뒤 한 번은 걸리도록 UTC 두 시각.
+    # 08:30 ET(CPI·PPI·고용·소매판매) → 12:45/13:45 UTC
+    - cron: "45 12,13 * * 1-5"
+    # 09:15 ET(연준 G.17 산업생산)·10:00 ET(ISM 제조업) → 14:20/15:20 UTC
+    - cron: "20 14,15 * * 1-5"
   workflow_dispatch:
     inputs:
       scope:
-        description: "prices = 종가만, all = 종가와 공시 실적·주주환원"
+        description: "prices = 종가만, all = 종가와 공시 실적·주주환원, macro = 미국 매크로 지표(us-credit)만"
         type: choice
-        options: [all, prices]
+        options: [all, prices, macro]
         default: all
       dry_run:
         description: "저장·배포 없이 수집과 검증만 실행"
@@ -65,6 +70,7 @@ jobs:
         run: |
           if [ "$EVENT" = "workflow_dispatch" ]; then scope="$INPUT_SCOPE"
           elif [ "$SCHEDULE" = "10 23 * * *" ]; then scope=all
+          elif [ "$SCHEDULE" = "45 12,13 * * 1-5" ] || [ "$SCHEDULE" = "20 14,15 * * 1-5" ]; then scope=macro
           else scope=prices; fi
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
           echo "수집 범위: $scope"
@@ -74,11 +80,15 @@ jobs:
         env:
           SCOPE: ${{ steps.scope.outputs.scope }}
         run: |
-          python prices/collect.py --dry-run --output "$RUNNER_TEMP/prices.json"
-          python prices/collect.py --validate --data "$RUNNER_TEMP/prices.json" --against prices/data.json
+          if [ "$SCOPE" != "macro" ]; then
+            python prices/collect.py --dry-run --output "$RUNNER_TEMP/prices.json"
+            python prices/collect.py --validate --data "$RUNNER_TEMP/prices.json" --against prices/data.json
+          fi
           if [ "$SCOPE" = "all" ]; then
             python fundamentals/collect.py --dry-run --output "$RUNNER_TEMP/fundamentals.json"
             python fundamentals/collect.py --validate --data "$RUNNER_TEMP/fundamentals.json"
+          fi
+          if [ "$SCOPE" = "all" ] || [ "$SCOPE" = "macro" ]; then
             python us-credit/collect.py --dry-run --output "$RUNNER_TEMP/us-credit.json"
             python us-credit/collect.py --validate --data "$RUNNER_TEMP/us-credit.json" --against us-credit/data.json
           fi
@@ -107,24 +117,33 @@ jobs:
             # 매 시도마다 최신 main에서 다시 수집해 다른 실행·보고서 게시가 올린 값을 덮어쓰지 않는다.
             git fetch --depth=1 origin main
             git reset --hard origin/main
-            cp prices/data.json "$RUNNER_TEMP/prices-before.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/prices-before.json"
-            python prices/collect.py
-            python prices/collect.py --validate --against "$RUNNER_TEMP/prices-before.json"
-            files="prices/data.json"
+            files=""
+            if [ "$SCOPE" != "macro" ]; then
+              cp prices/data.json "$RUNNER_TEMP/prices-before.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/prices-before.json"
+              python prices/collect.py
+              python prices/collect.py --validate --against "$RUNNER_TEMP/prices-before.json"
+              files="prices/data.json"
+            fi
             if [ "$SCOPE" = "all" ]; then
               python fundamentals/collect.py
               python fundamentals/collect.py --validate
+              files="$files fundamentals/data.json"
+            fi
+            if [ "$SCOPE" = "all" ] || [ "$SCOPE" = "macro" ]; then
+              # 실패한 자료원은 직전 값·마지막 성공 시각을 유지하고 status=delayed로 남긴다(collect.py) · 검증 실패면 커밋하지 않는다
               cp us-credit/data.json "$RUNNER_TEMP/us-credit-before.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/us-credit-before.json"
               python us-credit/collect.py
               python us-credit/collect.py --validate --against "$RUNNER_TEMP/us-credit-before.json"
-              files="$files fundamentals/data.json us-credit/data.json"
+              files="$files us-credit/data.json"
             fi
             changed=$(git status --porcelain)
             if [ -z "$changed" ]; then echo "변경 없음"; exit 0; fi
             unexpected=$(git status --porcelain | grep -vE '^ M (prices|fundamentals|us-credit)/data\.json$|^\?\? (prices|fundamentals|us-credit)/data\.json$' || true)
             if [ -n "$unexpected" ]; then echo "허용되지 않은 파일 변경 · 중지"; echo "$unexpected"; exit 1; fi
             git add $files
-            if [ "$SCOPE" = "all" ]; then message="Update site prices and filings"; else message="Update site prices"; fi
+            if [ "$SCOPE" = "all" ]; then message="Update site prices and filings"
+            elif [ "$SCOPE" = "macro" ]; then message="Update US macro indicators"
+            else message="Update site prices"; fi
             git commit -q -m "$message"
             if git push origin HEAD:main; then exit 0; fi
             echo "main이 그 사이 바뀜 · 다시 수집 ($attempt/3)"

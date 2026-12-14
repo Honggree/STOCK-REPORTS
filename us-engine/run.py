@@ -66,7 +66,11 @@ def summary_of(result):
             "momentum": result["phase"]["momentum"]["label"], "priceDate": result["phase"]["momentum"].get("asOf"),
             "areas": {a: v["environment"] for a, v in result["areas"].items()},
             "causes": {c["id"]: c["resolution"] for c in result["causes"] if c["status"] == "해당"},
-            "coverage": result["coverage"]["ratio"], "ruleVersion": result["ruleVersion"]}
+            "coverage": result["coverage"]["ratio"], "ruleVersion": result["ruleVersion"],
+            # 별도 진단(국면 미반영)의 날짜별 결과 · 진단 규칙 버전을 함께 남겨 조건 변경을 구분
+            "inflationSignal": ((result.get("inflationTurn") or {}).get("candidate") or {}).get("state"),
+            "manufacturingCycle": (((result.get("manufacturingCycle") or {}).get("latest")) or {}).get("cycle"),
+            "diagnosticsVersion": (result.get("inflationTurn") or {}).get("version")}
 
 
 def context_of(root, index, asof, rule_version):

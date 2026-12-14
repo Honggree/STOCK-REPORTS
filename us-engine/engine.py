@@ -1191,7 +1191,272 @@ def build_comment(result):
     happened = [c["text"] for c in invalid if c["met"]]
     add("invalidation", "현재 판단의 반증 조건",
         ("; ".join(c["text"] for c in invalid) or "없음") + (f" · 현재 발생: {'; '.join(happened)}" if happened else " · 현재 미발생"), [])
+    infl, cycle = result.get("inflationTurn"), result.get("manufacturingCycle")
+    if infl:
+        add("inflationTurn", "물가 변곡(별도 진단 · 국면 미반영)", infl["summary"],
+            [{"id": i, "asOf": month_day(infl["asOf"])} for i in ("cpiHeadline", "cpi")] if infl.get("asOf") else [])
+    if cycle:
+        add("manufacturingCycle", "제조업 주문·재고 사이클(별도 진단 · 국면 미반영)", cycle["summary"],
+            [{"id": i, "asOf": month_day(cycle["asOf"])} for i in ("ism", "ismCustomerInv")] if cycle.get("asOf") else [])
     return lines
+
+
+# ── 7-2. 별도 진단: 물가 변곡·제조업 주문·재고 사이클 ─────────────────────────
+# 영역·그룹·교차 검증·국면·반등 조건에 넣지 않는다(CPI·ISM은 이미 물가·경기 영역에 반영 · 중복 반영 방지).
+# 비교는 부호·크기 비교(표시 정밀도 소수 첫째 자리)와 확산지수 기준선 50만 쓴다 · 새 임계값·점수·확률 없음.
+
+def ym_add(month, k):
+    total = int(month[:4]) * 12 + int(month[5:7]) - 1 + k
+    return f"{total // 12:04d}-{total % 12 + 1:02d}"
+
+
+def monthly_map(points):
+    return {p[0]: float(p[1]) for p in points or []
+            if isinstance(p, (list, tuple)) and len(p) == 2 and isinstance(p[0], str)
+            and re.fullmatch(r"\d{4}-\d{2}", p[0]) and finite(p[1]) and p[1] > 0}
+
+
+def rate_row(idx, nsa, month, gap):
+    """한 달의 전월비·3개월 연율·직전 3개월 연율·전년비·3개월 전 전년비(%) · 자료가 모자라면 None."""
+    def ratio(a, b):
+        return a / b if a is not None and b else None
+    def pct(r, power=1):
+        return None if r is None else round((r ** power - 1) * 100, 2)
+    i, n = idx.get, nsa.get
+    return {"month": month,
+            "mom": pct(ratio(i(month), i(ym_add(month, -1)))),
+            "ann3": pct(ratio(i(month), i(ym_add(month, -gap))), 12 / gap),
+            "ann3Prev": pct(ratio(i(ym_add(month, -gap)), i(ym_add(month, -2 * gap))), 12 / gap),
+            "yoy": pct(ratio(n(month), n(ym_add(month, -12)))),
+            "yoyPrev": pct(ratio(n(ym_add(month, -gap)), n(ym_add(month, -12 - gap))))}
+
+
+def compare_sign(now, before):
+    if now is None or before is None:
+        return None
+    diff = round(now, 1) - round(before, 1)
+    return 0 if abs(diff) < 0.05 else (1 if diff > 0 else -1)
+
+
+def trend_of(row):
+    """3개월 연율(직전 3개월 대비)과 전년비(3개월 전 대비)가 함께 낮아지면 둔화, 함께 높아지면 재가속."""
+    a, b = compare_sign(row["ann3"], row["ann3Prev"]), compare_sign(row["yoy"], row["yoyPrev"])
+    if a is None or b is None:
+        return "미확인"
+    if a < 0 and b < 0:
+        return "둔화"
+    if a > 0 and b > 0:
+        return "재가속"
+    return "유지" if a == 0 and b == 0 else "혼재"
+
+
+def inflection_of(row):
+    """3개월 연율의 부호·크기를 직전 3개월과 비교 · 상승세 둔화·하락 전환·재상승을 구분."""
+    now, before = row["ann3"], row["ann3Prev"]
+    if now is None or before is None:
+        return "미확인"
+    now, before = round(now, 1), round(before, 1)
+    if now < 0 <= before:
+        return "하락 전환"
+    if now > 0 >= before:
+        return "재상승"
+    if now > 0 and before > 0:
+        return "상승세 둔화" if now < before else "상승 가속" if now > before else "상승 지속"
+    if now < 0 and before < 0:
+        return "하락세 완화" if now > before else "하락 지속"
+    return "보합"
+
+
+DOWN_TURN, UP_TURN = ("상승세 둔화", "하락 전환"), ("재상승", "상승 가속")
+
+
+def spot_monthly(points, asof):
+    """일간 현물가격 → 월평균(진행 중인 달과 관측 10일 미만인 달 제외)."""
+    buckets = {}
+    for day, value in points:
+        buckets.setdefault(day[:7], []).append(value)
+    current = asof.isoformat()[:7]
+    return {m: round(sum(v) / len(v), 4) for m, v in buckets.items() if m < current and len(v) >= 10}
+
+
+def inflation_turn(inputs, rules, asof, I, areas):
+    spec = rules["diagnostics"]["inflationTurn"]
+    gap = spec["compareMonths"]
+    credit = inputs.get("credit") or {}
+    detail = credit.get("cpiDetail") or {}
+    series, by_key = [], {}
+    for meta in spec["series"]:
+        key, kind = meta["key"], meta["kind"]
+        if kind == "cpi":
+            row = next((s for s in detail.get("series") or [] if s.get("key") == key), None) or {}
+            idx = monthly_map(row.get("index"))
+            nsa = monthly_map(row.get("indexNsa")) or (idx if row.get("seasonallyAdjusted") is False else {})
+            weight = (row.get("weight") or {}).get("value")
+            source = {"label": f"BLS CPI {row.get('id') or ''}".strip(), "url": detail.get("sourceUrl")}
+            adjusted = row.get("seasonallyAdjusted")
+        else:
+            points, src = credit_series(credit, key)
+            idx = nsa = spot_monthly(points, asof)
+            weight, source, adjusted = None, src, None
+        rows = [rate_row(idx, nsa, m, gap) for m in sorted(idx)]
+        rows = [r for r in rows if r["mom"] is not None or r["yoy"] is not None]
+        for r in rows:
+            r["trend"], r["inflection"] = trend_of(r), inflection_of(r)
+            if finite(weight):
+                r["contribMom"] = round(weight / 100 * r["mom"], 3) if r["mom"] is not None else None
+                r["contribAnn3"] = round(weight / 100 * r["ann3"], 2) if r["ann3"] is not None else None
+        last = dict(rows[-1]) if rows else None
+        for r in rows:  # 직전 비교값은 앞선 달의 값으로 알 수 있어 월별 계열에서는 덜어낸다(최근 달 latest에만 유지)
+            r.pop("ann3Prev", None), r.pop("yoyPrev", None)
+        age = (asof - to_day(month_day(last["month"]))).days if last else None
+        status = "미확인" if not last else "오래됨" if age > spec["staleDays"] else "정상"
+        item = {"key": key, "label": meta["label"], "kind": kind, "group": meta["group"], "seasonallyAdjusted": adjusted,
+                "status": status, "asOf": last["month"] if last else None, "weight": weight if finite(weight) else None,
+                "latest": last, "trend": last["trend"] if last and status == "정상" else "미확인",
+                "inflection": last["inflection"] if last and status == "정상" else "미확인",
+                "source": source, "months": rows}
+        series.append(item)
+        by_key[key] = item
+
+    def group_turn(keys):
+        states = [by_key[k]["inflection"] for k in keys if k in by_key and by_key[k]["inflection"] != "미확인"]
+        if not states:
+            return "미확인", []
+        down, up = [s for s in states if s in DOWN_TURN], [s for s in states if s in UP_TURN]
+        state = "혼재" if down and up else "하방 변곡" if down else "상방 변곡" if up else "변곡 없음"
+        return state, [f"{by_key[k]['label']} {by_key[k]['inflection']}" for k in keys if k in by_key and by_key[k]["inflection"] != "미확인"]
+
+    core_keys = spec["coreKeys"]
+    trends = [by_key[k]["trend"] for k in core_keys if k in by_key]
+    if len(trends) != len(core_keys) or "미확인" in trends:
+        disinfl, reaccel = None, None
+    else:
+        disinfl, reaccel = all(t == "둔화" for t in trends), all(t == "재가속" for t in trends)
+    shelter = by_key.get(spec["shelterKey"], {}).get("trend", "미확인")
+    refined, refined_parts = group_turn(spec["turnGroups"]["refined"])
+    it, it_parts = group_turn(spec["turnGroups"]["it"])
+
+    fed = ((inputs.get("equity") or {}).get("market") or {}).get("fedwatch") or {}
+    fed_ok = I.get("fedwatch", {}).get("status") == "정상" and finite(fed.get("hikeProb")) and finite(fed.get("prevHikeProb"))
+    if fed_ok:
+        diff = round(fed["hikeProb"] - fed["prevHikeProb"], 1)
+        policy = "인상 기대 약화" if diff < 0 else "인상 기대 강화" if diff > 0 else "변화 없음"
+        policy_basis = (f"FedWatch {fed.get('meeting')} 회의 인상 확률 {fed.get('prevAsOf')} {fed['prevHikeProb']:g}% → "
+                        f"{fed.get('asOf')} {fed['hikeProb']:g}%(수기 확인값)")
+    else:
+        policy, policy_basis = "미확인", "FedWatch 수기 확인값이 없거나 오래됨(직전 확인값 필요)"
+    two = next((c for c in I.get("ust2y", {}).get("changes") or [] if c.get("window") == "1개월"), None)
+    two_text = (f"보조: 미 국채 2년 1개월 {signed(two['change'], 0)}bp(판정 미사용)"
+                if two and two.get("change") is not None and I["ust2y"].get("status") == "정상" else "보조: 미 국채 2년 1개월 변화 미확인")
+
+    def both(a, b):
+        return None if a is None or b is None else (a and b)
+    cut_hint = both(disinfl, None if policy == "미확인" else policy == "인상 기대 약화")
+    hike_hint = both(reaccel, None if policy == "미확인" else policy == "인상 기대 강화")
+    conditions = [
+        {"id": "coreSlowing", "text": "헤드라인·근원 CPI 동반 둔화(3개월 연율·전년비)", "met": disinfl,
+         "basis": " · ".join(f"{by_key[k]['label']} {by_key[k]['trend']}" for k in core_keys if k in by_key)},
+        {"id": "shelterSlowing", "text": "주거비 CPI 둔화", "met": None if shelter == "미확인" else shelter == "둔화", "basis": f"주거비 {shelter}"},
+        {"id": "refinedItDown", "text": "정제유·IT 가격 하방 변곡(상승세 둔화·하락 전환)",
+         "met": None if refined == it == "미확인" else (refined == "하방 변곡" or it == "하방 변곡"),
+         "basis": f"정제유 {refined} · IT {it}"},
+        {"id": "refinedItUp", "text": "정제유·IT 가격 재상승", "met": None if refined == it == "미확인" else (refined == "상방 변곡" or it == "상방 변곡"),
+         "basis": f"정제유 {refined} · IT {it}"},
+        {"id": "hikeEasing", "text": "물가 둔화에 따른 금리 인상 기대 약화", "met": cut_hint, "basis": policy_basis},
+        {"id": "hikeRising", "text": "물가 재가속에 따른 금리 인상 기대 강화", "met": hike_hint, "basis": policy_basis},
+    ]
+    if cut_hint:
+        candidate = "반등 초기 신호 후보"
+    elif hike_hint:
+        candidate = "하락 초기 신호 후보"
+    elif cut_hint is None and hike_hint is None:
+        candidate = "미확인"
+    else:
+        candidate = "해당 없음"
+
+    def area_text(name):
+        a = areas.get(name) or {}
+        return f"{name} 환경 {a.get('environment', '미확인')}·방향 {a.get('direction', '미확인')}"
+    growth = [areas.get(n) or {} for n in spec["growthAreas"]]
+    credit_areas = [areas.get(n) or {} for n in spec["creditAreas"]]
+    watched = growth + credit_areas
+    worse = [a for a in watched if a.get("environment") == "부정" or a.get("direction") == "악화"]
+    known = all(a.get("environment") not in (None, "미확인") or a.get("direction") not in (None, "미확인") for a in watched)
+    ip = (credit.get("industrialProduction") or {}).get("months") or {}
+    ip_last = sorted(ip)[-1] if ip else None
+    ip_text = f"산업생산 {ip_last} 전월비 {signed(ip[ip_last]['mom'])}%(연준 G.17 · 보조)" if ip_last else "산업생산 미확인"
+    if worse:
+        recession = "성장·신용 악화 동반"
+    elif known:
+        recession = "성장·신용 악화 동반 없음"
+    else:
+        recession = "미확인"
+    recession_basis = " · ".join(area_text(n) for n in spec["growthAreas"] + spec["creditAreas"]) + " · " + ip_text
+    if disinfl:
+        recession_text = ("물가 둔화가 성장·신용 악화와 함께 나타나 경기 침체형 둔화일 수 있음" if worse else
+                          "물가 둔화에 성장·신용 악화가 동반되지 않음" if known else "성장·신용 자료 부족으로 침체형 여부 미확인")
+    else:
+        recession_text = "현재 물가 동반 둔화 조합이 아님 · 성장·신용 상태는 참고용"
+
+    head = by_key.get("headline", {}).get("latest") or {}
+    as_of = by_key.get("headline", {}).get("asOf")
+    fmt = lambda v: "미확인" if v is None else f"{signed(v)}%"
+    summary = (f"{as_of or '미확인'} 헤드라인 CPI 전월비 {fmt(head.get('mom'))}·3개월 연율 {fmt(head.get('ann3'))}·전년비 {fmt(head.get('yoy'))}"
+               f" · 헤드라인·근원 {'동반 둔화' if disinfl else '동반 재가속' if reaccel else '미확인' if disinfl is None else '동반 둔화 아님'}"
+               f" · 주거비 {shelter} · 정제유 {refined} · IT {it} · 금리 기대 {policy} → {candidate}"
+               + (f" · 침체형 둔화 점검: {recession_text}" if disinfl else ""))
+    return {"version": rules["diagnostics"]["version"], "asOf": as_of,
+            "notice": rules["diagnostics"]["notice"], "method": spec["method"],
+            "weights": detail.get("weights"),
+            "series": series, "groups": {"refined": {"state": refined, "items": refined_parts}, "it": {"state": it, "items": it_parts}},
+            "policy": {"state": policy, "basis": policy_basis, "supplement": two_text},
+            "conditions": conditions,
+            "candidate": {"state": candidate, "text": spec["candidateText"].get(candidate, "")},
+            "recessionCheck": {"state": recession, "text": recession_text, "basis": recession_basis, "applies": bool(disinfl)},
+            "summary": summary}
+
+
+def manufacturing_cycle(inputs, rules, asof):
+    spec = rules["diagnostics"]["manufacturingCycle"]
+    base, gap = spec["baseline"], spec["compareMonths"]
+    history = (inputs.get("credit") or {}).get("ismHistory") or {}
+    months = {m: v for m, v in (history.get("months") or {}).items() if isinstance(v, dict) and re.fullmatch(r"\d{4}-\d{2}", m)}
+    rows = []
+    for m in sorted(months):
+        v = months[m]
+        val = lambda k: float(v[k]) if finite(v.get(k)) else None
+        orders, inv, cust = val("newOrders"), val("inventories"), val("customersInventories")
+        before = months.get(ym_add(m, -gap)) or {}
+        change = round(orders - before["newOrders"], 1) if orders is not None and finite(before.get("newOrders")) else None
+        level = None if cust is None else "낮음" if cust < base else "높음" if cust > base else "기준선"
+        trend = None if change is None else "회복" if change > 0 else "감소" if change < 0 else "보합"
+        cycle = spec["cycles"].get(f"{level}|{trend}", "분류 보류") if level and trend else "미확인"
+        rows.append({"month": m, "pmi": val("pmi"), "newOrders": orders, "production": val("production"),
+                     "inventories": inv, "customersInventories": cust, "backlog": val("backlog"), "prices": val("prices"),
+                     "spread": round(orders - inv, 1) if orders is not None and inv is not None else None,
+                     "ordersChange": change, "inventoryLevel": level, "ordersTrend": trend, "cycle": cycle})
+    last = rows[-1] if rows else None
+    status = "미확인" if not last else ("오래됨" if (asof - to_day(month_day(last["month"]))).days > spec["staleDays"] else "정상")
+    cycle = last["cycle"] if last and status == "정상" else "미확인"
+    signal = spec["signalText"] if cycle == spec["signalCycle"] else None
+    checks = []
+    if last:
+        def check(cid, text, value, ok):
+            checks.append({"id": cid, "text": text, "value": value, "met": None if value is None else ok(value)})
+        check("inventories", "제조업체 재고 50 미만(전월보다 재고 감소 응답 우세)", last["inventories"], lambda x: x < base)
+        check("spread", "신규 주문 − 제조업체 재고 > 0", last["spread"], lambda x: x > 0)
+        check("production", "생산 50 초과(생산 확장)", last["production"], lambda x: x > base)
+        check("backlog", "수주잔고 50 초과(수주잔고 증가)", last["backlog"], lambda x: x > base)
+    fmt = lambda v: "미확인" if v is None else f"{v:g}"
+    summary = (f"{last['month']} 신규 주문 {fmt(last['newOrders'])}({gap}개월 {signed(last['ordersChange']) if last['ordersChange'] is not None else '미확인'}pt)"
+               f" · 고객 재고 {fmt(last['customersInventories'])} · 제조업체 재고 {fmt(last['inventories'])}"
+               f" · 신규 주문−재고 {fmt(last['spread'])} → {cycle}" + (f" · {signal}" if signal else "") + f" · {spec['caveat']}"
+               if last else "ISM 자료 미확인")
+    return {"version": rules["diagnostics"]["version"], "asOf": last["month"] if last else None, "status": status,
+            "notice": rules["diagnostics"]["notice"], "method": spec["method"], "meanings": spec["meanings"],
+            "source": {"label": history.get("source"), "url": history.get("sourceUrl")},
+            "latest": {"cycle": cycle, "signal": signal, "checks": checks, "row": last},
+            "months": rows, "caveat": spec["caveat"], "summary": summary}
 
 
 def evaluate(inputs, rules, asof, previous=None, context=None):
@@ -1275,6 +1540,10 @@ def evaluate(inputs, rules, asof, previous=None, context=None):
         "indicators": results,
         "notice": "자동 판정 · 가중치·점수·확률 없음 · 매수·매도 신호가 아님",
     }
+    if rules.get("diagnostics"):
+        # 별도 진단 · 위의 국면·영역·조건 계산이 끝난 뒤 덧붙이므로 판정에 되먹임되지 않는다
+        result["inflationTurn"] = inflation_turn(inputs, rules, asof, I, areas)
+        result["manufacturingCycle"] = manufacturing_cycle(inputs, rules, asof)
     result["comment"] = build_comment(result)
     return result
 
@@ -1310,8 +1579,18 @@ def as_of_view(inputs, day, rules):
             row["points"] = [p for p in points if valid_day(p[0]) and seen_month(p[0], avail["monthly"][key])]
         else:
             row["points"] = [p for p in points if valid_day(p[0]) and seen(p[0], avail["daily"].get(key, 1))]
+    cpi_seen = lambda m: month_day(m) and seen_month(month_day(m), avail["monthly"]["cpiDetail"])
     for row in ((credit.get("cpiDetail") or {}).get("series") or []):
-        row["mom"] = [m for m in row.get("mom") or [] if month_day(m[0]) and seen_month(month_day(m[0]), avail["monthly"]["cpiDetail"])]
+        row["mom"] = [m for m in row.get("mom") or [] if cpi_seen(m[0])]
+        for field in ("index", "indexNsa"):
+            if isinstance(row.get(field), list):
+                row[field] = [m for m in row[field] if cpi_seen(m[0])]
+        if isinstance(row.get("firstIndex"), dict):
+            row["firstIndex"] = {m: v for m, v in row["firstIndex"].items() if cpi_seen(m)}
+    ip = (credit.get("industrialProduction") or {}).get("months")
+    if isinstance(ip, dict):
+        credit["industrialProduction"]["months"] = {m: v for m, v in ip.items()
+                                                    if month_day(m) and seen_month(month_day(m), avail["monthly"]["industrialProduction"])}
     months = (credit.get("ismHistory") or {}).get("months")
     if isinstance(months, dict):
         credit["ismHistory"]["months"] = {m: v for m, v in months.items() if month_day(m) and seen_month(month_day(m), avail["monthly"]["ism"])}

@@ -198,7 +198,66 @@
  ],
  "availability": {
   "note": "백테스트(as_of_view)에서 그날 공개돼 있었을 자료만 쓰기 위한 근사 공개 지연(일) · 판정 규칙이 아니라 자료 시점 처리용 · 월간은 다음 달 1일부터 센다",
-  "daily": {"ust2y": 1, "ust10y": 1, "real10y": 1, "fsi": 3, "dollar": 7, "wti": 7, "brent": 7, "claims": 5},
-  "monthly": {"gz": 7, "ebp": 7, "payrolls": 7, "unrate": 7, "cpiDetail": 15, "ism": 1}
+  "daily": {"ust2y": 1, "ust10y": 1, "real10y": 1, "fsi": 3, "dollar": 7, "wti": 7, "brent": 7, "claims": 5, "ulsd": 7, "gasolineNyh": 7},
+  "monthly": {"gz": 7, "ebp": 7, "payrolls": 7, "unrate": 7, "cpiDetail": 15, "ism": 1, "ppi": 14, "ppiCore": 14, "industrialProduction": 17}
+ },
+ "diagnostics": {
+  "version": "2026-12-14.1",
+  "notice": "별도 진단 · 영역·그룹·교차 검증·국면·반등 조건에 반영하지 않음(CPI·ISM은 이미 물가·경기 영역에 반영돼 중복 반영 방지) · 점수·가중치·확률 없음 · 매수·매도 신호 아님",
+  "inflationTurn": {
+   "compareMonths": 3,
+   "staleDays": 80,
+   "method": "지수 수준에서 전월비·3개월 연율((지수/3개월 전 지수)^4−1)·전년비(비계절조정 지수) 계산 · 둔화 = 3개월 연율이 직전 3개월보다 낮고 전년비도 3개월 전보다 낮음 · 재가속 = 둘 다 높음 · 변곡은 3개월 연율의 부호와 직전 3개월 대비 크기 비교(소수 첫째 자리 기준) · 기여도는 BLS 상대 중요도(2025년 12월) × 변화율의 근사(BLS 공식 기여도 아님) · 정제유 현물은 월평균(진행 중인 달 제외)",
+   "series": [
+    {"key": "headline", "label": "헤드라인 CPI", "kind": "cpi", "group": "core"},
+    {"key": "core", "label": "근원 CPI", "kind": "cpi", "group": "core"},
+    {"key": "shelter", "label": "주거비 CPI", "kind": "cpi", "group": "shelter"},
+    {"key": "energy", "label": "에너지 CPI", "kind": "cpi", "group": "energy"},
+    {"key": "energyCommodities", "label": "에너지 상품 CPI(차량 연료·연료유)", "kind": "cpi", "group": "refined"},
+    {"key": "gasoline", "label": "휘발유 CPI", "kind": "cpi", "group": "refined"},
+    {"key": "fuelOil", "label": "연료유 CPI", "kind": "cpi", "group": "refined"},
+    {"key": "ulsd", "label": "뉴욕항 경유 현물(EIA)", "kind": "spot", "group": "refined"},
+    {"key": "gasolineNyh", "label": "뉴욕항 휘발유 현물(EIA)", "kind": "spot", "group": "refined"},
+    {"key": "itGoods", "label": "IT 상품 CPI", "kind": "cpi", "group": "it"},
+    {"key": "computers", "label": "컴퓨터·주변기기·스마트홈 CPI(비계절조정)", "kind": "cpi", "group": "it"}
+   ],
+   "coreKeys": ["headline", "core"],
+   "shelterKey": "shelter",
+   "turnGroups": {"refined": ["gasoline", "fuelOil", "ulsd", "gasolineNyh"], "it": ["itGoods", "computers"]},
+   "growthAreas": ["경기", "고용"],
+   "creditAreas": ["신용 및 기업 자금조달"],
+   "candidateText": {
+    "반등 초기 신호 후보": "헤드라인·근원 CPI 동반 둔화와 금리 인상 기대 약화가 함께 나타남 · 후보일 뿐 국면 판정·반등 확정 아님",
+    "하락 초기 신호 후보": "헤드라인·근원 CPI 동반 재가속과 금리 인상 기대 강화가 함께 나타남 · 후보일 뿐 국면 판정·하락 확정 아님",
+    "해당 없음": "두 조합 모두 성립하지 않음",
+    "미확인": "CPI 지수 또는 FedWatch 직전 확인값이 없어 판단 보류"
+   }
+  },
+  "manufacturingCycle": {
+   "baseline": 50,
+   "compareMonths": 3,
+   "staleDays": 70,
+   "method": "고객 재고가 50 미만이면 낮은 재고, 50 초과면 높은 재고 · 신규 주문이 3개월 전보다 높으면 회복, 낮으면 감소 · 네 조합으로 사이클 구분 · 제조업체 재고·신규 주문−재고·생산·수주잔고는 보조 확인(분류에 쓰지 않음)",
+   "meanings": {
+    "pmi": "50 초과 = 제조업 전반 확장, 50 미만 = 위축(전월 대비 응답의 확산지수)",
+    "newOrders": "50 초과 = 신규 주문이 전월보다 늘었다는 응답 우세",
+    "production": "50 초과 = 생산이 전월보다 늘었다는 응답 우세",
+    "inventories": "제조업체 자체 재고 · 50 초과 = 재고가 전월보다 늘었다는 응답 우세(재고 수준이 아니라 변화 방향)",
+    "customersInventories": "고객 재고 판단 · 50 미만 = 고객 재고가 '너무 적다', 50 초과 = '너무 많다' · 확장·위축 지표가 아니라 수준 판단 지표이며 낮을수록 향후 주문에 유리하게 해석되는 경향",
+    "backlog": "50 초과 = 수주잔고가 전월보다 늘었다는 응답 우세"
+   },
+   "cycles": {
+    "낮음|회복": "낮은 재고+신규 주문 회복",
+    "높음|회복": "높은 재고+신규 주문 회복",
+    "낮음|감소": "낮은 재고+신규 주문 감소",
+    "높음|감소": "높은 재고+신규 주문 감소"
+   },
+   "signalCycle": "낮은 재고+신규 주문 회복",
+   "signalText": "재고 재축적 및 향후 생산 확대 가능성",
+   "caveat": "ISM 단일 조사만으로 제조업 회복이나 주식시장 반등을 확정하지 않음"
+  },
+  "changelog": [
+   {"version": "2026-12-14.1", "date": "2026-12-14", "summary": "별도 진단 신설 · 물가 변곡(헤드라인·근원 동반 둔화/재가속, 주거비 둔화, 정제유·IT 상승세 둔화·하락 전환·재상승, FedWatch 인상 확률 변화와 결합한 반등·하락 초기 신호 후보, 성장·신용 영역으로 침체형 둔화 점검)과 제조업 주문·재고 사이클(고객 재고 50 기준 × 신규 주문 3개월 변화 4분류) · 국면 규칙(ruleVersion 2026-12-14.3)과 승인 임계값은 변경 없음 · 비교 기간 3개월과 고객 재고 기준 사용은 사용자 검토 대상"}
+  ]
  }
 }

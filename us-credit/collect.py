@@ -10,6 +10,11 @@
 - 10년 실질금리: 미 재무부 Daily Treasury Real Yield Curve(물가연동국채) 일간. 기대인플레이션은 화면에서 명목−실질로 계산.
 - 금융 스트레스: 미 재무부 금융조사국(OFR) Financial Stress Index 일간(신용·주식 가치·안전자산·자금조달·변동성 구성).
 - 달러: 연준 H.10 광의 달러지수(명목, 일간).
+- 물가(2026-12-14 확장): BLS CPI 지수(계절조정·비계절조정, 4년치 · 헤드라인·근원·주거비·에너지·에너지 상품·휘발유·연료유·IT 상품·컴퓨터)와
+  BLS 생산자물가(최종수요·근원) 지수를 같은 요청으로 받고, 계절조정 지수의 처음 확인 값을 보관한다. 항목 비중은 BLS 상대 중요도 표(수기).
+- 정제유: EIA 뉴욕항 초저유황 경유·일반 휘발유 일간 현물(약 3년치).
+- ISM 제조업: PR Newswire 배포 원문에서 PMI·신규 주문·생산·재고·고객 재고·가격·수주잔고 · 최근 36개월(과거 목록 페이지에서 한 번 보충).
+- 산업생산: 연준 G.17 현재 발표문 첫 문장의 전월비(당월·직전월).
 - S&P 500 등 주가지수는 지수사 저작물이라 자동 수집·재배포하지 않는다(화면은 출처를 밝힌 수동 입력).
 - 30년 고정 주택대출(Freddie Mac PMMS)은 사이트 약관이 서면 허가 없는 자동 수집을 금지하므로 수집하지 않는다.
 
@@ -61,21 +66,37 @@ DOLLAR_URL = ("https://www.federalreserve.gov/datadownload/Output.aspx?rel=H10&s
 DOLLAR_PAGE = "https://www.federalreserve.gov/releases/h10/"
 WEEKLY_KEEP = 60
 CPI_PAGE = "https://www.bls.gov/news.release/cpi.htm"
-# 미국 매크로 '월별 CPI' 소형 차트 · BLS 지수에서 전월비·전년비를 계산한다(소수 첫째 자리).
+# 미국 매크로 CPI 차트·물가 변곡점 분석 · BLS 지수를 그대로 보관하고 전월비·전년비·3개월 연율은 지수로 계산한다.
 CPI_DETAIL = [
     ("headline", "헤드라인", "CUSR0000SA0", True), ("core", "근원", "CUSR0000SA0L1E", True),
     ("shelter", "주거비", "CUSR0000SAH1", True), ("energy", "에너지", "CUSR0000SA0E", True),
+    ("energyCommodities", "에너지 상품(연료)", "CUSR0000SACE", True),
     ("gasoline", "휘발유", "CUSR0000SETB01", True), ("fuelOil", "연료유", "CUSR0000SEHE01", True),
     ("itGoods", "IT 상품", "CUSR0000SEEEC", True), ("computers", "컴퓨터·주변기기·스마트홈", "CUUR0000SEEE01", False),
 ]
 CPI_MONTHS = 7
-ISM_KEEP = 12
+CPI_YEARS = 4   # 한 번에 받는 연수(전년비 24개월+3개월 연율 계산에 필요한 구간). 저장은 누적
+# BLS 'Relative importance of components in the CPI: U.S. city average, December 2025'(2024 가중치, CPI-U) 표에서
+# 웹 브라우저로 확인해 옮긴 값(수기 · BLS 사이트가 자동 수집을 막아 매년 2월 새 표 공개 뒤 직접 갱신). 표에 없는 집계는 미확인.
+CPI_WEIGHTS = {"asOf": "2025-12", "basis": "CPI-U 상대 중요도(2024 가중치) · 2025년 12월",
+               "sourceUrl": "https://www.bls.gov/cpi/tables/relative-importance/2025.htm",
+               "values": {"headline": 100.0, "core": 79.919, "shelter": 35.625, "energy": 6.383, "energyCommodities": 3.120,
+                          "gasoline": 2.895, "fuelOil": 0.083, "computers": 0.293}}
+PPI_SERIES = {"ppi": "WPSFD4", "ppiCore": "WPSFD49104"}
+PPI_PAGE = "https://www.bls.gov/news.release/ppi.htm"
+REFINED_CODES = {"ulsd": "EER_EPD2DXL0_PF4_Y35NY_DPGD", "gasolineNyh": "EER_EPMRU_PF4_Y35NY_DPGD"}
+REFINED_KEEP = 800   # 약 3년 거래일(전년비 비교용)
+G17_PAGE = "https://www.federalreserve.gov/releases/g17/current/default.htm"
+ISM_KEEP = 36        # 확보할 최근 월 수(목록 페이지를 넘겨 과거 보고서까지 찾는다)
+ISM_PAGES = 10       # 과거 보고서 목록을 찾을 최대 페이지 수(페이지당 25건 · 서비스업·병원 보고서와 섞여 페이지당 약 5~7개월분)
 ISM_LIST = "https://www.prnewswire.com/news/institute-for-supply-management/"
 MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august",
                "september", "october", "november", "december")
-# ISM 'Manufacturing at a Glance' 표의 행 이름 → 저장 키
+# ISM 'Manufacturing at a Glance' 표의 행 이름 → 저장 키(필수)
 ISM_ROWS = (("pmi", r"Manufacturing PMI\s*®?"), ("newOrders", r"New Orders"), ("inventories", r"(?<=\d )Inventories"),
             ("customersInventories", r"Customers[’'] Inventories"), ("prices", r"Prices"))
+# 2026-12-14 추가 · 생산·수주잔고(없거나 형식이 다르면 None으로 두고 필수 항목만으로 저장)
+ISM_EXTRA_ROWS = (("production", r"Production"), ("backlog", r"Backlog of Orders"))
 
 SERIES = {
     "ust2y": {"label": "미 국채 2년", "source": "미 재무부 Daily Treasury Par Yield Curve", "sourceUrl": TREASURY_PAGE,
@@ -102,10 +123,21 @@ SERIES = {
             "frequency": "일간", "unit": "지수(0=평균)", "license": "미국 정부 저작물"},
     "dollar": {"label": "광의 달러지수(명목)", "source": "연준 H.10 · JRXWTFB_N.B", "sourceUrl": DOLLAR_PAGE,
                "frequency": "일간", "unit": "지수(2006.1=100)", "license": "연준 공개 통계"},
+    "ppi": {"label": "생산자물가 최종수요(계절조정 지수)", "source": "BLS 생산자물가 · WPSFD4", "sourceUrl": PPI_PAGE,
+            "frequency": "월간", "unit": "지수(2009.11=100)", "license": "미국 정부 저작물"},
+    "ppiCore": {"label": "생산자물가 최종수요(식품·에너지·무역 제외, 계절조정 지수)", "source": "BLS 생산자물가 · WPSFD49104", "sourceUrl": PPI_PAGE,
+                "frequency": "월간", "unit": "지수(2010.8=100)", "license": "미국 정부 저작물"},
+    "ulsd": {"label": "뉴욕항 초저유황 경유 현물", "source": "미 EIA 일간 현물가격 · EER_EPD2DXL0_PF4_Y35NY_DPG", "sourceUrl": EIA_PAGE,
+             "frequency": "일간", "unit": "달러/갤런", "license": "미국 정부 저작물"},
+    "gasolineNyh": {"label": "뉴욕항 일반 휘발유 현물", "source": "미 EIA 일간 현물가격 · EER_EPMRU_PF4_Y35NY_DPG", "sourceUrl": EIA_PAGE,
+                    "frequency": "일간", "unit": "달러/갤런", "license": "미국 정부 저작물"},
 }
 RANGES = {"ust2y": (0.0, 20.0), "ust10y": (0.0, 20.0), "gz": (-1.0, 15.0), "ebp": (-5.0, 10.0),
           "wti": (-50.0, 300.0), "brent": (0.0, 300.0), "payrolls": (100000.0, 250000.0), "unrate": (0.0, 30.0),
-          "claims": (50000.0, 10000000.0), "real10y": (-5.0, 10.0), "fsi": (-10.0, 40.0), "dollar": (50.0, 250.0)}
+          "claims": (50000.0, 10000000.0), "real10y": (-5.0, 10.0), "fsi": (-10.0, 40.0), "dollar": (50.0, 250.0),
+          "ppi": (50.0, 500.0), "ppiCore": (50.0, 500.0), "ulsd": (0.0, 20.0), "gasolineNyh": (0.0, 20.0)}
+# 수정 가능성이 있는 월간 계열은 처음 확인한 값(최초 발표치 · 수집 시작 이후)을 따로 보관한다.
+FIRST_PRINT = ("payrolls", "unrate", "gz", "ebp", "ppi", "ppiCore")
 ALLOWED_HOSTS = ("https://home.treasury.gov/", "https://www.federalreserve.gov/", "https://www.eia.gov/",
                  "https://www.bls.gov/", "https://oui.doleta.gov/", "https://www.financialresearch.gov/")
 
@@ -212,6 +244,17 @@ def oil(http: Http, now: datetime) -> dict[str, list]:
     return out
 
 
+def refined(http: Http) -> dict[str, list]:
+    """정제유(경유·휘발유) 뉴욕항 현물 · 전년 대비 비교를 위해 약 3년치를 받는다(저장은 누적)."""
+    out = {}
+    for key, code in REFINED_CODES.items():
+        points = eia_daily(http.get_text(EIA_HIST.format(code=code)))
+        if len(points) < 2:
+            raise SourceError(f"EIA {code} 형식 불일치 또는 관측치 부족")
+        out[key] = points[-REFINED_KEEP:]
+    return out
+
+
 def real_yield(http: Http, now: datetime) -> dict[str, list]:
     rows: dict[str, float] = {}
     for year in (now.year, now.year - 1):
@@ -262,9 +305,10 @@ def jobs(http: Http, now: datetime) -> dict[str, list]:
 
 def cpi_detail(http: Http, now: datetime) -> dict:
     # 전월비는 계절조정 지수, 전년비는 BLS 발표 관행대로 비계절조정 지수로 계산한다.
+    # 같은 BLS 요청에 생산자물가(PPI) 지수도 함께 받는다(공개 API v1 · 요청당 25개 계열 이내 · 하루 요청 수 절약).
     unadjusted = lambda series_id: series_id.replace("CUSR", "CUUR", 1)
-    ids = sorted({row[2] for row in CPI_DETAIL} | {unadjusted(row[2]) for row in CPI_DETAIL})
-    body = {"seriesid": ids, "startyear": str(now.year - 2), "endyear": str(now.year)}
+    ids = sorted({row[2] for row in CPI_DETAIL} | {unadjusted(row[2]) for row in CPI_DETAIL} | set(PPI_SERIES.values()))
+    body = {"seriesid": ids, "startyear": str(now.year - CPI_YEARS), "endyear": str(now.year)}
     try:
         result = json.loads(http.post_json(BLS_V1, body))
     except ValueError as error:
@@ -290,10 +334,59 @@ def cpi_detail(http: Http, now: datetime) -> dict:
         year_ago = f"{int(last[:4]) - 1}{last[4:]}"
         raw = indexes.get(unadjusted(series_id)) or {}
         yoy = round((raw[last] / raw[year_ago] - 1) * 100, 1) if last in raw and year_ago in raw else None
+        weight = CPI_WEIGHTS["values"].get(key)
         out.append({"key": key, "label": label, "id": series_id, "seasonallyAdjusted": adjusted,
-                    "mom": mom[-CPI_MONTHS:], "yoy": yoy})
+                    "mom": mom[-CPI_MONTHS:], "yoy": yoy,
+                    "index": [[m, values[m]] for m in months],
+                    "indexNsa": [[m, raw[m]] for m in sorted(raw)],
+                    "weight": {"value": weight, "asOf": CPI_WEIGHTS["asOf"], "basis": CPI_WEIGHTS["basis"],
+                               "sourceUrl": CPI_WEIGHTS["sourceUrl"]} if weight is not None else None})
     as_of = max(row["mom"][-1][0] for row in out)
-    return {"_cpiDetail": {"asOf": as_of, "source": "BLS 소비자물가 지수(전월비·전년비는 지수로 계산)", "sourceUrl": CPI_PAGE, "series": out}}
+    ppi = {}
+    for key, series_id in PPI_SERIES.items():
+        values = indexes.get(series_id) or {}
+        if len(values) >= 2:
+            ppi[key] = [[f"{m}-01", values[m]] for m in sorted(values)]
+    return {"_cpiDetail": {"asOf": as_of, "source": "BLS 소비자물가 지수(전월비·전년비·3개월 연율은 지수로 계산)", "sourceUrl": CPI_PAGE,
+                           "weights": {k: v for k, v in CPI_WEIGHTS.items() if k != "values"}, "series": out}, **ppi}
+
+
+G17_SENTENCE = re.compile(
+    r"Industrial production(?: \(IP\))? (increased|decreased|rose|fell|declined|edged up|edged down|was unchanged)"
+    r"(?: (\d+(?:\.\d+)?) percent)? in (" + "|".join(m.capitalize() for m in MONTH_NAMES) + r")"
+    r"(?:,? after (?:having )?(increasing|decreasing|rising|falling|declining|edging up|edging down|being unchanged|moving up|moving down)"
+    r"(?: (\d+(?:\.\d+)?) percent)? in (" + "|".join(m.capitalize() for m in MONTH_NAMES) + r"))?")
+G17_DATE = re.compile(r"Release Date:\s*(" + "|".join(m.capitalize() for m in MONTH_NAMES) + r")\s+\d{1,2},\s+(\d{4})")
+
+
+def g17_change(word: str, amount: str | None) -> float | None:
+    if word in ("was unchanged", "being unchanged"):
+        return 0.0
+    if amount is None:
+        return None
+    sign = -1 if word in ("decreased", "fell", "declined", "edged down", "decreasing", "falling", "declining", "edging down", "moving down") else 1
+    return round(sign * float(amount), 1)
+
+
+def industrial_production(http: Http, previous: dict | None, at: str) -> dict:
+    """연준 G.17 현재 발표문 첫 문장에서 산업생산 전월비(당월·직전월)를 읽는다. 처음 확인한 값(first)은 바꾸지 않는다."""
+    text = html_text(http.get_text(G17_PAGE))
+    found, dated = G17_SENTENCE.search(text), G17_DATE.search(text)
+    if not found or not dated:
+        raise SourceError("연준 G.17 발표문 형식 불일치(산업생산 문장·발표일 없음)")
+    release_month, release_year = MONTH_NAMES.index(dated[1].lower()) + 1, int(dated[2])
+    period = lambda name: (f"{release_year if MONTH_NAMES.index(name.lower()) + 1 <= release_month else release_year - 1}"
+                           f"-{MONTH_NAMES.index(name.lower()) + 1:02d}")
+    months = {m: dict(v) for m, v in (((previous or {}).get("industrialProduction") or {}).get("months") or {}).items()}
+    pairs = [(period(found[3]), g17_change(found[1], found[2]))]
+    if found[6]:
+        pairs.append((period(found[6]), g17_change(found[4], found[5])))
+    for month, value in pairs:
+        if value is None:
+            continue
+        row = months.setdefault(month, {"first": value, "firstSeenAt": at})
+        row["mom"] = value
+    return {"source": "연준 G.17 산업생산 발표문(전월비 · 계절조정)", "sourceUrl": G17_PAGE, "months": dict(sorted(months.items()))}
 
 
 def html_text(page: str) -> str:
@@ -314,26 +407,69 @@ def ism_report(text: str, period: str) -> dict:
         if not match:
             raise SourceError(f"ISM 표 항목 파싱 실패 · {period} · {key}")
         values[key] = float(match[1])
+    for key, label in ISM_EXTRA_ROWS:
+        match = re.search(label + r"\s+(\d{2}(?:\.\d)?)\s+\d{2}(?:\.\d)?\s+[+-]?\d", glance)
+        values[key] = float(match[1]) if match else None
     return values
 
 
+ISM_LINK = (r'href="(/news-releases/manufacturing-pmi-at-[0-9-]+-(' + "|".join(MONTH_NAMES) +
+            r')-(\d{4})-(?:ism-manufacturing-pmi-report|manufacturing-ism-report-on-business)-\d+\.html)"')
+
+
+def ism_links(page: str) -> dict:
+    links = {}
+    for link, month, year in re.findall(ISM_LINK, page, flags=re.I):
+        links.setdefault(f"{year}-{MONTH_NAMES.index(month.lower()) + 1:02d}", "https://www.prnewswire.com" + link)
+    return links
+
+
 def ism_history(http: Http, previous: dict | None) -> dict:
-    """ISM이 PR Newswire로 배포한 월간 보고서 목록에서 아직 없는 달만 읽어 월별 이력을 만든다."""
+    """ISM이 PR Newswire로 배포한 월간 보고서에서 아직 없는 달만 읽어 월별 이력을 만든다.
+    - 최근 ISM_KEEP개월이 채워지지 않았으면 목록 다음 페이지(최대 ISM_PAGES)에서 과거 보고서를 한 번 찾아 채운다.
+    - 생산·수주잔고가 없는 기존 달은 저장된 원문 주소를 한 번 다시 읽어 두 항목만 보탠다(다른 값은 처음 읽은 값 그대로 · 최초 발표치 보존).
+    - 한 달의 원문 형식이 달라 읽지 못해도 다른 달은 저장하고 실패한 달만 skipped에 남긴다."""
     old = (previous or {}).get("ismHistory") or {}
     months = {month: dict(values) for month, values in (old.get("months") or {}).items()}
-    pattern = (r'href="(/news-releases/manufacturing-pmi-at-[0-9-]+-(' + "|".join(MONTH_NAMES) +
-               r')-(\d{4})-ism-manufacturing-pmi-report-\d+\.html)"')
-    links = {}
-    for link, month, year in re.findall(pattern, http.get_text(ISM_LIST), flags=re.I):
-        links.setdefault(f"{year}-{MONTH_NAMES.index(month.lower()) + 1:02d}", "https://www.prnewswire.com" + link)
+    links = ism_links(http.get_text(ISM_LIST))
     if not links and not months:
         raise SourceError("ISM 보고서 목록 파싱 실패")
+    backfill = dict(old.get("backfill") or {})
+    target = sorted(set(links) | set(months))[-1:] if (links or months) else []
+    if target and not backfill.get("done"):
+        last = target[0]
+        start = f"{int(last[:4]) - ISM_KEEP // 12}{last[4:]}"
+        for page in range(2, ISM_PAGES + 1):
+            if len([m for m in set(links) | set(months) if m > start]) >= ISM_KEEP:
+                break
+            more = ism_links(http.get_text(f"{ISM_LIST}?page={page}&pagesize=25"))
+            if not more:
+                break
+            for period, url in more.items():
+                links.setdefault(period, url)
+        backfill = {"done": True, "pages": page if target else 0}
+    skipped = {}
     for period in sorted(links)[-ISM_KEEP:]:
-        if period not in months:
+        if period in months:
+            continue
+        try:
             months[period] = {**ism_report(html_text(http.get_text(links[period])), period), "url": links[period]}
+        except SourceError as error:
+            skipped[period] = str(error)[:160]
+    for period, row in months.items():
+        if "production" in row or not row.get("url"):
+            continue
+        try:
+            extra = ism_report(html_text(http.get_text(row["url"])), period)
+            row.update({key: extra.get(key) for key, _ in ISM_EXTRA_ROWS})
+        except SourceError:
+            row.update({key: None for key, _ in ISM_EXTRA_ROWS})
+    if not months:
+        raise SourceError("ISM 보고서 원문 파싱 실패 · " + "; ".join(skipped.values()))
     return {"source": "ISM 제조업 보고서 'Manufacturing at a Glance' 표(PR Newswire 배포 원문)",
             "sourceUrl": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/",
-            "months": dict(sorted(months.items()))}  # 이미 확보한 달은 지우지 않고 누적(새로 읽는 달만 최근 ISM_KEEP개 목록에서)
+            "backfill": backfill, "skipped": skipped,
+            "months": dict(sorted(months.items()))}  # 이미 확보한 달은 지우지 않고 누적
 
 
 def claims(http: Http) -> dict[str, list]:
@@ -422,8 +558,16 @@ def merge_series(key: str, old: dict | None, points: list | None, error: str | N
     status = "updated" if newer else "revised" if revised else "no-new"
     label = {"updated": "새 관측치 반영", "revised": "과거 값 수정 반영", "no-new": "새 관측치 없음"}[status]
     collected = at if newer or revised or not old else old.get("collectedAt", at)
-    return dict(meta, status=status, label=label, checkedAt=at, collectedAt=collected, lastSuccessAt=at,
-                asOf=points[-1][0], points=points, error=None)
+    out = dict(meta, status=status, label=label, checkedAt=at, collectedAt=collected, lastSuccessAt=at,
+               asOf=points[-1][0], points=points, error=None)
+    if key in FIRST_PRINT:
+        # 처음 확인한 값은 바꾸지 않는다 · 이후 수정되면 points만 새 값으로 바뀌고 first와 달라진다
+        first = dict((old or {}).get("first") or {})
+        for day, value in points:
+            first.setdefault(day, value)
+        out["first"] = dict(sorted(first.items()))
+        out["revisedCount"] = sum(1 for day, value in points if first.get(day) != value)
+    return out
 
 
 def collect(previous: dict | None, http: Http, now: datetime, macro_path: Path = MACRO) -> dict:
@@ -434,7 +578,8 @@ def collect(previous: dict | None, http: Http, now: datetime, macro_path: Path =
     loaders = ((lambda: treasury(http, now), ("ust2y", "ust10y")), (lambda: ebp(http), ("gz", "ebp")),
                (lambda: oil(http, now), ("wti", "brent")), (lambda: jobs(http, now), ("payrolls", "unrate")),
                (lambda: claims(http), ("claims",)), (lambda: real_yield(http, now), ("real10y",)),
-               (lambda: fsi(http), ("fsi",)), (lambda: dollar(http), ("dollar",)), (lambda: cpi_detail(http, now), ()))
+               (lambda: fsi(http), ("fsi",)), (lambda: dollar(http), ("dollar",)),
+               (lambda: cpi_detail(http, now), ("ppi", "ppiCore")), (lambda: refined(http), ("ulsd", "gasolineNyh")))
     fsi_parts = (previous or {}).get("fsiParts")
     cpi = (previous or {}).get("cpiDetail")
     if cpi:
@@ -452,9 +597,20 @@ def collect(previous: dict | None, http: Http, now: datetime, macro_path: Path =
                 if not cpi or fresh["asOf"] >= cpi.get("asOf", ""):
                     # 응답은 최근 CPI_MONTHS개월만 오므로 이전에 보관한 달을 지우지 않고 누적한다.
                     old_rows = {row.get("key"): row for row in (cpi or {}).get("series") or []}
-                    fresh["series"] = [{**row, "mom": accumulate(old_rows.get(row["key"], {}).get("mom"), row["mom"])}
-                                       for row in fresh["series"]]
-                    cpi = {**fresh, "status": "updated", "checkedAt": at}
+                    rows = []
+                    for row in fresh["series"]:
+                        before = old_rows.get(row["key"], {})
+                        merged = {**row, "mom": accumulate(before.get("mom"), row["mom"]),
+                                  "index": accumulate(before.get("index"), row["index"]),
+                                  "indexNsa": accumulate(before.get("indexNsa"), row["indexNsa"])}
+                        # 계절조정 지수는 매년 2월 과거 5년이 수정된다 · 처음 확인한 지수(최초 발표치)를 따로 보관
+                        first = dict(before.get("firstIndex") or {})
+                        for month, value in merged["index"]:
+                            first.setdefault(month, value)
+                        merged["firstIndex"] = dict(sorted(first.items()))
+                        rows.append(merged)
+                    fresh["series"] = rows
+                    cpi = {**fresh, "status": "updated", "checkedAt": at, "lastSuccessAt": at, "error": None}
                 else:
                     cpi = {**cpi, "status": "stale", "checkedAt": at}
             fetched.update(result)
@@ -462,19 +618,28 @@ def collect(previous: dict | None, http: Http, now: datetime, macro_path: Path =
             for key in keys:
                 fetched[key], errors[key] = None, str(error)[:300]
     series = {key: merge_series(key, old.get(key), fetched.get(key), errors.get(key), at) for key in SERIES}
+    if cpi and cpi.get("status") == "delayed":
+        cpi = {**cpi, "checkedAt": at, "error": errors.get("ppi") or cpi.get("error"),
+               "label": "갱신 지연 · 마지막 확인 자료 유지"}
     policy = policy_rate(macro_path) or (previous or {}).get("policy")
     ism = (previous or {}).get("ismHistory")
     try:
         try:
-            ism = {**ism_history(http, previous), "status": "updated", "checkedAt": at}
+            ism = {**ism_history(http, previous), "status": "updated", "checkedAt": at, "lastSuccessAt": at, "error": None}
         except SourceError:
-            ism = {**ism_history(http, previous), "status": "updated", "checkedAt": at}
+            ism = {**ism_history(http, previous), "status": "updated", "checkedAt": at, "lastSuccessAt": at, "error": None}
     except (SourceError, KeyError, ValueError) as error:
-        ism = {**ism, "status": "delayed", "error": str(error)[:300]} if ism else None
+        ism = {**ism, "status": "delayed", "checkedAt": at, "error": str(error)[:300]} if ism else None
+    ip = (previous or {}).get("industrialProduction")
+    try:
+        ip = {**industrial_production(http, previous, at), "status": "updated", "checkedAt": at, "lastSuccessAt": at, "error": None}
+    except (SourceError, KeyError, ValueError) as error:
+        ip = {**ip, "status": "delayed", "checkedAt": at, "error": str(error)[:300]} if ip else \
+            {"status": "delayed", "checkedAt": at, "error": str(error)[:300], "months": {}, "sourceUrl": G17_PAGE}
     return {"schemaVersion": SCHEMA, "run": {"at": at, "succeeded": sum(s["status"] != "delayed" for s in series.values()),
                                              "failed": sum(s["status"] == "delayed" for s in series.values())},
             "series": series, "policy": policy, "fsiParts": fsi_parts, "cpiDetail": cpi,
-            "ismHistory": ism,
+            "ismHistory": ism, "industrialProduction": ip,
             "mortgage": {"status": "manual", "label": "수동 입력 · Freddie Mac 약관상 자동 수집 보류",
                          "sourceUrl": "https://www.freddiemac.com/pmms"},
             "notice": "공식 원자료 관측치. 해석·코멘트는 화면에서 별도 표시."}
@@ -512,6 +677,12 @@ def validate(data: dict, previous: dict | None = None, now: datetime | None = No
             months = [m for m, _ in row.get("mom") or []]
             if months != sorted(set(months)) or any(not isinstance(v, (int, float)) or not -60 <= v <= 60 for _, v in row["mom"]):
                 problems.append(f"cpiDetail.{row.get('key')}: 월 순서 또는 값 범위 오류")
+            for field in ("index", "indexNsa"):
+                points = row.get(field) or []
+                keys = [m for m, _ in points]
+                if (keys != sorted(set(keys)) or any(not re.fullmatch(r"\d{4}-\d{2}", str(m)) or m > today[:7] for m in keys)
+                        or any(not isinstance(v, (int, float)) or not 1 <= v <= 5000 for _, v in points)):
+                    problems.append(f"cpiDetail.{row.get('key')}.{field}: 월 순서·기준월 또는 지수 범위 오류")
         old_cpi = (previous or {}).get("cpiDetail") or {}
         if old_cpi.get("asOf") and cpi.get("asOf", "") < old_cpi["asOf"]:
             problems.append(f"cpiDetail: 기준월 역행 {old_cpi['asOf']} → {cpi.get('asOf')}")
@@ -519,8 +690,14 @@ def validate(data: dict, previous: dict | None = None, now: datetime | None = No
         numbers = [values.get(key) for key, _ in ISM_ROWS]
         if (not re.fullmatch(r"\d{4}-\d{2}", month) or month > today[:7]
                 or any(not (isinstance(v, (int, float)) and 0 <= v <= 100) for v in numbers)
-                or not str(values.get("url", "")).startswith("https://www.prnewswire.com/news-releases/")):
+                or not str(values.get("url", "")).startswith("https://www.prnewswire.com/news-releases/")
+                or any(values.get(key) is not None and not (isinstance(values.get(key), (int, float)) and 0 <= values[key] <= 100)
+                       for key, _ in ISM_EXTRA_ROWS)):
             problems.append(f"ismHistory.{month}: 형식 또는 값 범위 오류")
+    for month, row in ((data.get("industrialProduction") or {}).get("months") or {}).items():
+        if (not re.fullmatch(r"\d{4}-\d{2}", month) or month > today[:7]
+                or not all(isinstance(row.get(k), (int, float)) and -20 <= row[k] <= 20 for k in ("mom", "first"))):
+            problems.append(f"industrialProduction.{month}: 형식 또는 값 범위 오류")
     return problems
 
 
