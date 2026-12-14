@@ -36,7 +36,6 @@ SEOUL = ZoneInfo("Asia/Seoul")
 UTC = timezone.utc
 USER_AGENT = "Mozilla/5.0 (compatible; macro-tracker/1.0)"
 SCHEMA_VERSION = 1
-HISTORY_LIMIT = 200
 
 BLS_V1 = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 BLS_V2 = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
@@ -580,8 +579,7 @@ def add_history(state, entry):
     if key and any(row.get("key") == key for row in state["history"]):
         return False  # 같은 발표·판단은 한 번만 기록한다.
     state["history"].append(entry)
-    state["history"].sort(key=lambda row: row["at"])
-    del state["history"][:-HISTORY_LIMIT]
+    state["history"].sort(key=lambda row: row["at"])  # 이력은 지우지 않고 누적(화면은 최근 30건만 표시)
     return True
 
 
@@ -863,7 +861,8 @@ def collect(state, criteria, http, now, mode="full", api_key=None):
             added = [row for row in fresh if row["id"] not in known]
             for row in added:
                 row["collectedAt"] = iso(now)
-            state["speeches"] = sorted(state["speeches"] + added, key=lambda row: (row["date"], row["id"]), reverse=True)[:20]
+            # 연준 연설 목록은 지우지 않고 누적(화면은 최근 몇 건만 표시)
+            state["speeches"] = sorted(state["speeches"] + added, key=lambda row: (row["date"], row["id"]), reverse=True)
             for row in added:
                 add_history(state, {"key": row["id"], "at": iso(now), "date": kst_day(now), "type": "speech",
                                     "summary": f"연준 연설 · {row['speaker']} · {row['title']} · 검토 필요", "url": row["url"]})
@@ -889,6 +888,7 @@ def collect(state, criteria, http, now, mode="full", api_key=None):
             for day, value in closes:
                 merged[day] = value  # 확정 종가만 들어온다. 같은 날의 값은 최신 응답으로 교체.
             series.update({"name": item["name"], "zone": zone,
+                           # 지수 종가는 재배포 권한이 확인되지 않아 누적하지 않고 발표 반응 확인용 최근 60개만 둔다.
                            "closes": [[day, merged[day]] for day in sorted(merged)][-60:],
                            "source": f"https://finance.yahoo.com/quote/{quote(symbol, safe='')}/history/"})
             updated_any = updated_any or max(merged) > before

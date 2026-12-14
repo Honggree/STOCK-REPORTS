@@ -4,6 +4,7 @@
 - us-engine/latest.json          최신 종합 판단(화면·외부에서 읽는 표시용 자료)
 - us-engine/history/YYYY-MM-DD.json  그날(KST) 판단과 당시 사용한 관측치(지표별 현재값·비교 기준값·출처·시점)
 - us-engine/index.json           날짜별 국면·영역 요약(전주·전월 비교와 백테스트 대조용)
+- us-engine/timeline.json        S&P 500 차트 위 날짜별 국면 표시용(실제 저장 판단 + 현재 규칙 재판정 참고 계열, 가격 값은 담지 않음)
 같은 날 여러 번 돌면 내용(판정 시각 제외)이 바뀐 때만 그날 파일을 덮어쓴다.
 
 사용
@@ -60,8 +61,9 @@ def input_stamp(root, inputs):
 
 def summary_of(result):
     sep = result["separation"]
-    return {"date": result["asOf"], "phase": result["phase"]["state"],
+    return {"date": result["asOf"], "phase": result["phase"]["state"], "rebound": result["phase"].get("rebound"),
             "environment": sep["environment"], "direction": sep["direction"], "trend": sep["trend"],
+            "momentum": result["phase"]["momentum"]["label"], "priceDate": result["phase"]["momentum"].get("asOf"),
             "areas": {a: v["environment"] for a, v in result["areas"].items()},
             "causes": {c["id"]: c["resolution"] for c in result["causes"] if c["status"] == "해당"},
             "coverage": result["coverage"]["ratio"], "ruleVersion": result["ruleVersion"]}
@@ -120,18 +122,82 @@ def judge_today(root, rules, now):
     return result, index, current
 
 
-def save(root, result, index, current):
+def save(root, result, index, current, rules=None):
     folder = root / "us-engine"
     day_file = folder / "history" / f"{result['asOf']}.json"
     previous = load(day_file)
-    if previous and fingerprint(previous) == fingerprint(result):
-        return False
-    dump(day_file, result, compact=True)
-    dump(folder / "latest.json", result)
-    entries = [e for e in index.get("entries") or [] if e["date"] != current["date"]] + [current]
-    entries.sort(key=lambda e: e["date"])
-    dump(folder / "index.json", {"schemaVersion": 1, "notice": "날짜별 판단 요약 · 상세와 당시 관측치는 history/날짜.json", "entries": entries})
-    return True
+    changed = not (previous and fingerprint(previous) == fingerprint(result))
+    if changed:
+        dump(day_file, result, compact=True)
+        dump(folder / "latest.json", result)
+        entries = [e for e in index.get("entries") or [] if e["date"] != current["date"]] + [current]
+        entries.sort(key=lambda e: e["date"])
+        index = {"schemaVersion": 1, "notice": "날짜별 판단 요약 · 상세와 당시 관측치는 history/날짜.json", "entries": entries}
+        dump(folder / "index.json", index)
+    if rules is not None:
+        timeline = build_timeline(root, rules, index, date.fromisoformat(result["asOf"]))
+        if load(folder / "timeline.json") != timeline:
+            dump(folder / "timeline.json", timeline, compact=True)
+            changed = True
+    return changed
+
+
+def rejudge(inputs, rules, start, end):
+    """보관 자료를 날짜별로 잘라 현재 규칙으로 다시 판정(평일만 · 직전 국면을 이어 받음)."""
+    previous, out = None, []
+    day = start
+    while day <= end:
+        if day.weekday() < 5:
+            result = engine.evaluate(engine.as_of_view(inputs, day, rules), rules, day, previous)
+            out.append(result)
+            previous = result["phase"]["state"]
+        day += timedelta(days=1)
+    return out
+
+
+def point_of(result):
+    sep, phase = result["separation"], result["phase"]
+    return {"date": result["asOf"], "phase": phase["state"], "rebound": phase.get("rebound"),
+            "environment": sep["environment"], "direction": sep["direction"], "trend": sep["trend"],
+            "momentum": phase["momentum"]["label"], "priceDate": phase["momentum"].get("asOf")}
+
+
+def segments_of(points):
+    out = []
+    for p in points:
+        if out and out[-1]["phase"] == p["phase"] and out[-1]["ruleVersion"] == p.get("ruleVersion"):
+            out[-1]["end"] = p["date"]
+        else:
+            out.append({"start": p["date"], "end": p["date"], "phase": p["phase"], "ruleVersion": p.get("ruleVersion")})
+    return out
+
+
+def build_timeline(root, rules, index, asof):
+    """S&P 500 차트 위에 날짜별 국면을 겹쳐 그리기 위한 자료.
+    judged = 그날 실제로 저장한 판단(규칙 버전 포함) · rejudged = 보관 자료를 현재 규칙으로 다시 판정한 참고 계열(당시 판단 아님)."""
+    judged = [{**{k: e.get(k) for k in ("date", "phase", "rebound", "environment", "direction", "trend", "momentum", "priceDate")},
+               "ruleVersion": e.get("ruleVersion")} for e in (index or {}).get("entries") or []]
+    inputs = load_inputs(root)
+    credit = (inputs.get("credit") or {}).get("series") or {}
+    # 일간 자료가 시작되기 전은 가격 모멘텀·금리 변화가 없어 모두 판단 유보이므로, 일간 자료 시작일부터 재판정한다.
+    starts = [row["points"][0][0] for row in credit.values() if row.get("points") and row.get("frequency") == "일간"]
+    rejudged = []
+    if starts:
+        start = date.fromisoformat(min(starts))
+        rejudged = [{**point_of(r), "ruleVersion": rules["ruleVersion"]} for r in rejudge(inputs, rules, start, asof - timedelta(days=1))]
+    return {
+        "schemaVersion": 1,
+        "purpose": "S&P 500 차트 위 날짜별 시장 국면 표시용 · 판정 가중치·점수·확률 없음",
+        "states": rules["phase"]["states"],
+        "dateBasis": "date = 판단 기준일(KST) · priceDate = 그 판단이 쓴 가격 모멘텀의 마지막 거래일(미국) · 차트는 priceDate로 맞춘다",
+        "price": {"preferred": "S&P 500(us-equity/data.json history · 웹 확인 수기)",
+                  "fallback": "나스닥 종합(us-macro/data.json prices · 이용 조건 확인 필요)",
+                  "note": "가격 시계열은 이 파일에 담지 않는다(지수 자료 재배포 권한 미확인) · 화면에서 가격 자료와 날짜로 결합"},
+        "judged": {"note": "그날 저장한 실제 판단 · 규칙 버전이 바뀌면 같은 국면이라도 구간을 나눈다",
+                   "points": judged, "segments": segments_of(judged)},
+        "rejudged": {"note": "보관 중인 관측치로 현재 규칙을 날짜별로 다시 적용한 참고 계열 · 당시 공개 시점·수정 전 값 미반영 · 실제 판단 이력 아님",
+                     "ruleVersion": rules["ruleVersion"], "points": rejudged, "segments": segments_of(rejudged)},
+    }
 
 
 def validate(root, rules):
@@ -168,23 +234,27 @@ def validate(root, rules):
     latest = load(folder / "latest.json")
     if index["entries"] and (not latest or latest.get("asOf") != index["entries"][-1]["date"]):
         errors.append("latest.json이 index 마지막 날짜와 다름")
+    timeline = load(folder / "timeline.json")
+    if index["entries"]:
+        if not timeline or timeline.get("schemaVersion") != 1:
+            errors.append("timeline.json 없음 또는 형식")
+        else:
+            judged = [p["date"] for p in timeline["judged"]["points"]]
+            if judged != [e["date"] for e in index["entries"]]:
+                errors.append("timeline.json 판단 날짜가 index와 다름")
+            rejudged = timeline["rejudged"]["points"]
+            if [p["date"] for p in rejudged] != sorted({p["date"] for p in rejudged}) or any(p["phase"] not in states for p in rejudged):
+                errors.append("timeline.json 재판정 계열 날짜·국면 값")
     return errors
 
 
 def backtest(root, rules, start, end):
-    inputs = load_inputs(root)
-    previous, rows = None, []
-    day = start
-    while day <= end:
-        if day.weekday() < 5:
-            view = engine.as_of_view(inputs, day, rules)
-            result = engine.evaluate(view, rules, day, previous)
-            sep = result["separation"]
-            rows.append((day.isoformat(), result["phase"]["state"], f"A {sep['environment']}·B {sep['direction']}·C {sep['trend']}",
-                         result["phase"]["momentum"]["label"], result["coverage"]["representativeRatio"],
-                         "·".join(f"{a[:2]}{v['environment'][0]}{v['direction'][0]}" for a, v in result["areas"].items())))
-            previous = result["phase"]["state"]
-        day += timedelta(days=1)
+    rows = []
+    for result in rejudge(load_inputs(root), rules, start, end):
+        sep = result["separation"]
+        rows.append((result["asOf"], result["phase"]["state"], f"A {sep['environment']}·B {sep['direction']}·C {sep['trend']}",
+                     result["phase"]["momentum"]["label"], result["coverage"]["representativeRatio"],
+                     "·".join(f"{a[:2]}{v['environment'][0]}{v['direction'][0]}" for a, v in result["areas"].items())))
     return rows
 
 
@@ -227,7 +297,7 @@ def main(argv=None):
     if args.dry_run:
         print(json.dumps(result, ensure_ascii=False, indent=1) if args.json else describe(result))
         return 0
-    changed = save(root, result, index, current)
+    changed = save(root, result, index, current, rules)
     print(("판단 저장 · " if changed else "판단 변화 없음 · ") + describe(result).splitlines()[0])
     return 0
 

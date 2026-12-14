@@ -10,21 +10,25 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+FIXTURES = HERE / "test_fixtures"  # 2026-12-14 수집 자료 사본(us-credit·us-macro·us-equity) · 실제 자료가 바뀌어도 테스트 기대값 고정
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(ROOT / "us-regime"))
 import engine  # noqa: E402
-import judge  # noqa: E402
 import run  # noqa: E402
 
 RULES = json.loads((HERE / "rules.json").read_text(encoding="utf-8"))
-INPUTS = run.load_inputs(ROOT)
-LENS = {"cpi": "물가 · CPI", "employment": "고용 · 비농업 고용·실업률", "claims": "고용 · 신규 실업수당 청구",
-        "ism": "경기 · ISM 제조업", "ismPrices": "원가 · ISM 가격지수", "fomc": "통화정책 · FOMC",
-        "fedwatch": "금리 기대 · 금리선물(FedWatch)", "tenYear": "장기금리 · 미 국채 10년", "realYield": "실질금리 · 10년 TIPS",
-        "gz": "신용 · 회사채 스프레드(GZ)", "hy": "신용 · 하이일드 스프레드", "fsi": "금융여건 · OFR 금융 스트레스",
-        "oil": "에너지 · 국제유가", "dollar": "달러 · 광의 달러지수", "vix": "변동성 · VIX",
-        "pe": "밸류에이션 · S&P 500 선행 P/E", "sp500": "주가 추세 · S&P 500"}
-TO_IMPACT = {"지지": "우호", "부담": "비우호", "혼재": "혼재", "중립": "중립", "미확인": "미확인"}
+INPUTS = run.load_inputs(FIXTURES)
+# 승인 임계값 판정 기대값 · 2026-12-14 화면 점검표(JS)와 us-regime/judge.py가 같은 자료로 낸 결과를 고정(두 사본은 통합으로 폐지)
+GOLDEN = {
+    "실제": {"cpi": "혼재", "employment": "중립", "claims": "우호", "ism": "우호", "ismPrices": "혼재", "fomc": "비우호", "fedwatch": "비우호",
+            "tenYear": "우호", "realYield": "중립", "gz": "비우호", "hy": "비우호", "fsi": "우호", "oil": "우호", "dollar": "비우호",
+            "vix": "비우호", "pe": "우호", "sp500": "비우호"},
+    "안정": {"cpi": "혼재", "employment": "중립", "claims": "우호", "ism": "우호", "ismPrices": "혼재", "fomc": "비우호", "fedwatch": "비우호",
+            "tenYear": "우호", "realYield": "중립", "gz": "비우호", "hy": "우호", "fsi": "우호", "oil": "우호", "dollar": "비우호",
+            "vix": "우호", "pe": "우호", "sp500": "우호"},
+    "짧은 시계열": {"cpi": "혼재", "employment": "중립", "claims": "미확인", "ism": "우호", "ismPrices": "혼재", "fomc": "비우호",
+                "fedwatch": "비우호", "tenYear": "미확인", "realYield": "미확인", "gz": "비우호", "hy": "비우호", "fsi": "미확인",
+                "oil": "미확인", "dollar": "미확인", "vix": "비우호", "pe": "우호", "sp500": "비우호"},
+}
 TODAY = date(2026, 12, 14)
 
 
@@ -45,15 +49,14 @@ def variants():
 
 
 class RuleParity(unittest.TestCase):
-    def test_same_as_page_lens(self):
-        """승인 임계값 판정이 화면 점검표(us-regime/judge.py로 이식)와 같아야 한다."""
+    def test_same_as_retired_checklist(self):
+        """승인 임계값 판정이 통합 전 화면 점검표·judge.py의 결과(고정값)와 같아야 한다."""
         rules_by_name = {i["rule"] for i in RULES["indicators"] if i.get("rule")}
-        self.assertEqual(rules_by_name, set(LENS))
+        self.assertEqual(rules_by_name, set(GOLDEN["실제"]))
         for name, data in variants():
-            lens = judge.lens_rows(data["credit"], data["macro"], judge.equity_of(data["equity"]))
-            for rule, factor in LENS.items():
+            for rule, expected in GOLDEN[name].items():
                 impact, _ = engine.rule_impact(rule, data, RULES["rules"][rule])
-                self.assertEqual(impact, TO_IMPACT[lens.get(factor, "미확인")], f"{name} · {rule}")
+                self.assertEqual(impact, expected, f"{name} · {rule}")
 
 
 class Indicators(unittest.TestCase):
@@ -335,7 +338,8 @@ class CrossChecks(unittest.TestCase):
         result = engine.evaluate(INPUTS, RULES, TODAY)
         ids = [c["id"] for c in result["crossChecks"]]
         self.assertEqual(ids, ["rates-growth-credit", "inflation-jobs-policy", "ism-inventory", "treasury-corporate",
-                               "liquidity-stress-equity", "valuation-rates-earnings"])
+                               "liquidity-stress-equity", "valuation-rates-earnings", "oil-demand"])
+        self.assertEqual(set(ids), set(RULES["crossChecks"]) - {"note"})
         for c in result["crossChecks"]:
             self.assertIn(c["status"], ("동반 개선", "동반 악화", "상충", "부분 확인", "자료 부족"))
         self.assertEqual(len([c for c in result["conflicts"] if c["kind"] == "교차 검증"]),
@@ -349,6 +353,12 @@ class CrossChecks(unittest.TestCase):
         result = engine.evaluate(data, RULES, TODAY)
         check = next(c for c in result["crossChecks"] if c["id"] == "ism-inventory")
         self.assertEqual((check["status"], check["stress"]), ("동반 악화", True))
+        # 이전 4단계의 '수요 둔화형 유가 하락' 점검 · 유가 하락(우호) + 신규 주문 50 미만이면 스트레스
+        oil = next(c for c in result["crossChecks"] if c["id"] == "oil-demand")
+        if next(i for i in result["indicators"] if i["id"] == "oil")["effective"] == "우호":
+            self.assertEqual((oil["status"], oil["stress"]), ("동반 악화", True))
+            growth = next(c for c in result["causes"] if c["id"] == "growth")
+            self.assertEqual(growth["status"], "해당")
 
 
 class AsOfView(unittest.TestCase):
@@ -371,7 +381,7 @@ class Storage(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         for rel in run.INPUTS.values():
             (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(ROOT / rel, self.tmp / rel)
+            shutil.copy(FIXTURES / rel, self.tmp / rel)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -379,9 +389,9 @@ class Storage(unittest.TestCase):
     def test_save_once_per_change_and_validate(self):
         now = datetime(2026, 12, 13, 1, 0, tzinfo=timezone.utc)
         result, index, current = run.judge_today(self.tmp, RULES, now)
-        self.assertTrue(run.save(self.tmp, result, index, current))
+        self.assertTrue(run.save(self.tmp, result, index, current, RULES))
         again, index, current = run.judge_today(self.tmp, RULES, now.replace(hour=2))
-        self.assertFalse(run.save(self.tmp, again, index, current))  # 판정 시각만 다르면 저장 안 함
+        self.assertFalse(run.save(self.tmp, again, index, current, RULES))  # 판정 시각만 다르면 저장 안 함
         self.assertEqual(run.validate(self.tmp, RULES), [])
         saved = json.loads((self.tmp / "us-engine/history/2026-12-13.json").read_text(encoding="utf-8"))
         self.assertIn("inputs", saved)
@@ -398,6 +408,26 @@ class Storage(unittest.TestCase):
         self.assertEqual(result["changes"]["week"]["date"], "2026-12-06")
         self.assertIn("→", result["changes"]["week"]["text"])
         self.assertIsNone(result["changes"]["month"]["date"])
+
+    def test_timeline_for_price_chart(self):
+        """S&P 500 차트 위 국면 표시용 자료 · 실제 판단과 재판정 계열을 나누고 가격 값은 담지 않는다."""
+        now = datetime(2026, 12, 13, 1, 0, tzinfo=timezone.utc)
+        result, index, current = run.judge_today(self.tmp, RULES, now)
+        run.save(self.tmp, result, index, current, RULES)
+        timeline = json.loads((self.tmp / "us-engine/timeline.json").read_text(encoding="utf-8"))
+        judged = timeline["judged"]["points"]
+        self.assertEqual([p["date"] for p in judged], ["2026-12-13"])
+        self.assertEqual(set(judged[0]), {"date", "phase", "rebound", "environment", "direction", "trend", "momentum", "priceDate", "ruleVersion"})
+        self.assertEqual(judged[0]["priceDate"], result["phase"]["momentum"]["asOf"])
+        rejudged = timeline["rejudged"]["points"]
+        self.assertTrue(rejudged and all(p["date"] < "2026-12-13" for p in rejudged))
+        self.assertTrue(all(p["phase"] in RULES["phase"]["states"] for p in rejudged))
+        segments = timeline["rejudged"]["segments"]
+        self.assertEqual(sum(1 for p in rejudged), len(rejudged))
+        self.assertEqual((segments[0]["start"], segments[-1]["end"]), (rejudged[0]["date"], rejudged[-1]["date"]))
+        self.assertTrue(all(a["end"] < b["start"] for a, b in zip(segments, segments[1:])))
+        self.assertNotIn("close", json.dumps(timeline))
+        self.assertEqual(run.segments_of([{"date": "d1", "phase": "x", "ruleVersion": "1"}, {"date": "d2", "phase": "x", "ruleVersion": "2"}])[1]["start"], "d2")
 
 
 if __name__ == "__main__":

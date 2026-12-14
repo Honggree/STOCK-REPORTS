@@ -170,6 +170,17 @@ class CreditTests(unittest.TestCase):
         self.assertEqual([p[0] for p in data["series"]["ust2y"]["points"]], ["2026-12-30", "2026-12-31", "2027-01-02"])
         self.assertEqual(len([c for c in http.calls if "daily_treasury_yield_curve" in c]), 2)
 
+    def test_old_points_are_kept_and_accumulated(self):
+        """응답 범위 밖의 과거 관측치는 지우지 않고, 같은 날짜는 수정치로 바꾼다."""
+        first = self.run_collect()
+        first["series"]["ust10y"]["points"] = [["2025-01-02", 4.5], ["2026-12-08", 4.99]] + first["series"]["ust10y"]["points"][1:]
+        again = self.run_collect(first)
+        points = again["series"]["ust10y"]["points"]
+        self.assertEqual(points[0], ["2025-01-02", 4.5])
+        self.assertIn(["2026-12-08", 5.01], points)
+        self.assertEqual(again["series"]["ust10y"]["status"], "revised")
+        self.assertEqual(collect.accumulate([["a", 1]], [["b", 2], ["a", 3]]), [["a", 3], ["b", 2]])
+
     def test_failure_keeps_last_success(self):
         first = self.run_collect()
         failed = self.run_collect(first, FakeHttp(fail={"treasury"}))

@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "ruleVersion": "2026-12-14.2",
+ "ruleVersion": "2026-12-14.3",
  "asOf": "2026-12-14",
  "latestData": "2026-12-11",
  "phase": {
@@ -1141,6 +1141,12 @@
    "label": "밸류에이션 × 금리 × 기업 이익추정치",
    "area": "교차 검증",
    "text": "P/E 평균 아래 · 실질금리 보합 · 이익 증가 전망 +16.5%"
+  },
+  {
+   "id": "oil-demand",
+   "label": "유가 × ISM 신규 주문",
+   "area": "교차 검증",
+   "text": "유가 하락 · 신규 주문 56.9(확장) · 수요 둔화 없이 원가 부담 완화"
   }
  ],
  "negatives": [
@@ -1472,6 +1478,19 @@
    "notes": [
     "이익추정치는 다음 해 EPS 증가율 하루 값 · 추정치 상·하향 추세는 미확보"
    ]
+  },
+  {
+   "id": "oil-demand",
+   "title": "유가 × ISM 신규 주문",
+   "status": "동반 개선",
+   "text": "유가 하락 · 신규 주문 56.9(확장) · 수요 둔화 없이 원가 부담 완화",
+   "indicators": [
+    "oil",
+    "ism"
+   ],
+   "stress": false,
+   "support": true,
+   "notes": []
   }
  ],
  "coverage": {
@@ -4034,7 +4053,7 @@
   },
   "note": "같은 규칙 버전의 저장 판단끼리만 비교"
  },
- "judgedAt": "2026-12-14T01:56:33Z",
+ "judgedAt": "2026-12-14T02:13:03Z",
  "inputs": {
   "credit": {
    "file": "us-credit/data.json",

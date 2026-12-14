@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data.json"
 MACRO = ROOT.parent / "us-macro" / "data.json"
 SCHEMA = 1
+# 아래 *_KEEP은 '한 번에 받아 오는' 최근 구간 길이다. 저장은 merge_series·accumulate가 과거 관측치를 지우지 않고 누적한다.
 TREASURY_KEEP = 65   # 약 3개월 거래일
 MONTHLY_KEEP = 24
 
@@ -332,7 +333,7 @@ def ism_history(http: Http, previous: dict | None) -> dict:
             months[period] = {**ism_report(html_text(http.get_text(links[period])), period), "url": links[period]}
     return {"source": "ISM 제조업 보고서 'Manufacturing at a Glance' 표(PR Newswire 배포 원문)",
             "sourceUrl": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/",
-            "months": dict(sorted(months.items())[-ISM_KEEP:])}
+            "months": dict(sorted(months.items()))}  # 이미 확보한 달은 지우지 않고 누적(새로 읽는 달만 최근 ISM_KEEP개 목록에서)
 
 
 def claims(http: Http) -> dict[str, list]:
@@ -400,6 +401,13 @@ def policy_rate(macro_path: Path) -> dict | None:
             "source": "연준 FOMC 성명 · us-macro/data.json"}
 
 
+def accumulate(old_points: list, new_points: list) -> list:
+    """보관 자료를 지우지 않고 누적한다 · 같은 날짜는 새 응답 값(수정치)으로 바꾸고, 응답 범위 밖의 과거 관측치는 그대로 둔다."""
+    merged = {day: value for day, value in old_points or []}
+    merged.update({day: value for day, value in new_points})
+    return [[day, merged[day]] for day in sorted(merged)]
+
+
 def merge_series(key: str, old: dict | None, points: list | None, error: str | None, at: str) -> dict:
     meta = dict(SERIES[key])
     if points is None:
@@ -409,6 +417,7 @@ def merge_series(key: str, old: dict | None, points: list | None, error: str | N
     if old and old.get("points") and points[-1][0] < old["points"][-1][0]:
         return {**old, **meta, "status": "stale", "label": "이전 기준일 응답 · 기존 자료 유지", "checkedAt": at, "error": None}
     newer = not old or not old.get("points") or points[-1][0] > old["points"][-1][0]
+    points = accumulate((old or {}).get("points"), points)
     revised = bool(old and old.get("points") and not newer and points != old["points"])
     status = "updated" if newer else "revised" if revised else "no-new"
     label = {"updated": "새 관측치 반영", "revised": "과거 값 수정 반영", "no-new": "새 관측치 없음"}[status]
@@ -441,6 +450,10 @@ def collect(previous: dict | None, http: Http, now: datetime, macro_path: Path =
                 fresh = result.pop("_cpiDetail")
                 # 이전 기준월 응답으로 더 최신 자료를 덮어쓰지 않는다.
                 if not cpi or fresh["asOf"] >= cpi.get("asOf", ""):
+                    # 응답은 최근 CPI_MONTHS개월만 오므로 이전에 보관한 달을 지우지 않고 누적한다.
+                    old_rows = {row.get("key"): row for row in (cpi or {}).get("series") or []}
+                    fresh["series"] = [{**row, "mom": accumulate(old_rows.get(row["key"], {}).get("mom"), row["mom"])}
+                                       for row in fresh["series"]]
                     cpi = {**fresh, "status": "updated", "checkedAt": at}
                 else:
                     cpi = {**cpi, "status": "stale", "checkedAt": at}

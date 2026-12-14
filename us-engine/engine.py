@@ -10,7 +10,8 @@
 - 자료가 없거나 오래되면 미확인·판단 유보로 둔다. 수동(수기)·자동·계산 자료를 구분해 표시한다.
 - 일간·주간은 1주·1개월·3개월, 월간은 1개월·3개월·6개월 변화만 계산한다. 하루 값(수기 스냅숏)은 변화를 만들지 않는다.
 
-화면 점검표(index.html renderUsEquityLens)와 같은 규칙이다. 규칙을 바꾸면 rules.json·이 파일·화면·us-regime/judge.py를 함께 고친다.
+미국 매크로 화면의 유일한 판정 구현이다(2026-12-14 일원화 · 화면 점검표 JS와 us-regime/judge.py의 사본은 폐지).
+화면은 latest.json·index.json·timeline.json을 그리기만 한다. 규칙을 바꾸면 rules.json(버전·changelog)과 이 파일만 고친다.
 """
 from __future__ import annotations
 
@@ -853,6 +854,22 @@ def cross_checks(I, G, A):
         checks.append(_check("valuation-rates-earnings", title, "상충", "고평가지만 실질금리 하락·이익 증가 전망이 지지", used, notes=notes))
     else:
         checks.append(_check("valuation-rates-earnings", title, "부분 확인", f"P/E {pe} · 실질금리 {real}", used, notes=notes))
+
+    # ⑦ 유가 × ISM 신규 주문 (이전 '시장 국면 · 축별 여건'의 '수요 둔화형 유가 하락' 점검을 옮김)
+    used = ["oil", "ism"]
+    title = "유가 × ISM 신규 주문"
+    oil_state = I["oil"]["effective"]
+    orders = I["ism"]["current"]["value"] if I["ism"]["current"] and I["ism"]["status"] == "정상" else None
+    if oil_state == "미확인" or orders is None:
+        checks.append(_check("oil-demand", title, "자료 부족", f"유가 {oil_state} · 신규 주문 {'미확인' if orders is None else f'{orders:.1f}'}", used))
+    elif oil_state == "우호" and orders < 50:
+        checks.append(_check("oil-demand", title, "동반 악화", f"유가 하락이 신규 주문 {orders:.1f}(위축)와 함께 · 수요 둔화형 유가 하락", used, stress=True))
+    elif oil_state == "우호":
+        checks.append(_check("oil-demand", title, "동반 개선", f"유가 하락 · 신규 주문 {orders:.1f}(확장) · 수요 둔화 없이 원가 부담 완화", used, support=True))
+    elif oil_state == "비우호" and orders >= 50:
+        checks.append(_check("oil-demand", title, "상충", f"유가 상승 · 신규 주문 {orders:.1f}(확장) · 수요 주도 유가 상승이면 원가 부담과 경기 지지 공존", used))
+    else:
+        checks.append(_check("oil-demand", title, "부분 확인", f"유가 {oil_state} · 신규 주문 {orders:.1f}", used))
     return checks
 
 

@@ -1,10 +1,11 @@
 name: US regime history
 
-# 매크로 → 미국(#macro/us)의 '판정 이력'과 매크로 판단 엔진(us-engine) 결과를 갱신한다.
-# us-credit·us-macro·us-equity 자료가 바뀐 뒤
-#  1) us-regime/judge.py로 국면 단계·조건·축 상태를 다시 판정하고, 직전 기록과 다를 때만 us-regime/history.json에 한 줄 추가
-#  2) us-engine/run.py로 종합 판단을 만들고, 내용이 바뀐 때만 us-engine/latest.json·index.json·history/날짜.json 저장
-# 변경분을 main에 푸시한다. index.html과 수집 자료(data.json)는 건드리지 않는다.
+# 매크로 → 미국(#macro/us)의 통합 매크로 판단 엔진(us-engine) 결과를 갱신한다.
+# us-credit·us-macro·us-equity 자료가 바뀐 뒤 us-engine/run.py로 종합 판단을 만들고,
+# 내용이 바뀐 때만 us-engine/latest.json·index.json·timeline.json·history/날짜.json을 저장해 main에 푸시한다.
+# index.html과 수집 자료(data.json)는 건드리지 않는다.
+# 이전 4단계 판정기(us-regime/judge.py)는 2026-12-14 엔진으로 통합되어 폐지 · us-regime/history.json은 보관 자료로 그대로 둔다.
+# (작업 이름은 기존 트리거·실행 기록과 이어지도록 유지)
 on:
   # 자동 수집 작업은 GITHUB_TOKEN으로 푸시하므로 push 이벤트가 생기지 않는다 · 끝난 뒤 이어서 실행
   workflow_run:
@@ -17,7 +18,6 @@ on:
       - us-equity/data.json
       - us-credit/data.json
       - us-macro/data.json
-      - us-regime/judge.py
       - us-engine/engine.py
       - us-engine/rules.json
       - us-engine/run.py
@@ -47,12 +47,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Test judge and engine
-        run: |
-          python -m unittest discover -s us-regime -v
-          python -m unittest discover -s us-engine -v
+      - name: Test engine
+        run: python -m unittest discover -s us-engine -v
 
-      - name: Judge and publish history
+      - name: Judge and publish
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -61,8 +59,6 @@ jobs:
             # 매 시도마다 최신 main의 자료로 다시 판정한다.
             git fetch --depth=1 origin main
             git reset --hard origin/main
-            python us-regime/judge.py
-            python us-regime/judge.py --validate
             python us-engine/run.py
             python us-engine/run.py --validate
             changed=$(git status --porcelain --untracked-files=all)
@@ -71,11 +67,11 @@ jobs:
               exit 0
             fi
             # 판정 결과 파일 외의 변경은 허용하지 않는다
-            if echo "$changed" | grep -Ev '^( M|\?\?) (us-regime/history\.json|us-engine/latest\.json|us-engine/index\.json|us-engine/history/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json)$'; then
+            if echo "$changed" | grep -Ev '^( M|\?\?) (us-engine/latest\.json|us-engine/index\.json|us-engine/timeline\.json|us-engine/history/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json)$'; then
               echo "판정 결과 외 파일 변경 감지 · 중지"; exit 1
             fi
-            git add us-regime/history.json us-engine/latest.json us-engine/index.json us-engine/history
-            git commit -q -m "Update US regime history and macro engine"
+            git add us-engine/latest.json us-engine/index.json us-engine/timeline.json us-engine/history
+            git commit -q -m "Update US macro engine judgment"
             if git push origin HEAD:main; then
               exit 0
             fi

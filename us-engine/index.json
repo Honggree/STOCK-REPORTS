@@ -5,9 +5,12 @@
   {
    "date": "2026-12-14",
    "phase": "하락 심화",
+   "rebound": null,
    "environment": "비우호",
    "direction": "악화",
    "trend": "하락",
+   "momentum": "하락 가속",
+   "priceDate": "2026-12-11",
    "areas": {
     "유동성": "부정",
     "통화정책": "중립",
@@ -25,7 +28,7 @@
     "risk": "미확인"
    },
    "coverage": 94,
-   "ruleVersion": "2026-12-14.2"
+   "ruleVersion": "2026-12-14.3"
   }
  ]
 }
