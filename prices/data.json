@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "run": {
-  "at": "2026-12-14T10:42:45Z",
+  "at": "2026-12-14T21:29:56Z",
   "symbols": 9,
   "succeeded": 9,
   "failed": 0
@@ -19,7 +19,7 @@
   },
   "NASDAQ": {
    "zone": "America/New_York",
-   "lastSession": "2026-12-11"
+   "lastSession": "2026-12-14"
   },
   "도쿄증권거래소": {
    "zone": "Asia/Tokyo",
@@ -38,16 +38,16 @@
    "adjustedClose": 175500.0,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/005930.KS/history/",
-   "checkedAt": "2026-12-14T10:42:45Z",
+   "checkedAt": "2026-12-14T21:29:56Z",
    "collectedAt": "2026-12-14T10:42:45Z",
-   "lastSuccessAt": "2026-12-14T10:42:45Z",
+   "lastSuccessAt": "2026-12-14T21:29:56Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
    },
    "error": null,
-   "status": "updated",
-   "label": "새 종가 반영"
+   "status": "stale",
+   "label": "이전 거래일 응답 · 기존 값 유지"
   },
   "066970": {
    "price": 77500.0,
@@ -60,16 +60,16 @@
    "adjustedClose": 77500.0,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/066970.KS/history/",
-   "checkedAt": "2026-12-14T10:42:45Z",
+   "checkedAt": "2026-12-14T21:29:56Z",
    "collectedAt": "2026-12-14T10:42:45Z",
-   "lastSuccessAt": "2026-12-14T10:42:45Z",
+   "lastSuccessAt": "2026-12-14T21:29:56Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
    },
    "error": null,
-   "status": "updated",
-   "label": "새 종가 반영"
+   "status": "stale",
+   "label": "이전 거래일 응답 · 기존 값 유지"
   },
   "373220": {
    "price": 346000.0,
@@ -82,16 +82,16 @@
    "adjustedClose": 346000.0,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/373220.KS/history/",
-   "checkedAt": "2026-12-14T10:42:45Z",
+   "checkedAt": "2026-12-14T21:29:56Z",
    "collectedAt": "2026-12-14T10:42:45Z",
-   "lastSuccessAt": "2026-12-14T10:42:45Z",
+   "lastSuccessAt": "2026-12-14T21:29:56Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
    },
    "error": null,
-   "status": "updated",
-   "label": "새 종가 반영"
+   "status": "stale",
+   "label": "이전 거래일 응답 · 기존 값 유지"
   },
   "7936.T": {
    "price": 4147.0,
@@ -104,9 +104,31 @@
    "adjustedClose": 4147.0,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/7936.T/history/",
-   "checkedAt": "2026-12-14T10:42:45Z",
+   "checkedAt": "2026-12-14T21:29:56Z",
    "collectedAt": "2026-12-14T10:42:45Z",
-   "lastSuccessAt": "2026-12-14T10:42:45Z",
+   "lastSuccessAt": "2026-12-14T21:29:56Z",
+   "license": {
+    "confirmed": false,
+    "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
+   },
+   "error": null,
+   "status": "stale",
+   "label": "이전 거래일 응답 · 기존 값 유지"
+  },
+  "AVGO": {
+   "price": 348.12,
+   "currency": "USD",
+   "day": "2026-12-14",
+   "zone": "America/New_York",
+   "exchange": "NASDAQ",
+   "basis": "regular-close",
+   "sourceSymbol": "AVGO",
+   "adjustedClose": 348.12,
+   "source": "Yahoo Finance chart API",
+   "sourceUrl": "https://finance.yahoo.com/quote/AVGO/history/",
+   "checkedAt": "2026-12-14T21:29:56Z",
+   "collectedAt": "2026-12-14T21:29:56Z",
+   "lastSuccessAt": "2026-12-14T21:29:56Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
@@ -115,115 +137,93 @@
    "status": "updated",
    "label": "새 종가 반영"
   },
-  "AVGO": {
-   "price": 350.8,
-   "currency": "USD",
-   "day": "2026-12-11",
-   "zone": "America/New_York",
-   "exchange": "NASDAQ",
-   "basis": "regular-close",
-   "sourceSymbol": "AVGO",
-   "adjustedClose": 350.8,
-   "source": "Yahoo Finance chart API",
-   "sourceUrl": "https://finance.yahoo.com/quote/AVGO/history/",
-   "checkedAt": "2026-12-14T10:42:45Z",
-   "collectedAt": "2026-12-12T00:48:51Z",
-   "lastSuccessAt": "2026-12-14T10:42:45Z",
-   "license": {
-    "confirmed": false,
-    "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
-   },
-   "error": null,
-   "status": "no-new",
-   "label": "새 거래일 없음"
-  },
   "FLNC": {
-   "price": 5.0,
+   "price": 5.04,
    "currency": "USD",
-   "day": "2026-12-11",
+   "day": "2026-12-14",
    "zone": "America/New_York",
    "exchange": "NASDAQ",
    "basis": "regular-close",
    "sourceSymbol": "FLNC",
-   "adjustedClose": 5.0,
+   "adjustedClose": 5.04,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/FLNC/history/",
-   "checkedAt": "2026-12-14T10:42:45Z",
-   "collectedAt": "2026-12-12T00:48:51Z",
-   "lastSuccessAt": "2026-12-14T10:42:45Z",
+   "checkedAt": "2026-12-14T21:29:56Z",
+   "collectedAt": "2026-12-14T21:29:56Z",
+   "lastSuccessAt": "2026-12-14T21:29:56Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
    },
    "error": null,
-   "status": "no-new",
-   "label": "새 거래일 없음"
+   "status": "updated",
+   "label": "새 종가 반영"
   },
   "NVDA": {
-   "price": 127.53,
+   "price": 123.62,
    "currency": "USD",
-   "day": "2026-12-11",
+   "day": "2026-12-14",
    "zone": "America/New_York",
    "exchange": "NASDAQ",
    "basis": "regular-close",
    "sourceSymbol": "NVDA",
-   "adjustedClose": 127.53,
+   "adjustedClose": 123.62,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/NVDA/history/",
-   "checkedAt": "2026-12-14T10:42:45Z",
-   "collectedAt": "2026-12-12T00:48:51Z",
-   "lastSuccessAt": "2026-12-14T10:42:45Z",
+   "checkedAt": "2026-12-14T21:29:56Z",
+   "collectedAt": "2026-12-14T21:29:56Z",
+   "lastSuccessAt": "2026-12-14T21:29:56Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
    },
    "error": null,
-   "status": "no-new",
-   "label": "새 거래일 없음"
+   "status": "updated",
+   "label": "새 종가 반영"
   },
   "TSLA": {
-   "price": 349.17,
+   "price": 362.57,
    "currency": "USD",
-   "day": "2026-12-11",
+   "day": "2026-12-14",
    "zone": "America/New_York",
    "exchange": "NASDAQ",
    "basis": "regular-close",
    "sourceSymbol": "TSLA",
-   "adjustedClose": 349.17,
+   "adjustedClose": 362.57,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/TSLA/history/",
-   "checkedAt": "2026-12-14T10:42:45Z",
-   "collectedAt": "2026-12-12T00:48:51Z",
-   "lastSuccessAt": "2026-12-14T10:42:45Z",
+   "checkedAt": "2026-12-14T21:29:56Z",
+   "collectedAt": "2026-12-14T21:29:56Z",
+   "lastSuccessAt": "2026-12-14T21:29:56Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
    },
    "error": null,
-   "status": "no-new",
-   "label": "새 거래일 없음"
+   "status": "updated",
+   "label": "새 종가 반영"
   },
   "ULTA": {
-   "price": 637.04,
+   "price": 631.53,
    "currency": "USD",
-   "day": "2026-12-11",
+   "day": "2026-12-14",
    "zone": "America/New_York",
    "exchange": "NASDAQ",
    "basis": "regular-close",
    "sourceSymbol": "ULTA",
-   "adjustedClose": 637.04,
+   "adjustedClose": 631.53,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/ULTA/history/",
-   "checkedAt": "2026-12-14T10:42:45Z",
-   "collectedAt": "2026-12-12T00:48:51Z",
-   "lastSuccessAt": "2026-12-14T10:42:45Z",
+   "checkedAt": "2026-12-14T21:29:56Z",
+   "collectedAt": "2026-12-14T21:29:56Z",
+   "lastSuccessAt": "2026-12-14T21:29:56Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
    },
    "error": null,
-   "status": "no-new",
-   "label": "새 거래일 없음"
+   "status": "updated",
+   "label": "새 종가 반영"
   }
  }
 }
