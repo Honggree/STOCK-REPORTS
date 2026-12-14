@@ -1,0 +1,75 @@
+name: US regime history
+
+# 매크로 → 미국(#macro/us)의 '판정 이력'을 갱신한다.
+# us-credit·us-macro·us-equity 자료가 바뀐 뒤 us-regime/judge.py로 국면 단계·조건·축 상태를 다시 판정하고,
+# 직전 기록과 다를 때만 us-regime/history.json에 한 줄을 추가해 main에 푸시한다. index.html은 건드리지 않는다.
+on:
+  # 자동 수집 작업은 GITHUB_TOKEN으로 푸시하므로 push 이벤트가 생기지 않는다 · 끝난 뒤 이어서 실행
+  workflow_run:
+    workflows: ["Site prices and filings", "US macro tracker"]
+    types: [completed]
+  # 수기 갱신(us-equity 예약 작업)과 규칙 변경 푸시
+  push:
+    branches: [main]
+    paths:
+      - us-equity/data.json
+      - us-credit/data.json
+      - us-macro/data.json
+      - us-regime/judge.py
+  # 위 경로가 빠졌을 때를 대비한 하루 1회 확인(한국시간 08:50)
+  schedule:
+    - cron: "50 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: us-regime-history
+  cancel-in-progress: false
+
+jobs:
+  judge:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test judge
+        run: python -m unittest discover -s us-regime -v
+
+      - name: Judge and publish history
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            # 매 시도마다 최신 main의 자료로 다시 판정한다.
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            python us-regime/judge.py
+            python us-regime/judge.py --validate
+            changed=$(git status --porcelain)
+            if [ -z "$changed" ]; then
+              echo "판정 변화 없음"
+              exit 0
+            fi
+            if [ "$changed" != " M us-regime/history.json" ] && [ "$changed" != "?? us-regime/history.json" ]; then
+              echo "history.json 외 파일 변경 감지 · 중지"; echo "$changed"; exit 1
+            fi
+            git add us-regime/history.json
+            git commit -q -m "Update US regime history"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "main이 그 사이 바뀜 · 다시 판정 ($attempt/3)"
+            sleep $((attempt * 5))
+          done
+          exit 1
