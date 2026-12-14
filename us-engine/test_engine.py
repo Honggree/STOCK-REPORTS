@@ -123,45 +123,211 @@ class Aggregation(unittest.TestCase):
 
 
 class Phase(unittest.TestCase):
-    base = {"above50": False, "above200": False, "below50": True, "below200": True, "creditNotBad": True, "riskNotBad": True,
-            "growthOrJobsGood": True, "macroSupport": True, "stress": False, "noStress": True, "policyNotBad": True}
+    """국면 9종 · 매크로 환경(A)·방향(B)·주가 추세(C) 분리. 이평은 필수 아님."""
+    ma_below = {"above50": False, "above200": False}
+    ma_above = {"above50": True, "above200": True}
+    ma_none = {"above50": None, "above200": None}
 
-    def decide(self, mom, prev=None, **flags):
-        return engine.decide_phase({**self.base, **flags}, mom, prev)[0]
+    def decide(self, trend, mom, prev=None, env="중립", direction="유지", ma=None):
+        sep = {"environment": env, "direction": direction, "trend": trend}
+        return engine.decide_phase(sep, mom, prev, ma or self.ma_below)
+
+    def state(self, *args, **kw):
+        return self.decide(*args, **kw)[0]
 
     def test_ladder(self):
-        self.assertEqual(self.decide("하락 가속", stress=True), "하락 심화")
-        self.assertEqual(self.decide("하락 유지", stress=True), "하락 심화")
-        self.assertEqual(self.decide("하락 둔화", stress=True), "하락 둔화 및 바닥 탐색")
-        self.assertEqual(self.decide("하락 유지"), "하락 둔화 및 바닥 탐색")
-        self.assertEqual(self.decide("하락 유지", prev="상승 둔화"), "하락 초기")
-        self.assertEqual(self.decide("하락 둔화", above50=True, below50=False), "반등 초기")
-        self.assertEqual(self.decide("상승 유지", prev="반등 초기", above50=True, above200=True), "상승 추세 전환")
-        self.assertEqual(self.decide("상승 가속", prev="상승 추세 전환", above50=True, above200=True), "상승 가속")
-        self.assertEqual(self.decide("상승 유지", prev="상승 가속", above50=True, above200=True), "상승 둔화")
-        self.assertEqual(self.decide("하락 유지", prev="상승 가속", above50=True, above200=True), "하락 초기")
-        self.assertEqual(self.decide("상승 유지", above200=True, below200=False, stress=True), "하락 초기")
+        self.assertEqual(self.state("하락", "하락 가속"), "하락 심화")
+        self.assertEqual(self.state("하락", "하락 유지", env="비우호"), "하락 심화")
+        self.assertEqual(self.state("하락", "하락 유지", direction="악화"), "하락 심화")
+        self.assertEqual(self.state("하락", "하락 둔화", env="비우호"), "하락 둔화")
+        self.assertEqual(self.state("하락", "하락 둔화", env="비우호", direction="개선"), "바닥 탐색")
+        self.assertEqual(self.state("하락", "하락 유지", direction="개선"), "바닥 탐색")
+        self.assertEqual(self.state("하락", "하락 유지"), "하락 초기")
+        self.assertEqual(self.state("하락", "하락 유지", prev="하락 둔화"), "하락 둔화")  # 직전 하락 계열 유지
+        self.assertEqual(self.state("하락", "하락 가속", prev="상승 둔화"), "하락 초기")
+        self.assertEqual(self.state("하락", "하락 가속", ma={"above50": False, "above200": True}), "하락 초기")
+        self.assertEqual(self.state("횡보", "하락 둔화", direction="개선"), "바닥 탐색")
+        self.assertEqual(self.state("횡보", "하락 둔화"), "하락 둔화")
+        self.assertEqual(self.state("횡보", "보합", prev="상승 가속"), "상승 둔화")
+        self.assertEqual(self.state("상승", "상승 유지", prev="반등 초기", ma=self.ma_above), "상승 추세 전환")
+        self.assertEqual(self.state("상승", "상승 가속", prev="상승 추세 전환", ma=self.ma_above), "상승 가속")
+        self.assertEqual(self.state("상승", "상승 가속", prev="상승 추세 전환", ma=self.ma_above, env="비우호"), "상승 둔화")
+        self.assertEqual(self.state("상승", "상승 유지", prev="상승 가속", ma=self.ma_above), "상승 둔화")
+        self.assertEqual(len(RULES["phase"]["states"]), 9)
+        self.assertNotIn("하락 둔화 및 바닥 탐색", RULES["phase"]["states"])
 
     def test_short_rebound_vs_trend(self):
-        state, _, kind = engine.decide_phase({**self.base, "above50": True, "below50": False, "stress": True}, "상승 유지", None)
+        state, _, kind = self.decide("반등", "상승 유지", env="비우호", direction="개선")
         self.assertEqual((state, kind), ("반등 초기", "단기 기술적 반등"))
-        state, _, kind = engine.decide_phase({**self.base, "above50": True, "below50": False}, "상승 유지", None)
+        state, _, kind = self.decide("반등", "상승 유지", direction="개선")
         self.assertEqual((state, kind), ("반등 초기", "중기 추세 전환 후보"))
-        # 이평이 모두 위여도 직전 국면이 반등 계열이 아니면 '추세 전환'으로 보지 않는다
-        self.assertNotEqual(self.decide("상승 유지", prev="하락 심화", above50=True, above200=True), "상승 추세 전환")
+        state, _, kind = self.decide("반등", "상승 유지", direction="악화")
+        self.assertEqual(kind, "단기 기술적 반등")
+        # 이평이 모두 위여도 직전 국면이 반등 계열이 아니면 '추세 전환'이 아니다
+        self.assertNotEqual(self.state("상승", "상승 유지", prev="하락 심화", ma=self.ma_above), "상승 추세 전환")
+        # 매크로 방향이 악화면 반등 뒤라도 추세 전환이 아니다
+        self.assertNotEqual(self.state("상승", "상승 유지", prev="반등 초기", ma=self.ma_above, direction="악화"), "상승 추세 전환")
+
+    def test_moving_average_not_required(self):
+        """이평 미확인이어도 가격 모멘텀과 매크로로 판정한다(구 규칙은 판단 유보)."""
+        self.assertEqual(self.state("하락", "하락 가속", ma=self.ma_none), "하락 심화")
+        self.assertEqual(self.state("하락", "하락 유지", direction="개선", ma=self.ma_none), "바닥 탐색")
+        mom = {"label": "상승 유지", "month": 3.0}
+        self.assertEqual(engine.price_trend(mom, self.ma_none)[0], "반등")  # 이평 없이는 '상승' 확정 안 함
+        self.assertEqual(engine.price_trend(mom, self.ma_above)[0], "상승")
+        self.assertEqual(engine.price_trend({"label": "하락 유지", "month": -2.0}, {"above50": True, "above200": False})[0], "횡보")
+        self.assertEqual(engine.price_trend({"label": "미확인"}, self.ma_above)[0], "미확인")
 
     def test_missing_input_holds(self):
-        self.assertEqual(self.decide("하락 유지", above50=None), "판단 유보")
-        self.assertEqual(self.decide("미확인"), "판단 유보")
+        self.assertEqual(self.state("미확인", "미확인"), "판단 유보")
+        self.assertEqual(self.state("하락", "하락 유지", env="미확인"), "판단 유보")
         empty = engine.evaluate({"credit": None, "macro": None, "equity": None}, RULES, TODAY)
         self.assertEqual(empty["phase"]["state"], "판단 유보")
-        self.assertTrue(all(a["state"] == "판단 유보" for a in empty["areas"].values()))
+        self.assertTrue(all(a["environment"] == "미확인" and a["direction"] == "미확인" for a in empty["areas"].values()))
+        self.assertTrue(all(c["status"] == "원인 미확인" for c in empty["causes"]))
+        self.assertEqual(empty["separation"]["environment"], "미확인")
 
     def test_stale_data_not_used(self):
         later = engine.evaluate(INPUTS, RULES, date(2027, 4, 1))
         self.assertEqual(later["phase"]["state"], "판단 유보")
         self.assertGreater(later["coverage"]["byStatus"]["오래됨"], 20)
-        self.assertTrue(all(i["effective"] == "미확인" for i in later["indicators"] if i["status"] == "오래됨"))
+        for i in later["indicators"]:
+            if i["status"] == "오래됨":
+                self.assertEqual((i["effective"], i["environment"], i["direction"]), ("미확인", "미확인", "미확인"), i["id"])
+
+
+class Assessment(unittest.TestCase):
+    """현재 환경·최근 방향·변화 속도 분리."""
+
+    def setUp(self):
+        self.result = engine.evaluate(INPUTS, RULES, TODAY)
+        self.by_id = {i["id"]: i for i in self.result["indicators"]}
+
+    def test_vocabulary_and_reasons(self):
+        for i in self.result["indicators"]:
+            self.assertIn(i["environment"], ("긍정", "중립", "부정", "미확인"), i["id"])
+            self.assertIn(i["direction"], ("개선", "유지", "악화", "미확인"), i["id"])
+            self.assertIn(i["speed"], ("개선 가속", "개선 둔화", "악화 가속", "악화 둔화", "미확인"), i["id"])
+            if i["environment"] == "미확인":
+                self.assertTrue(i["environmentReason"], i["id"])  # 자료 부족과 기준 없음을 구분
+            if i["direction"] == "미확인":
+                self.assertTrue(i["directionReason"], i["id"])
+            if i["speed"] != "미확인":
+                self.assertTrue(i["speed"].startswith(i["direction"]), i["id"])
+            self.assertEqual(i["leading"], i["environment"] == "부정" and i["direction"] == "개선", i["id"])
+        aux = [i for i in self.result["indicators"] if i["role"] != "대표" and i["status"] == "정상"]
+        self.assertTrue(all(i["environment"] == "미확인" and "기준 없음" in i["environmentReason"] for i in aux))
+        unconnected = self.by_id["mortgage"]
+        self.assertEqual(unconnected["environmentReason"], "미연결")
+
+    def test_direction_band(self):
+        """승인 임계값보다 작은 변화는 '유지'."""
+        self.assertEqual(engine.classify(10, "down", 15, 0), "유지")
+        self.assertEqual(engine.classify(16, "down", 15, 0), "악화")
+        self.assertEqual(engine.classify(-16, "down", 15, 0), "개선")
+        self.assertEqual(engine.classify(0.04, "up", 0, 1), "유지")  # 표시 정밀도 0
+        self.assertEqual(engine.classify(0.3, "up", 0, 1), "개선")
+        self.assertIsNone(engine.classify(None, "up", 0, 1))
+
+    def test_special_directions(self):
+        fomc = self.by_id["fomc"]
+        self.assertIn(fomc["direction"], ("개선", "유지", "악화"))
+        claims = self.by_id["claims"]
+        if claims["direction"] != "미확인":
+            self.assertIn("전년 대비", claims["directionBasis"])
+        series, _ = engine.credit_series(INPUTS["credit"], "claims")
+        self.assertIsNone(engine.claims_yoy(series, 2))
+
+    def test_group_direction_conflict_and_proxy(self):
+        rows = [{"role": "대표", "environment": "부정", "direction": "개선", "speed": "개선 가속", "impact": "비우호", "id": "a", "asOf": None},
+                {"role": "대표", "environment": "부정", "direction": "악화", "speed": "악화 둔화", "impact": "비우호", "id": "b", "asOf": None}]
+        s = engine.summarize(rows)
+        self.assertEqual((s["environment"], s["direction"], s["directionConflict"], s["speed"]), ("부정", "유지", True, "미확인"))
+        rows = [{"role": "대표", "environment": "부정", "direction": "미확인", "speed": "미확인", "impact": "비우호", "id": "a", "asOf": None},
+                {"role": "보조", "environment": "미확인", "direction": "개선", "speed": "개선 둔화", "impact": "중립", "id": "c", "asOf": None}]
+        s = engine.summarize(rows)
+        self.assertEqual((s["direction"], s["directionProxy"], s["leading"], s["speed"]), ("개선", True, True, "개선 둔화"))
+        self.assertEqual(engine.combine_level(["긍정", "부정"]), ("중립", True))
+        self.assertEqual(engine.combine_level(["미확인"]), ("미확인", False))
+
+
+class Causes(unittest.TestCase):
+    def setUp(self):
+        self.result = engine.evaluate(INPUTS, RULES, TODAY)
+
+    def test_eight_causes_traceable(self):
+        causes = self.result["causes"]
+        self.assertEqual([c["label"] for c in causes], ["인플레이션", "통화정책 및 긴축", "경기 둔화", "고용 악화", "유동성 부족",
+                                                        "신용 및 기업 자금조달 부담", "금융시장 위험", "밸류에이션 부담"])
+        for c in causes:
+            self.assertIn(c["status"], ("해당", "해당 없음", "원인 미확인"))
+            if c["status"] == "해당":
+                self.assertIn(c["resolution"], ("일부 해소", "미해소", "악화", "미확인"))
+                self.assertTrue(c["evidence"] or c["checks"], c["id"])
+                self.assertTrue(all(e["asOf"] for e in c["evidence"]), c["id"])
+            elif c["status"] == "원인 미확인":
+                self.assertIsNone(c["resolution"])
+
+    def test_resolution_rules(self):
+        def run_case(directions, stress=False, prior=None, env="부정"):
+            ind = [{"id": f"x{n}", "label": "x", "group": "소비자물가", "role": "대표", "environment": env, "direction": d,
+                    "basis": "b", "asOf": "2026-12-01"} for n, d in enumerate(directions)]
+            groups = {g: {"representatives": [i["id"] for i in ind] if g == "소비자물가" else []} for g in RULES["groups"]}
+            checks = [{"id": "inflation-jobs-policy", "title": "t", "status": "동반 악화", "text": "", "stress": stress}]
+            causes = engine.find_causes(ind, groups, checks, RULES, "하락", prior)
+            return next(c for c in causes if c["id"] == "inflation")
+        self.assertEqual(run_case(["개선"])["resolution"], "일부 해소")
+        self.assertEqual(run_case(["개선", "유지"])["resolution"], "미해소")
+        self.assertEqual(run_case(["악화"])["resolution"], "악화")
+        self.assertEqual(run_case(["악화", "개선"])["resolution"], "미해소")
+        self.assertEqual(run_case(["미확인"])["resolution"], "미확인")
+        self.assertEqual(run_case(["중립"], env="중립", prior=["inflation"])["resolution"], "해소")
+        self.assertEqual(run_case(["유지"], env="중립")["status"], "해당 없음")
+        self.assertEqual(run_case(["유지"], env="미확인")["status"], "원인 미확인")
+        self.assertEqual(run_case(["개선"])["role"], "하락 원인")
+
+
+class Separation(unittest.TestCase):
+    def areas(self, **override):
+        base = {a: {"environment": "중립", "direction": "유지"} for a in RULES["areas"]}
+        for name, (env, d) in override.items():
+            base[name.replace("_", " ")] = {"environment": env, "direction": d}
+        return base
+
+    def test_environment_and_direction(self):
+        sep = engine.separate(self.areas(경기=("긍정", "개선"), 고용=("긍정", "유지")), [], [], RULES, "하락", "")
+        self.assertEqual((sep["environment"], sep["direction"]), ("우호", "개선"))
+        self.assertEqual([d["id"] for d in sep["divergences"]], ["macro-up-price-down"])
+        areas = self.areas(경기=("긍정", "개선"))
+        areas["신용 및 기업 자금조달"] = {"environment": "부정", "direction": "악화"}
+        sep = engine.separate(areas, [], [{"status": "해당", "resolution": "악화", "label": "신용"}], RULES, "반등", "")
+        self.assertEqual((sep["environment"], sep["direction"]), ("비우호", "악화"))
+        self.assertEqual([d["id"] for d in sep["divergences"]], ["macro-down-price-up"])
+        sep = engine.separate(areas, [], [{"status": "해당", "resolution": "일부 해소", "label": "신용"}], RULES, "횡보", "")
+        self.assertEqual(sep["direction"], "개선")  # 엇갈리지만 원인이 모두 해소 중
+        sep = engine.separate(self.areas(), [], [], RULES, "횡보", "")
+        self.assertEqual((sep["environment"], sep["direction"]), ("중립", "유지"))
+
+    def test_current_result_consistent(self):
+        result = engine.evaluate(INPUTS, RULES, TODAY)
+        sep = result["separation"]
+        self.assertIn(sep["environment"], ("우호", "중립", "비우호", "미확인"))
+        self.assertIn(sep["direction"], ("개선", "유지", "악화", "미확인"))
+        self.assertIn(sep["trend"], ("상승", "반등", "횡보", "하락", "미확인"))
+        self.assertIn(result["phase"]["state"], RULES["phase"]["states"])
+
+
+class Comment(unittest.TestCase):
+    def test_comment_from_result(self):
+        result = engine.evaluate(INPUTS, RULES, TODAY)
+        keys = [c["key"] for c in result["comment"]]
+        self.assertEqual(keys, ["phase", "causes", "resolution", "turns", "rebound", "trend", "invalidation"])
+        self.assertTrue(result["comment"][0]["text"].startswith(result["phase"]["state"]))
+        for c in result["comment"]:
+            self.assertTrue(c["text"])
+            for ref in c["refs"]:
+                self.assertIn(ref["id"], {i["id"] for i in result["indicators"]})
+        self.assertNotRegex(json.dumps(result["comment"], ensure_ascii=False), r"확률\s*\d|점수")
 
 
 class CrossChecks(unittest.TestCase):
@@ -224,11 +390,11 @@ class Storage(unittest.TestCase):
 
     def test_week_compare_and_previous_phase(self):
         folder = self.tmp / "us-engine"
-        week_ago = {"date": "2026-12-06", "phase": "하락 둔화 및 바닥 탐색",
+        week_ago = {"date": "2026-12-06", "phase": "하락 둔화",
                     "areas": {a: "중립" for a in RULES["areas"]}, "coverage": 90, "ruleVersion": RULES["ruleVersion"]}
         run.dump(folder / "index.json", {"schemaVersion": 1, "entries": [week_ago]})
         result, _, _ = run.judge_today(self.tmp, RULES, datetime(2026, 12, 13, 1, 0, tzinfo=timezone.utc))
-        self.assertEqual(result["phase"]["previous"], "하락 둔화 및 바닥 탐색")
+        self.assertEqual(result["phase"]["previous"], "하락 둔화")
         self.assertEqual(result["changes"]["week"]["date"], "2026-12-06")
         self.assertIn("→", result["changes"]["week"]["text"])
         self.assertIsNone(result["changes"]["month"]["date"])

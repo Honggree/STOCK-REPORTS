@@ -59,9 +59,26 @@ def input_stamp(root, inputs):
 
 
 def summary_of(result):
+    sep = result["separation"]
     return {"date": result["asOf"], "phase": result["phase"]["state"],
-            "areas": {a: v["state"] for a, v in result["areas"].items()},
+            "environment": sep["environment"], "direction": sep["direction"], "trend": sep["trend"],
+            "areas": {a: v["environment"] for a, v in result["areas"].items()},
+            "causes": {c["id"]: c["resolution"] for c in result["causes"] if c["status"] == "해당"},
             "coverage": result["coverage"]["ratio"], "ruleVersion": result["ruleVersion"]}
+
+
+def context_of(root, index, asof, rule_version):
+    """저장 판단에서 최근 30일 원인과 1주 전 지표 방향(같은 규칙 버전만)."""
+    entries = [e for e in (index or {}).get("entries") or [] if e["date"] < asof.isoformat() and e.get("ruleVersion") == rule_version]
+    recent = [e for e in entries if date.fromisoformat(e["date"]) >= asof - timedelta(days=30)]
+    prior = sorted({c for e in recent for c in (e.get("causes") or {})})
+    week = past_entry({"entries": entries}, asof, 7, 7)
+    past = None
+    if week:
+        data = load(root / "us-engine" / "history" / f"{week['date']}.json")
+        if data:
+            past = {"date": week["date"], "directions": {i["id"]: i.get("direction") for i in data.get("indicators") or []}}
+    return {"priorCauses": prior, "past": past}
 
 
 def past_entry(index, asof, days, slack):
@@ -89,11 +106,14 @@ def judge_today(root, rules, now):
     asof = now.astimezone(KST).date()
     inputs = load_inputs(root)
     index = load(root / "us-engine" / "index.json") or {"schemaVersion": 1, "entries": []}
-    result = engine.evaluate(inputs, rules, asof, previous_phase(index, asof))
+    result = engine.evaluate(inputs, rules, asof, previous_phase(index, asof),
+                             context_of(root, index, asof, rules["ruleVersion"]))
     current = summary_of(result)
+    same = {"entries": [e for e in index.get("entries") or [] if e.get("ruleVersion") == rules["ruleVersion"]]}
     result["changes"] = {
-        "week": engine.compare(current, past_entry(index, asof, 7, 7), "전주"),
-        "month": engine.compare(current, past_entry(index, asof, 30, 15), "전월"),
+        "week": engine.compare(current, past_entry(same, asof, 7, 7), "전주"),
+        "month": engine.compare(current, past_entry(same, asof, 30, 15), "전월"),
+        "note": "같은 규칙 버전의 저장 판단끼리만 비교",
     }
     result["judgedAt"] = now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     result["inputs"] = input_stamp(root, inputs)
@@ -124,10 +144,13 @@ def validate(root, rules):
     days = [e.get("date") for e in index["entries"]]
     if days != sorted(set(days)):
         errors.append("index 날짜 순서·중복")
+    old_states = states | {"하락 둔화 및 바닥 탐색"}  # 규칙 2026-12-14.1 기록 허용
+    old_areas = set(engine.AREA_STATES) | {"우호", "비우호", "판단 유보"}
     for e in index["entries"]:
-        if e.get("phase") not in states:
+        current = e.get("ruleVersion") == rules["ruleVersion"]
+        if e.get("phase") not in (states if current else old_states):
             errors.append(f"{e.get('date')}: 국면 값")
-        if set((e.get("areas") or {})) != set(rules["areas"]) or not set(e["areas"].values()) <= set(engine.AREA_STATES):
+        if set((e.get("areas") or {})) != set(rules["areas"]) or not set(e["areas"].values()) <= (set(engine.AREA_STATES) if current else old_areas):
             errors.append(f"{e.get('date')}: 영역")
         if not (folder / "history" / f"{e['date']}.json").exists():
             errors.append(f"{e['date']}: history 파일 없음")
@@ -136,7 +159,7 @@ def validate(root, rules):
         if not data or not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", path.name) or data.get("asOf") != path.stem:
             errors.append(f"{path.name}: 파일명과 asOf 불일치")
             continue
-        if data.get("phase", {}).get("state") not in states:
+        if data.get("phase", {}).get("state") not in (states if data.get("ruleVersion") == rules["ruleVersion"] else old_states):
             errors.append(f"{path.name}: 국면 값")
         if len(data.get("indicators") or []) != len(rules["indicators"]):
             errors.append(f"{path.name}: 지표 수")
@@ -156,21 +179,27 @@ def backtest(root, rules, start, end):
         if day.weekday() < 5:
             view = engine.as_of_view(inputs, day, rules)
             result = engine.evaluate(view, rules, day, previous)
-            rows.append((day.isoformat(), result["phase"]["state"], result["phase"]["momentum"]["label"],
-                         result["coverage"]["representativeRatio"], "·".join(f"{a[:2]}{v['state'][0]}" for a, v in result["areas"].items())))
+            sep = result["separation"]
+            rows.append((day.isoformat(), result["phase"]["state"], f"A {sep['environment']}·B {sep['direction']}·C {sep['trend']}",
+                         result["phase"]["momentum"]["label"], result["coverage"]["representativeRatio"],
+                         "·".join(f"{a[:2]}{v['environment'][0]}{v['direction'][0]}" for a, v in result["areas"].items())))
             previous = result["phase"]["state"]
         day += timedelta(days=1)
     return rows
 
 
 def describe(result):
-    p = result["phase"]
+    p, sep = result["phase"], result["separation"]
     lines = [f"판단 기준일 {result['asOf']} · 국면 {p['state']}" + (f" ({p['rebound']})" if p["rebound"] else ""),
              "  근거: " + " / ".join(p["reasons"]),
-             f"  모멘텀: {p['momentum']['label']} · {p['momentum'].get('note', '')}",
-             "  영역: " + " · ".join(f"{a} {v['state']}{'(상충)' if v['conflicted'] else ''}" for a, v in result["areas"].items()),
-             f"  상충 {len(result['conflicts'])}건 · 긍정 {len(result['positives'])} · 부정 {len(result['negatives'])}",
-             f"  충족률 {result['coverage']['ratio']}% (대표 {result['coverage']['representativeRatio']}%)"]
+             f"  A 환경 {sep['environment']} ({sep['environmentReason']})",
+             f"  B 방향 {sep['direction']} ({sep['directionReason']})",
+             f"  C 주가 {sep['trend']} ({sep['trendReason']}) · 모멘텀 {p['momentum']['label']} · {p['momentum'].get('note', '')}",
+             "  영역: " + " · ".join(f"{a} {v['environment']}/{v['direction']}/{v['speed']}" for a, v in result["areas"].items()),
+             "  원인: " + " · ".join(f"{c['label']} {c['status']}" + (f"({c['resolution']})" if c["resolution"] else "") for c in result["causes"]),
+             f"  괴리: {[d['label'] for d in sep['divergences']]} · 선행 후보: {[x['label'] for x in result['leading']['indicators']]}",
+             f"  상충 {len(result['conflicts'])}건 · 충족률 {result['coverage']['ratio']}% (대표 {result['coverage']['representativeRatio']}%)"]
+    lines += [f"  [{c['title']}] {c['text']}" for c in result["comment"]]
     if "changes" in result:
         lines.append(f"  전주: {result['changes']['week']['text']} / 전월: {result['changes']['month']['text']}")
     return "\n".join(lines)

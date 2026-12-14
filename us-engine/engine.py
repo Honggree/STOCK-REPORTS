@@ -19,11 +19,9 @@ import math
 import re
 from datetime import date, datetime, timedelta, timezone
 
-UP_FAMILY = ("상승 가속", "상승 둔화", "상승 추세 전환")
-RECOVERY = ("반등 초기", "하락 둔화 및 바닥 탐색", "상승 추세 전환")
 PRECISION = {"bp": 0, "pct": 1, "pt": 1, "pp": 1, "k": 0}
 CHANGE_UNIT = {"bp": "bp", "pct": "%", "pt": "pt", "pp": "%p", "k": "천 명"}
-AREA_STATES = ("우호", "중립", "비우호", "판단 유보")
+AREA_STATES = ("긍정", "중립", "부정", "미확인")
 IMPACTS = ("우호", "중립", "비우호", "혼재", "미확인")
 
 
@@ -306,6 +304,18 @@ def oil_gap(points, p):
     return (points[-1][1] / (sum(recent) / len(recent)) - 1) * 100
 
 
+def claims_yoy(claims, end):
+    """end 주까지 4주 평균의 전년 같은 4주 대비 변화율(%) · 화면 점검표와 같은 방식(364일 ±3일)."""
+    if end < 3:
+        return None
+    avg = lambda part: sum(x[1] for x in part) / len(part)
+    target = epoch(claims[end][0]) - 364 * 86400
+    index = next((i for i, x in enumerate(claims[:end]) if abs(epoch(x[0]) - target) <= 3 * 86400), -1)
+    if index < 3:
+        return None
+    return (avg(claims[end - 3:end + 1]) / avg(claims[index - 3:index + 1]) - 1) * 100
+
+
 def rule_impact(name, inputs, p):
     """(판정, 근거). 판정은 우호·비우호·혼재·중립·미확인."""
     credit, macro = inputs.get("credit") or {}, inputs.get("macro") or {}
@@ -342,13 +352,10 @@ def rule_impact(name, inputs, p):
         claims, _ = credit_series(credit, "claims")
         if len(claims) < p["minWeeks"]:
             return "미확인", f"주간 청구 {p['minWeeks']}주치 없음(전년 비교 불가)"
-        avg = lambda part: sum(x[1] for x in part) / len(part)
-        recent = avg(claims[-4:])
-        target = epoch(claims[-1][0]) - 364 * 86400
-        index = next((i for i, x in enumerate(claims) if abs(epoch(x[0]) - target) <= 3 * 86400), -1)
-        if index < 3:
+        yoy = claims_yoy(claims, len(claims) - 1)
+        if yoy is None:
             return "미확인", "전년 같은 4주 자료 없음"
-        yoy = (recent / avg(claims[index - 3:index + 1]) - 1) * 100
+        recent = sum(x[1] for x in claims[-4:]) / 4
         impact = "비우호" if yoy >= p["burdenYoY"] else "우호" if yoy <= p["supportYoY"] else "중립"
         return impact, f"4주 평균 {recent:,.0f}건 · 전년 같은 4주 대비 {signed(yoy)}%"
     if name in ("ism", "ismPrices"):
@@ -472,10 +479,13 @@ def analyze_indicator(ind, inputs, rules, asof):
     out["area"] = rules["groups"][ind["group"]]["area"]
     if ind.get("caveat"):
         out["caveat"] = ind["caveat"]
+    unknown = {"environment": "미확인", "environmentReason": "자료 부족", "direction": "미확인", "directionReason": "자료 부족",
+               "directionBasis": None, "speed": "미확인", "speedReason": "자료 부족", "leading": False, "turn": None}
     if obs.get("unconnected"):
         return {**out, "status": "미연결", "current": None, "asOf": None, "source": None, "level": None, "changes": [],
-                "changeNote": None, "direction": "미확인", "speed": "미확인", "impact": "미확인", "impactBasis": None,
-                "basis": obs["unconnected"], "effective": "미확인"}
+                "changeNote": None, "move": "미확인", "pace": "미확인", "impact": "미확인", "impactBasis": None,
+                "basis": obs["unconnected"], "effective": "미확인", **unknown,
+                "environmentReason": "미연결", "directionReason": "미연결", "speedReason": "미연결"}
     changes, change_note = window_changes(ind, points, rules)
     kind = ind.get("change")
     out.update({
@@ -485,14 +495,14 @@ def analyze_indicator(ind, inputs, rules, asof):
         "level": level_of(points, ind) if points else None,
         "changes": changes,
         "changeNote": change_note,
-        "direction": direction_of(changes, cfg, kind) if kind else "미확인",
+        "move": direction_of(changes, cfg, kind) if kind else "미확인",
     })
-    out["speed"], out["speedText"] = speed_of(changes, cfg, kind) if kind else ("미확인", "")
+    out["pace"], out["speedText"] = speed_of(changes, cfg, kind) if kind else ("미확인", "")
     if ind.get("snapshotChange") and changes and changes[0].get("change") is not None:
         value = round(changes[0]["change"], PRECISION[ind["snapshotChange"]["change"]])
-        out["direction"] = "상승" if value > 0 else "하락" if value < 0 else "보합"
+        out["move"] = "상승" if value > 0 else "하락" if value < 0 else "보합"
     if not points:
-        out.update({"status": "미확인", "impact": "미확인", "impactBasis": None, "basis": "자료 없음 또는 형식 오류", "effective": "미확인"})
+        out.update({"status": "미확인", "impact": "미확인", "impactBasis": None, "basis": "자료 없음 또는 형식 오류", "effective": "미확인", **unknown})
         return out
     age = (asof - to_day(points[-1][0])).days
     out["ageDays"] = age
@@ -501,7 +511,7 @@ def analyze_indicator(ind, inputs, rules, asof):
         impact, basis = rule_impact(ind["rule"], inputs, rules["rules"][ind["rule"]])
         out.update({"impact": impact, "impactBasis": "규칙", "basis": f"{basis} — {rules['rules'][ind['rule']]['text']}"})
     else:
-        good, direction = ind.get("good"), out["direction"]
+        good, direction = ind.get("good"), out["move"]
         if good and direction in ("상승", "하락"):
             impact = "우호" if (direction == "상승") == (good == "up") else "비우호"
             basis = f"{cfg['directionWindow'] if cfg else ''} 방향 {direction} · {'낮을수록' if good == 'down' else '높을수록'} 주식에 우호(보조 지표 · 영역 판단 미반영)"
@@ -512,7 +522,102 @@ def analyze_indicator(ind, inputs, rules, asof):
     if out["status"] == "오래됨":
         out["basis"] += f" · 마지막 관측 {age}일 전(기준 {ind['staleDays']}일)이라 판정에 쓰지 않음"
     out["effective"] = out["impact"] if out["status"] == "정상" and ind["role"] == "대표" and ind.get("rule") else "미확인"
+    assess(ind, out, points, changes, cfg, rules, inputs)
     return out
+
+
+# ── 2-2. 현재 환경·최근 방향·변화 속도 분리 ─────────────────────────────────
+
+LEVEL_OF_IMPACT = {"우호": "긍정", "비우호": "부정", "중립": "중립", "혼재": "중립"}
+
+
+def classify(change, good, band, prec):
+    if change is None:
+        return None
+    if abs(change) < band or round(change, prec) == 0:
+        return "유지"
+    return "개선" if (change < 0) == (good == "down") else "악화"
+
+
+def assess(ind, out, points, changes, cfg, rules, inputs):
+    """out에 environment·direction·speed·leading·turn을 채운다. 이유(…Reason)로 자료 부족과 기준 없음을 구분."""
+    spec = rules["assessment"]
+    stale = out["status"] != "정상"
+    # 현재 환경
+    if stale:
+        out["environment"], out["environmentReason"] = "미확인", f"자료 {out['status']}"
+    elif ind.get("rule") and ind["role"] == "대표":
+        level = LEVEL_OF_IMPACT.get(out["impact"])
+        out["environment"] = level or "미확인"
+        out["environmentReason"] = ("승인 점검표 판정" + (" · 혼재" if out["impact"] == "혼재" else "")) if level else "자료 부족"
+    else:
+        out["environment"], out["environmentReason"] = "미확인", "수준 기준 없음(보조 지표)"
+    # 최근 방향
+    mode = spec["modes"].get(ind["id"], {})
+    band_info = spec["bands"].get(ind["id"], {})
+    band, kind = band_info.get("band", 0), ind.get("change")
+    prec = PRECISION.get(kind, 1)
+    extra = ind.get("_extra") or {}
+    out["directionBasis"], out["speed"], out["speedReason"] = None, "미확인", "방향이 개선·악화가 아님"
+    if stale:
+        out["direction"], out["directionReason"] = "미확인", f"자료 {out['status']}"
+    elif mode.get("mode") == "action":
+        action = extra.get("action")
+        out["direction"] = {"raise": "악화", "cut": "개선"}.get(action, "유지")
+        out["directionReason"] = mode["text"]
+        out["directionBasis"] = {"raise": "인상", "cut": "인하"}.get(action, "동결")
+    elif mode.get("mode") == "previous":
+        prev, cur = extra.get(mode["field"]), points[-1][1]
+        if finite(prev):
+            out["direction"] = classify(cur - prev, mode["good"], 0, 1)
+            out["directionReason"] = mode["text"]
+            out["directionBasis"] = f"{extra.get(mode['dateField'])} {prev:g} → {cur:g}"
+        else:
+            out["direction"], out["directionReason"] = "미확인", "직전 확인값 없음"
+    elif mode.get("mode") == "yoy":
+        claims, _ = credit_series((inputs.get("credit") or {}), "claims")
+        now, before = (claims_yoy(claims, len(claims) - 1), claims_yoy(claims, len(claims) - 5)) if len(claims) > 8 else (None, None)
+        if now is None or before is None:
+            out["direction"], out["directionReason"] = "미확인", "전년 대비 비교 자료 부족(4주 전 기준)"
+        else:
+            out["direction"] = classify(now - before, "down", 0, 1)
+            out["directionReason"] = mode["text"]
+            out["directionBasis"] = f"전년 대비 {signed(before)}% → {signed(now)}%(4주 전 → 최근)"
+    elif not ind.get("good"):
+        out["direction"], out["directionReason"] = "미확인", "방향 해석 기준 없음(교차 검증용)"
+    elif not changes:
+        out["direction"], out["directionReason"] = "미확인", "하루 값 · 기간 변화 없음"
+    else:
+        window = ind["snapshotChange"]["window"] if ind.get("snapshotChange") else cfg["directionWindow"]
+        found = next((c for c in changes if c["window"] == window), None)
+        if not found or found.get("change") is None:
+            out["direction"], out["directionReason"] = "미확인", f"{window} 비교 자료 부족"
+        else:
+            unit = CHANGE_UNIT.get(ind["snapshotChange"]["change"] if ind.get("snapshotChange") else kind, "")
+            out["direction"] = classify(found["change"], ind["good"], band, prec if not ind.get("snapshotChange") else 0)
+            out["directionReason"] = band_info.get("source") or "표시 정밀도 기준(별도 임계값 없음)"
+            out["directionBasis"] = f"{window} {signed(found['change'], 2 if unit in ('%', 'pt', '%p') else 0)}{unit}"
+            # 변화 속도 · 새로 바뀐 방향
+            if out["direction"] in ("개선", "악화") and cfg and not ind.get("snapshotChange"):
+                pace = out["pace"]
+                if pace == "가속":
+                    out["speed"] = f"{out['direction']} 가속"
+                elif pace in ("둔화", "방향 전환"):
+                    out["speed"] = f"{out['direction']} 둔화"
+                out["speedReason"] = out.get("speedText") or ""
+            if cfg and not ind.get("snapshotChange"):
+                short, long_ = cfg["speedPair"][0], cfg["directionWindow"]
+                spans = dict(zip(cfg["labels"], cfg.get("days") or cfg.get("months")))
+                sc = next((c.get("change") for c in changes if c["window"] == short), None)
+                if short != long_ and sc is not None:
+                    recent = classify(sc, ind["good"], band * spans[short] / spans[long_], prec)
+                    out["shortDirection"] = recent
+                    if recent == "개선" and out["direction"] in ("악화", "유지"):
+                        out["turn"] = "새로 개선"
+                    elif recent == "악화" and out["direction"] in ("개선", "유지"):
+                        out["turn"] = "새로 악화"
+    out.setdefault("turn", None)
+    out["leading"] = out["environment"] == "부정" and out["direction"] == "개선"
 
 
 # ── 4. 그룹·영역 묶기(중복 지표는 그룹 단위로 한 번) ─────────────────────────
@@ -527,6 +632,51 @@ def combine(states):
     return ("우호" if pos else "비우호" if neg else "중립"), False
 
 
+def combine_level(levels):
+    known = [s for s in levels if s in ("긍정", "중립", "부정")]
+    if not known:
+        return "미확인", False
+    pos, neg = "긍정" in known, "부정" in known
+    if pos and neg:
+        return "중립", True
+    return ("긍정" if pos else "부정" if neg else "중립"), False
+
+
+def combine_direction(directions):
+    known = [s for s in directions if s in ("개선", "유지", "악화")]
+    if not known:
+        return "미확인", False
+    up, down = "개선" in known, "악화" in known
+    if up and down:
+        return "유지", True
+    return ("개선" if up else "악화" if down else "유지"), False
+
+
+def combine_speed(speeds, direction):
+    if direction not in ("개선", "악화"):
+        return "미확인"
+    same = {s for s in speeds if s.startswith(direction)}
+    return same.pop() if len(same) == 1 else "미확인"
+
+
+def summarize(members):
+    """대표 지표 묶음의 환경·방향·속도. 대표 방향이 모두 미확인이면 보조 지표 방향으로 대리."""
+    reps = [r for r in members if r["role"] == "대표"]
+    level, level_conflict = combine_level([r["environment"] for r in reps])
+    if any(r["impact"] == "혼재" and r["environment"] == "중립" for r in reps) and level != "미확인":
+        level, level_conflict = "중립", True  # 지표 내부 혼재는 긍정·부정이 함께 있는 것으로 본다
+    pool, proxy = reps, False
+    if all(r["direction"] == "미확인" for r in reps):
+        aux = [r for r in members if r["role"] != "대표" and r["direction"] != "미확인"]
+        if aux:
+            pool, proxy = aux, True
+    direction, dir_conflict = combine_direction([r["direction"] for r in pool])
+    speed = combine_speed([r["speed"] for r in pool if r["direction"] == direction], direction)
+    used = [{"id": r["id"], "asOf": r.get("asOf"), "environment": r["environment"], "direction": r["direction"]} for r in reps + (pool if proxy else [])]
+    return {"environment": level, "environmentConflict": level_conflict, "direction": direction, "directionConflict": dir_conflict,
+            "directionProxy": proxy, "speed": speed, "leading": level == "부정" and direction == "개선", "used": used}
+
+
 def aggregate(results, rules):
     groups = {}
     for name, meta in rules["groups"].items():
@@ -535,13 +685,20 @@ def aggregate(results, rules):
         state, conflicted = combine([r["effective"] for r in reps])
         groups[name] = {"area": meta["area"], "state": state, "conflicted": conflicted,
                         "representatives": [r["id"] for r in reps], "auxiliary": [r["id"] for r in members if r["role"] != "대표"],
-                        "note": meta.get("note")}
+                        "note": meta.get("note"), **summarize(members)}
     areas = {}
     for area in rules["areas"]:
         mine = {n: g for n, g in groups.items() if g["area"] == area}
         state, conflicted = combine([g["state"] for g in mine.values()])
+        level, level_conflict = combine_level([g["environment"] for g in mine.values()])
+        direction, dir_conflict = combine_direction([g["direction"] for g in mine.values()])
         areas[area] = {"state": state, "conflicted": conflicted or any(g["conflicted"] for g in mine.values()),
-                       "groups": list(mine)}
+                       "groups": list(mine),
+                       "environment": level, "environmentConflict": level_conflict or any(g["environmentConflict"] for g in mine.values()),
+                       "direction": direction, "directionConflict": dir_conflict or any(g["directionConflict"] for g in mine.values()),
+                       "speed": combine_speed([g["speed"] for g in mine.values() if g["direction"] == direction], direction),
+                       "leading": level == "부정" and direction == "개선",
+                       "used": [u for g in mine.values() for u in g["used"]]}
     return groups, areas
 
 
@@ -711,14 +868,14 @@ def momentum(I):
             return None
         d1m = "상승" if round(month, 1) > 0 else "하락" if round(month, 1) < 0 else "보합"
         d1w = "상승" if round(week, 1) > 0 else "하락" if round(week, 1) < 0 else "보합"
-        speed = ind["speed"]
+        speed = ind["pace"]
         if d1m == "상승":
             label = "상승 둔화" if d1w == "하락" or speed == "둔화" else "상승 가속" if speed == "가속" and d1w == "상승" else "상승 유지"
         elif d1m == "하락":
             label = "하락 둔화" if d1w == "상승" or speed == "둔화" else "하락 가속" if speed == "가속" and d1w == "하락" else "하락 유지"
         else:
             label = "보합"
-        return {"label": label, "source": ind["id"], "week": week, "month": month, "speedText": ind.get("speedText", "")}
+        return {"label": label, "source": ind["id"], "week": week, "month": month, "asOf": ind["asOf"], "speedText": ind.get("speedText", "")}
     found = from_indicator(I["sp500"])
     if found:
         found["note"] = "S&P 500 수기 기록 기준"
@@ -730,89 +887,203 @@ def momentum(I):
     return {"label": "미확인", "source": None, "note": "S&P 500 기록·나스닥 모두 1주·1개월 비교 불가"}
 
 
-def tri(value):
-    return None if value is None else bool(value)
-
-
-def build_flags(I, A, G, checks, mom, previous):
+def ma_position(I):
+    """S&P 500 50·200일선 위치(수기). 주가 추세 확인에만 쓴다."""
     sp = I["sp500"]
     extra = sp.get("_position") or {}
-    fresh = sp["status"] == "정상" and isinstance(extra.get("below50"), bool) and isinstance(extra.get("below200"), bool)
-    credit, risk = A["신용 및 기업 자금조달"]["state"], A["금융시장 위험"]["state"]
-    growth, jobs = A["경기"]["state"], A["고용"]["state"]
-    known = lambda s: s != "판단 유보"
-    stress_sources = []
-    if credit == "비우호":
-        stress_sources.append("신용 및 기업 자금조달 비우호")
-    if risk == "비우호":
-        stress_sources.append("금융시장 위험 비우호")
-    if growth == "비우호" and jobs == "비우호":
-        stress_sources.append("경기·고용 함께 비우호")
-    stress_sources += [f"교차 검증: {c['title']}" for c in checks if c["stress"]]
-    macro_known = known(credit) and known(risk) and (known(growth) or known(jobs))
-    support = (credit != "비우호" and "우호" in (growth, jobs) and not (growth == "비우호" and jobs == "비우호")) if known(credit) and (known(growth) or known(jobs)) else None
-    stress = bool(stress_sources) if macro_known or stress_sources else None
-    m = mom["label"]
-    flags = {
-        "above50": (not extra["below50"]) if fresh else None,
-        "above200": (not extra["below200"]) if fresh else None,
-        "below50": extra["below50"] if fresh else None,
-        "below200": extra["below200"] if fresh else None,
-        "creditNotBad": (credit != "비우호") if known(credit) else None,
-        "riskNotBad": (risk != "비우호") if known(risk) else None,
-        "growthOrJobsGood": ("우호" in (growth, jobs)) if known(growth) or known(jobs) else None,
-        "macroSupport": support,
-        "stress": stress,
-        "noStress": None if stress is None else not stress,
-        "policyNotBad": (A["통화정책"]["state"] != "비우호" and A["유동성"]["state"] != "비우호")
-                        if known(A["통화정책"]["state"]) and known(A["유동성"]["state"]) else None,
-        "momUp": None if m == "미확인" else m.startswith("상승"),
-        "momDown": None if m == "미확인" else m.startswith("하락"),
-        "momAccelDown": None if m == "미확인" else m == "하락 가속",
-        "momAccelUp": None if m == "미확인" else m == "상승 가속",
-        "momImproving": None if m == "미확인" else m not in ("하락 가속", "하락 유지"),
-        "prevRecovery": None if previous is None else previous in RECOVERY,
-    }
-    return flags, stress_sources
+    if sp["status"] != "정상" or not isinstance(extra.get("below50"), bool) or not isinstance(extra.get("below200"), bool):
+        return {"above50": None, "above200": None, "maDay": None, "asOf": None}
+    return {"above50": not extra["below50"], "above200": not extra["below200"], "maDay": extra.get("maDay"), "asOf": sp["asOf"]}
 
 
-def decide_phase(flags, mom_label, previous):
-    """국면 결정(순수 함수). 반환: (국면, 근거 목록, 반등 성격)."""
-    missing = [name for name, key in (("S&P 500 50일·200일선 위치", "above50"), ("신용 영역", "creditNotBad"),
-                                      ("금융시장 위험 영역", "riskNotBad"), ("경기·고용 영역", "growthOrJobsGood"))
-               if flags.get(key) is None]
-    if mom_label == "미확인":
-        missing.append("가격 모멘텀")
+def price_trend(mom, ma):
+    """C 주가 추세: 상승·반등·횡보·하락·미확인. 1개월 방향이 1차, 이평은 상승/반등·하락/횡보 구분에만."""
+    if mom["label"] == "미확인":
+        return "미확인", "가격 모멘텀 없음"
+    month = round(mom["month"], 1)
+    if month > 0:
+        if ma["above50"] and ma["above200"]:
+            return "상승", "1개월 상승 · 50·200일선 위"
+        return "반등", "1개월 상승 · " + ("이평 위치 미확인" if ma["above50"] is None else "50·200일선 중 아래 있음")
+    if month < 0:
+        if ma["above50"]:
+            return "횡보", "1개월 하락이지만 50일선 위"
+        return "하락", "1개월 하락 · " + ("이평 위치 미확인" if ma["above50"] is None else "50일선 아래")
+    return "횡보", "1개월 보합"
+
+
+def find_causes(results, groups, checks, rules, trend, prior_causes):
+    """시장 부담(하락) 원인 8종과 해소 상태."""
+    I = {r["id"]: r for r in results}
+    C = {c["id"]: c for c in checks}
+    out = []
+    for item in rules["causes"]["items"]:
+        reps = [I[i] for g in item["groups"] for i in groups[g]["representatives"]]
+        known = [r for r in reps if r["environment"] != "미확인"]
+        negative = [r for r in reps if r["environment"] == "부정"]
+        stress = [C[c] for c in item["checks"] if c in C and C[c]["stress"]]
+        status = "해당" if negative or stress else "해당 없음" if known else "원인 미확인"
+        resolution = why = None
+        if status == "해당":
+            dirs = [r["direction"] for r in negative]
+            if not negative:
+                resolution, why = "미해소", "부정 지표는 없지만 교차 검증 스트레스 지속"
+            elif all(d == "미확인" for d in dirs):
+                resolution, why = "미확인", "부정 지표의 최근 방향 자료 없음"
+            elif "악화" in dirs and "개선" in dirs:
+                resolution, why = "미해소", "부정 지표 방향 엇갈림"
+            elif "악화" in dirs:
+                resolution, why = "악화", "부정 지표가 더 나빠지는 중"
+            elif all(d == "개선" for d in dirs if d != "미확인"):
+                resolution, why = (("미해소", "방향은 개선이나 교차 검증 스트레스 지속") if stress
+                                   else ("일부 해소", "부정 지표가 개선 중(환경은 아직 부정)"))
+            else:
+                resolution, why = "미해소", "부정 지표 방향 유지"
+        elif status == "해당 없음" and item["id"] in (prior_causes or []):
+            resolution, why = "해소", "최근 30일 저장 판단에서 원인이었으나 지금은 부정 지표·스트레스 없음"
+        out.append({
+            "id": item["id"], "label": item["label"], "status": status,
+            "role": ("하락 원인" if trend == "하락" else "부담 요인") if status == "해당" else None,
+            "resolution": resolution, "resolutionReason": why,
+            "evidence": [{"id": r["id"], "label": r["label"], "environment": r["environment"], "direction": r["direction"],
+                          "directionBasis": r.get("directionBasis"), "basis": r["basis"].split(" — ")[0], "asOf": r["asOf"]} for r in negative],
+            "checks": [{"id": c["id"], "title": c["title"], "status": c["status"], "text": c["text"]} for c in stress],
+            "indicators": [{"id": r["id"], "asOf": r["asOf"], "environment": r["environment"], "direction": r["direction"]} for r in reps],
+        })
+    return out
+
+
+def separate(areas, checks, causes, rules, trend, trend_note):
+    """A 매크로 환경 · B 매크로 방향 · C 주가 추세와 괴리."""
+    env_of = lambda a: areas[a]["environment"]
+    credit, risk, growth, jobs = (env_of(a) for a in ("신용 및 기업 자금조달", "금융시장 위험", "경기", "고용"))
+    stress = []
+    if credit == "부정":
+        stress.append("신용 및 기업 자금조달 환경 부정")
+    if risk == "부정":
+        stress.append("금융시장 위험 환경 부정")
+    if growth == "부정" and jobs == "부정":
+        stress.append("경기·고용 함께 부정")
+    stress += [f"교차 검증: {c['title']}" for c in checks if c["stress"]]
+    if stress:
+        env, env_why = "비우호", " · ".join(stress)
+    elif (credit == "미확인" and risk == "미확인") or (growth == "미확인" and jobs == "미확인"):
+        env, env_why = "미확인", "신용·위험 또는 경기·고용 영역 자료 부족"
+    elif credit != "부정" and "긍정" in (growth, jobs):
+        env, env_why = "우호", f"신용 {credit} · 경기 {growth} · 고용 {jobs} · 스트레스 없음"
+    else:
+        env, env_why = "중립", f"신용 {credit} · 위험 {risk} · 경기 {growth} · 고용 {jobs}"
+    macro = rules["separation"]["macroAreas"]
+    improving = [a for a in macro if areas[a]["direction"] == "개선"]
+    worsening = [a for a in macro if areas[a]["direction"] == "악화"]
+    known = [a for a in macro if areas[a]["direction"] != "미확인"]
+    active = [c for c in causes if c["status"] == "해당"]
+    listing = f"개선 {'·'.join(improving) or '없음'} / 악화 {'·'.join(worsening) or '없음'}"
+    if not known:
+        direction, dir_why = "미확인", "영역 방향 자료 없음"
+    elif improving and not worsening:
+        direction, dir_why = "개선", listing
+    elif worsening and not improving:
+        direction, dir_why = "악화", listing
+    elif not improving and not worsening:
+        direction, dir_why = "유지", "개선·악화 영역 없음"
+    else:
+        res = [c["resolution"] for c in active]
+        bad = [c["label"] for c in active if c["resolution"] == "악화"]
+        if bad:
+            direction, dir_why = "악화", f"엇갈림({listing}) · 악화 중인 원인 {'·'.join(bad)}"
+        elif active and all(r in ("해소", "일부 해소") for r in res):
+            direction, dir_why = "개선", f"엇갈림({listing}) · 원인 모두 해소 중"
+        else:
+            direction, dir_why = "유지", f"엇갈림({listing})"
+    divergences = []
+    if (env == "우호" or direction == "개선") and trend == "하락":
+        divergences.append({"id": "macro-up-price-down", "label": "매크로 개선·주가 하락",
+                            "text": f"매크로 환경 {env}·방향 {direction}인데 주가 추세 하락 · 가격이 매크로보다 늦거나 다른 요인(수급·밸류에이션) 가능"})
+    if (env == "비우호" or direction == "악화") and trend in ("상승", "반등"):
+        divergences.append({"id": "macro-down-price-up", "label": "매크로 악화·주가 상승",
+                            "text": f"매크로 환경 {env}·방향 {direction}인데 주가 추세 {trend} · 매크로 확인 없는 가격 반등"})
+    return {"environment": env, "environmentReason": env_why, "direction": direction, "directionReason": dir_why,
+            "trend": trend, "trendReason": trend_note, "divergences": divergences, "stressSources": stress,
+            "areaDirections": {a: areas[a]["direction"] for a in macro}}
+
+
+UP_FAMILY = ("상승 가속", "상승 둔화", "상승 추세 전환")
+RECOVERY = ("반등 초기", "바닥 탐색", "하락 둔화", "상승 추세 전환")
+FALLING = ("하락 초기", "하락 심화", "하락 둔화")
+BEFORE_TURN = ("반등 초기", "바닥 탐색", "하락 둔화")  # 상승 추세 전환으로 넘어갈 수 있는 직전 국면
+
+
+def decide_phase(sep, mom_label, previous, ma):
+    """국면 결정(순수 함수). 반환: (국면, 근거 목록, 반등 성격). 50·200일선은 필수 아님."""
+    env, direction, trend = sep["environment"], sep["direction"], sep["trend"]
+    missing = []
+    if trend == "미확인":
+        missing.append("주가 추세(가격 모멘텀)")
+    if env == "미확인":
+        missing.append("매크로 환경(신용·위험·경기·고용)")
     if missing:
         return "판단 유보", [f"필수 입력 없음: {'·'.join(missing)}"], None
-    above50, above200 = flags["above50"], flags["above200"]
-    stress, support = bool(flags["stress"]), bool(flags["macroSupport"])
-    falling = mom_label.startswith("하락")
-    why = [f"50일선 {'위' if above50 else '아래'}·200일선 {'위' if above200 else '아래'}", f"가격 모멘텀 {mom_label}",
-           f"거시 {'스트레스 있음' if stress else '스트레스 없음'} · 거시 지지 {'있음' if support else '없음'}"]
-    if above50 and above200:
-        if falling:
-            return "하락 초기", why + ["이평 위에서 1개월 하락 전환"], None
-        if previous in RECOVERY and support and not stress and flags.get("policyNotBad") and mom_label != "상승 가속":
-            return "상승 추세 전환", why + [f"직전 {previous}에서 이평·거시 확인"], None
-        if mom_label == "상승 가속" and not stress:
+    side = lambda v: "미확인" if v is None else "위" if v else "아래"
+    why = [f"매크로 환경 {env}", f"매크로 방향 {direction}", f"주가 추세 {trend}(모멘텀 {mom_label})",
+           f"참고 이평 50일선 {side(ma['above50'])}·200일선 {side(ma['above200'])}"]
+    not_bad, not_worse = env != "비우호", direction != "악화"
+    if trend == "상승":
+        if previous in BEFORE_TURN and not_bad and not_worse:
+            return "상승 추세 전환", why + [f"직전 {previous} 뒤 주가·매크로 확인"], None
+        if mom_label == "상승 가속" and not_bad and not_worse:
             return "상승 가속", why, None
         return "상승 둔화", why, None
-    if above200 and not above50:
-        if stress or falling:
-            return "하락 초기", why + ["200일선 위에서 50일선 이탈"], None
-        return "상승 둔화", why, None
-    if above50 and not above200:
-        kind = "중기 추세 전환 후보" if support and not stress else "단기 기술적 반등"
+    if trend == "반등":
+        kind = "중기 추세 전환 후보" if direction == "개선" and not_bad else "단기 기술적 반등"
         return "반등 초기", why + [kind], kind
-    if previous in UP_FAMILY:
-        return "하락 초기", why + [f"직전 {previous}에서 50일·200일선 동시 하회"], None
+    if trend == "횡보":
+        if previous in UP_FAMILY:
+            return "상승 둔화", why, None
+        if direction == "개선":
+            return "바닥 탐색", why + ["가격 정체 속 매크로 방향 개선"], None
+        if ma["above200"]:
+            return "상승 둔화", why, None
+        return "하락 둔화", why, None
+    if previous in UP_FAMILY or ma["above200"] is True:
+        return "하락 초기", why + ["상승 국면 또는 200일선 위에서 하락 전환"], None
     if mom_label == "하락 가속":
         return "하락 심화", why, None
-    if mom_label == "하락 유지" and stress:
+    if direction == "개선" and mom_label in ("하락 둔화", "하락 유지"):
+        return "바닥 탐색", why + ["가격 하락 중 매크로 방향 개선(선행 신호)"], None
+    if mom_label == "하락 둔화":
+        return "하락 둔화", why + ["가격 하락 속도 둔화 · 매크로 방향 개선 미확인"], None
+    if direction == "악화" or env == "비우호":
         return "하락 심화", why, None
-    rebound = "단기 기술적 반등(이평 아래)" if mom_label in ("하락 둔화",) or mom_label.startswith("상승") else None
-    return "하락 둔화 및 바닥 탐색", why + ([rebound] if rebound else []), rebound
+    if previous in FALLING:
+        return previous, why + [f"직전 {previous} 유지"], None
+    return "하락 초기", why, None
+
+
+def build_flags(sep, ma, mom, causes, areas, previous):
+    m = mom["label"]
+    known = m != "미확인"
+    env, direction, trend = sep["environment"], sep["direction"], sep["trend"]
+    opt = lambda ok, value: value if ok else None
+    credit, risk = areas["신용 및 기업 자금조달"]["environment"], areas["금융시장 위험"]["environment"]
+    causes_known = any(c["status"] != "원인 미확인" for c in causes)
+    return {
+        "momUp": opt(known, m.startswith("상승")), "momDown": opt(known, m.startswith("하락")),
+        "momAccelDown": opt(known, m == "하락 가속"), "momAccelUp": opt(known, m == "상승 가속"),
+        "momImproving": opt(known, m not in ("하락 가속", "하락 유지")),
+        "priceUp": opt(trend != "미확인", trend == "상승"), "priceRebounding": opt(trend != "미확인", trend in ("반등", "상승")),
+        "above50": ma["above50"], "above200": ma["above200"],
+        "below50": None if ma["above50"] is None else not ma["above50"],
+        "below200": None if ma["above200"] is None else not ma["above200"],
+        "macroGood": opt(env != "미확인", env == "우호"), "macroBad": opt(env != "미확인", env == "비우호"),
+        "macroNotBad": opt(env != "미확인", env != "비우호"),
+        "macroImproving": opt(direction != "미확인", direction == "개선"),
+        "macroWorsening": opt(direction != "미확인", direction == "악화"),
+        "macroNotWorsening": opt(direction != "미확인", direction != "악화"),
+        "creditNotBad": opt(credit != "미확인", credit != "부정"), "riskNotBad": opt(risk != "미확인", risk != "부정"),
+        "noWorseningCause": opt(causes_known, not any(c["resolution"] == "악화" for c in causes)),
+        "prevRecovery": None if previous is None else previous in BEFORE_TURN,
+    }
 
 
 def evaluate_conditions(items, flags):
@@ -824,11 +1095,93 @@ def evaluate_conditions(items, flags):
     return out
 
 
+def find_turns(results, past):
+    """새로 개선·악화된 지표: 짧은 구간 방향 전환 + 1주 전 저장 판단 대비 방향 전환."""
+    improved, worsened = [], []
+    for r in results:
+        ref = {"id": r["id"], "label": r["label"], "area": r["area"], "asOf": r["asOf"], "role": r["role"]}
+        if r.get("turn") == "새로 개선":
+            improved.append({**ref, "basis": f"짧은 구간 개선 · 방향 구간은 {r['direction']}", "source": "구간 비교"})
+        elif r.get("turn") == "새로 악화":
+            worsened.append({**ref, "basis": f"짧은 구간 악화 · 방향 구간은 {r['direction']}", "source": "구간 비교"})
+        before = (past or {}).get("directions", {}).get(r["id"])
+        if before and before != r["direction"] and r["direction"] in ("개선", "악화") and r["id"] not in [x["id"] for x in improved + worsened]:
+            item = {**ref, "basis": f"{past.get('date')} 판단 {before} → {r['direction']}", "source": "저장 판단 비교"}
+            (improved if r["direction"] == "개선" else worsened).append(item)
+    return {"improved": improved, "worsened": worsened}
+
+
 # ── 7. 종합 ───────────────────────────────────────────────────────────────
 
-def evaluate(inputs, rules, asof, previous=None):
-    """판정 기준일 asof(date) 기준 종합 판단. previous는 직전 판정일의 국면(없으면 None)."""
+def build_comment(result):
+    """핵심 코멘트 자동 생성 · 각 줄에 사용한 지표·기준일(refs)을 남긴다."""
+    phase, sep, mom = result["phase"], result["separation"], result["phase"]["momentum"]
+    causes = result["causes"]
+    lines = []
+
+    def add(key, title, text, refs):
+        lines.append({"key": key, "title": title, "text": text, "refs": [r for r in refs if r.get("id")]})
+
+    if mom.get("week") is not None:
+        source = "S&P 500" if mom.get("source") == "sp500" else "나스닥(대리)"
+        price = f"{source} 1주 {signed(mom['week'], 1)}%·1개월 {signed(mom['month'], 1)}%, {mom['label']}"
+    else:
+        price = "가격 모멘텀 미확인"
+    text = (f"{phase['state']}" + (f"({phase['rebound']})" if phase.get("rebound") else "") +
+            f" · 매크로 환경 {sep['environment']} · 매크로 방향 {sep['direction']} · 주가 추세 {sep['trend']}({price})")
+    if sep["divergences"]:
+        text += " · 괴리: " + " / ".join(d["label"] for d in sep["divergences"])
+    add("phase", "현재 시장 국면", text, [{"id": mom.get("source"), "asOf": mom.get("asOf")}])
+
+    active = [c for c in causes if c["status"] == "해당"]
+    role = "하락 원인" if sep["trend"] == "하락" else "부담 요인"
+    parts = []
+    refs = []
+    for c in active:
+        ev = "·".join(e["basis"] for e in c["evidence"][:2]) or "·".join(x["title"] for x in c["checks"])
+        parts.append(f"{c['label']}({ev})")
+        refs += [{"id": e["id"], "asOf": e["asOf"]} for e in c["evidence"]]
+    support = [a for a, v in result["areas"].items() if v["environment"] == "긍정"]
+    unknown = [c["label"] for c in causes if c["status"] == "원인 미확인"]
+    text = (f"{role}: " + ("; ".join(parts) if parts else "뚜렷한 부정 요인 없음") +
+            (f" · 완충 요인: {'·'.join(support)} 영역 긍정" if support else "") +
+            (f" · 원인 미확인: {'·'.join(unknown)}" if unknown else ""))
+    add("causes", "주요 원인", text, refs)
+
+    res = [f"{c['label']} {c['resolution']}" for c in causes if c["resolution"]]
+    add("resolution", "기존 위험 요인의 해소 여부",
+        ("; ".join(res) if res else "판단할 원인 없음") + " (부정 지표의 최근 방향 기준)",
+        [{"id": i["id"], "asOf": i["asOf"]} for c in active for i in c["indicators"]])
+
+    turns = {k: [x for x in v if x["role"] == "대표"] for k, v in result["turns"].items()}
+    lead = [r for r in result["indicators"] if r["leading"]]
+    fmt = lambda items: "·".join(x["label"] for x in items[:5]) or "없음"
+    add("turns", "새롭게 개선·악화된 지표",
+        f"새로 개선: {fmt(turns['improved'])} / 새로 악화: {fmt(turns['worsened'])}(대표 지표 · 보조 지표는 지표별 분석 참고)" +
+        (f" · 반등 선행 신호 후보(환경 부정·방향 개선): {fmt(lead)}" if lead else " · 반등 선행 신호 후보 없음"),
+        [{"id": x["id"], "asOf": x["asOf"]} for x in turns["improved"] + turns["worsened"] + lead])
+
+    def cond_text(items, word_met="충족", word_unmet="미충족"):
+        unmet = [c["text"] for c in items if c["met"] is False]
+        unknown = [c["text"] for c in items if c["met"] is None]
+        met = [c["text"] for c in items if c["met"]]
+        return (f"{word_unmet} {len(unmet)}개: " + ("; ".join(unmet) if unmet else "없음") +
+                (f" · {word_met}: {'; '.join(met)}" if met else "") + (f" · 미확인: {'; '.join(unknown)}" if unknown else ""))
+    cond = result["conditions"]
+    add("rebound", "반등 확인 조건", cond_text(cond["rebound"]), [])
+    add("trend", "추세 전환 확인 조건", cond_text(cond["trend"]), [])
+    invalid = cond["invalidation"]
+    happened = [c["text"] for c in invalid if c["met"]]
+    add("invalidation", "현재 판단의 반증 조건",
+        ("; ".join(c["text"] for c in invalid) or "없음") + (f" · 현재 발생: {'; '.join(happened)}" if happened else " · 현재 미발생"), [])
+    return lines
+
+
+def evaluate(inputs, rules, asof, previous=None, context=None):
+    """판정 기준일 asof(date) 기준 종합 판단. previous는 직전 판정일의 국면, context는 저장 판단 비교용
+    {"priorCauses": [원인 id], "past": {"date", "directions": {지표 id: 방향}}}."""
     asof = to_day(asof)
+    context = context or {}
     results = [analyze_indicator(ind, inputs, rules, asof) for ind in rules["indicators"]]
     I = {r["id"]: r for r in results}
     sp_obs = observe(next(i for i in rules["indicators"] if i["id"] == "sp500"), inputs)
@@ -836,13 +1189,17 @@ def evaluate(inputs, rules, asof, previous=None):
     groups, areas = aggregate(results, rules)
     checks = cross_checks(I, groups, areas)
     mom = momentum(I)
-    flags, stress_sources = build_flags(I, areas, groups, checks, mom, previous)
-    state, why, rebound = decide_phase(flags, mom["label"], previous)
+    ma = ma_position(I)
     del I["sp500"]["_position"]
+    trend, trend_note = price_trend(mom, ma)
+    causes = find_causes(results, groups, checks, rules, trend, context.get("priorCauses"))
+    sep = separate(areas, checks, causes, rules, trend, trend_note)
+    state, why, rebound = decide_phase(sep, mom["label"], previous, ma)
+    flags = build_flags(sep, ma, mom, causes, areas, previous)
 
-    positives = [{"id": r["id"], "label": r["label"], "area": r["area"], "text": r["basis"].split(" — ")[0]}
+    positives = [{"id": r["id"], "label": r["label"], "area": r["area"], "text": r["basis"].split(" — ")[0], "asOf": r["asOf"]}
                  for r in results if r["effective"] == "우호"]
-    negatives = [{"id": r["id"], "label": r["label"], "area": r["area"], "text": r["basis"].split(" — ")[0]}
+    negatives = [{"id": r["id"], "label": r["label"], "area": r["area"], "text": r["basis"].split(" — ")[0], "asOf": r["asOf"]}
                  for r in results if r["effective"] == "비우호"]
     positives += [{"id": c["id"], "label": c["title"], "area": "교차 검증", "text": c["text"]} for c in checks if c["support"]]
     negatives += [{"id": c["id"], "label": c["title"], "area": "교차 검증", "text": c["text"]} for c in checks if c["stress"]]
@@ -854,6 +1211,8 @@ def evaluate(inputs, rules, asof, previous=None):
     for r in results:
         if r["role"] == "대표" and r["effective"] == "혼재":
             conflicts.append({"kind": "지표 내부 혼재", "id": r["id"], "title": r["label"], "text": r["basis"].split(" — ")[0]})
+    for d in sep["divergences"]:
+        conflicts.append({"kind": "매크로·주가 괴리", "id": d["id"], "title": d["label"], "text": d["text"]})
 
     counts = {s: sum(1 for r in results if r["status"] == s) for s in ("정상", "오래됨", "미확인", "미연결")}
     reps = [r for r in results if r["role"] == "대표"]
@@ -862,6 +1221,7 @@ def evaluate(inputs, rules, asof, previous=None):
         "ratio": round(counts["정상"] / len(results) * 100),
         "representatives": len(reps), "representativesUsable": sum(1 for r in reps if r["effective"] != "미확인"),
         "representativeRatio": round(sum(1 for r in reps if r["effective"] != "미확인") / len(reps) * 100),
+        "directionKnown": sum(1 for r in results if r["direction"] != "미확인"),
         "byOrigin": {o: {"total": sum(1 for r in results if r["origin"] == o), "usable": sum(1 for r in results if r["origin"] == o and r["status"] == "정상")}
                      for o in ("자동", "수동", "계산")},
         "missing": [{"id": r["id"], "label": r["label"], "status": r["status"], "reason": r["basis"]}
@@ -869,23 +1229,28 @@ def evaluate(inputs, rules, asof, previous=None):
         "note": "충족률은 지표 개수 비율 · 판정 가중치가 아님",
     }
     data_dates = [r["asOf"] for r in results if r["asOf"]]
-    invalidation = rules["phase"]["invalidation"].get(state, [])
-    return {
+    result = {
         "schemaVersion": 1,
         "ruleVersion": rules["ruleVersion"],
         "asOf": asof.isoformat(),
         "latestData": max(data_dates) if data_dates else None,
-        "phase": {"state": state, "reasons": why, "rebound": rebound, "previous": previous,
-                  "momentum": mom, "stressSources": stress_sources},
+        "phase": {"state": state, "reasons": why, "rebound": rebound, "previous": previous, "momentum": mom,
+                  "movingAverages": ma, "stressSources": sep["stressSources"]},
+        "separation": sep,
+        "causes": causes,
         "areas": {name: {**a, "groupStates": {g: groups[g]["state"] for g in a["groups"]}} for name, a in areas.items()},
         "groups": groups,
+        "leading": {"indicators": [{"id": r["id"], "label": r["label"], "area": r["area"], "asOf": r["asOf"], "directionBasis": r.get("directionBasis")}
+                                   for r in results if r["leading"]],
+                    "areas": [a for a, v in areas.items() if v["leading"]]},
+        "turns": find_turns(results, context.get("past")),
         "positives": positives,
         "negatives": negatives,
         "conflicts": conflicts,
         "conditions": {
             "rebound": evaluate_conditions(rules["phase"]["conditions"]["rebound"], flags),
             "trend": evaluate_conditions(rules["phase"]["conditions"]["trend"], flags),
-            "invalidation": evaluate_conditions(invalidation, flags),
+            "invalidation": evaluate_conditions(rules["phase"]["invalidation"].get(state, []), flags),
         },
         "flags": flags,
         "crossChecks": checks,
@@ -893,6 +1258,8 @@ def evaluate(inputs, rules, asof, previous=None):
         "indicators": results,
         "notice": "자동 판정 · 가중치·점수·확률 없음 · 매수·매도 신호가 아님",
     }
+    result["comment"] = build_comment(result)
+    return result
 
 
 def compare(current, past, label):
@@ -900,6 +1267,9 @@ def compare(current, past, label):
     if not past:
         return {"window": label, "date": None, "text": "비교할 과거 판정 기록 없음"}
     changed = [f"{a} {past['areas'].get(a)} → {s}" for a, s in current["areas"].items() if past["areas"].get(a) != s]
+    for key, name in (("environment", "매크로 환경"), ("direction", "매크로 방향"), ("trend", "주가 추세")):
+        if past.get(key) and current.get(key) and past[key] != current[key]:
+            changed.insert(0, f"{name} {past[key]} → {current[key]}")
     phase = current["phase"]
     return {"window": label, "date": past["date"], "phase": {"before": past["phase"], "after": phase},
             "areasChanged": changed,
