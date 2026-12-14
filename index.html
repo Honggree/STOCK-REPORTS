@@ -491,6 +491,8 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 .us-regime-stages li small { display:block; font-size:.76rem; line-height:1.35; margin-top:2px }
 .us-regime-stages li[aria-current="step"] { border-color:#bc9cff; background:#2a2140; color:#f3eaff; box-shadow:inset 0 -3px 0 #bc9cff }
 @media (max-width:640px) { .us-regime-stages { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+.us-regime-history { min-width:640px }
+.us-regime-history td .usmacro-chip { margin:1px 4px 1px 0 }
 #us-lens h3 { margin:20px 0 8px }
 .usmacro-auto { margin:28px 0 8px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
 .usmacro-auto > summary { color:var(--muted); font-size:.92rem }
@@ -615,6 +617,12 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 <ol id="us-regime-stages" class="us-regime-stages" aria-label="국면 단계"></ol>
 <h3>국면 판단 조건</h3>
 <ul id="us-regime-conditions" class="usmacro-checks"></ul>
+<h3>판정 이력</h3>
+<div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-regime-history">
+<thead><tr><th scope="col">판정일(KST)</th><th scope="col">단계</th><th scope="col">조건</th><th scope="col">바뀐 내용</th></tr></thead>
+<tbody id="us-regime-history"></tbody>
+</table></div>
+<p id="us-regime-history-note" class="note"></p>
 <div class="scroll" tabindex="0" data-layout="text"><table class="us-lens-table us-regime-table">
 <colgroup><col data-kind="label"><col style="width:12%"><col></colgroup>
 <thead><tr><th scope="col">축</th><th scope="col">상태</th><th scope="col">구성 지표 판정(기준)</th></tr></thead>
@@ -5039,6 +5047,31 @@ function renderUsRegime(rows) {
     summary.append(`축 상태 개선 ${count("개선")} · 악화 ${count("악화")} · 혼재 ${count("혼재")} · 중립 ${count("중립")}` + (count("미확인") ? ` · 미확인 ${count("미확인")}` : "") + " (7개 축)");
     summary.append(` · 축 사이 상충 ${conflicts.filter(item => item.state === "unmet").length}건 해당 · 단계는 아래 조건 A~D로 정하며 가중치·점수를 쓰지 않습니다 · 매수·매도 신호가 아닙니다.`);
 
+    // 5단계 · 판정 이력(us-regime/history.json · GitHub Actions가 같은 규칙으로 판정해 바뀐 때만 기록)
+    const historyNode = byId("us-regime-history");
+    const historyNote = byId("us-regime-history-note");
+    const entries = siteData.usRegime?.entries || [];
+    historyNode.replaceChildren();
+    const okText = ok => ok === null ? "미확인" : ok ? "충족" : "미충족";
+    for (const entry of entries.slice(-20).reverse()) {
+        const tr = element(historyNode, "tr");
+        const th = element(tr, "th", entry.date.replaceAll("-", "."));
+        th.scope = "row";
+        element(th, "small", (usMacroTime(entry.at) || "").slice(11));
+        const stageCell = element(tr, "td", entry.stage);
+        if (entry.stageNote) element(stageCell, "small", entry.stageNote);
+        const condCell = element(tr, "td");
+        for (const key of ["A", "B", "C", "D"]) {
+            const ok = entry.conditions?.[key]?.ok ?? null;
+            usMacroChip(condCell, ok === null ? "review" : ok ? "met" : "unmet", `${key} ${okText(ok)}`);
+        }
+        element(tr, "td", entry.change || "");
+    }
+    const latest = entries.at(-1);
+    if (!entries.length) historyNote.textContent = siteData.loaded ? "판정 이력 자료를 읽지 못했거나 아직 기록 전입니다." : "판정 이력 확인 중";
+    else historyNote.textContent = `기록 ${entries.length}건 · 단계·조건 A~D·축 상태가 바뀐 때만 자동 기록(GitHub Actions, 화면과 같은 규칙)` +
+        (stage !== null && latest.stage !== stages[stage][0] ? ` · 최근 기록(${latest.stage})과 지금 화면 계산(${stages[stage][0]})이 다름 · 자료 갱신 직후면 다음 자동 판정에서 기록됩니다` : "");
+
     renderUsChangeTable();
 }
 
@@ -5735,9 +5768,10 @@ async function loadSiteData() {
             return response.ok ? await response.json() : null;
         } catch { return null; }
     };
-    const [prices,fundamentals,consensus,policy,usCreditRates,usEquityData]=await Promise.all(
-        ["prices/data.json","fundamentals/data.json","consensus/data.json","policy/buy-policy.json","us-credit/data.json","us-equity/data.json"].map(get));
+    const [prices,fundamentals,consensus,policy,usCreditRates,usEquityData,usRegimeHistory]=await Promise.all(
+        ["prices/data.json","fundamentals/data.json","consensus/data.json","policy/buy-policy.json","us-credit/data.json","us-equity/data.json","us-regime/history.json"].map(get));
     if(usCreditRates?.schemaVersion===1) siteData.usCredit=usCreditRates;
+    if(usRegimeHistory?.schemaVersion===1) siteData.usRegime=usRegimeHistory;
     if(usEquityData?.schemaVersion===1) siteData.usEquity=usEquityData;
     if(prices?.schemaVersion===1) { siteData.prices=prices; applyPriceData(prices); }
     if(fundamentals?.schemaVersion===1) siteData.fundamentals=fundamentals;
