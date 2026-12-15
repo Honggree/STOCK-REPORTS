@@ -30,22 +30,26 @@
   },
   "stressSources": [
    "신용 및 기업 자금조달 환경 부정",
+   "금융시장 위험 환경 부정",
    "교차 검증: 금리 × 경기 × 신용스프레드",
-   "교차 검증: 국채금리 × 회사채 스프레드 × 회사채 유통수익률"
+   "교차 검증: 국채금리 × 회사채 스프레드 × 회사채 유통수익률",
+   "교차 검증: 유동성 × 금융 스트레스 × 주식시장"
   ]
  },
  "separation": {
   "environment": "비우호",
-  "environmentReason": "신용 및 기업 자금조달 환경 부정 · 교차 검증: 금리 × 경기 × 신용스프레드 · 교차 검증: 국채금리 × 회사채 스프레드 × 회사채 유통수익률",
+  "environmentReason": "신용 및 기업 자금조달 환경 부정 · 금융시장 위험 환경 부정 · 교차 검증: 금리 × 경기 × 신용스프레드 · 교차 검증: 국채금리 × 회사채 스프레드 × 회사채 유통수익률 · 교차 검증: 유동성 × 금융 스트레스 × 주식시장",
   "direction": "악화",
-  "directionReason": "엇갈림(개선 물가·경기 / 악화 유동성·신용 및 기업 자금조달) · 악화 중인 원인 통화정책 및 긴축·유동성 부족·신용 및 기업 자금조달 부담",
+  "directionReason": "엇갈림(개선 물가·경기 / 악화 유동성·신용 및 기업 자금조달·금융시장 위험) · 악화 중인 원인 통화정책 및 긴축·유동성 부족·신용 및 기업 자금조달 부담",
   "trend": "하락",
   "trendReason": "1개월 하락 · 50일선 아래",
   "divergences": [],
   "stressSources": [
    "신용 및 기업 자금조달 환경 부정",
+   "금융시장 위험 환경 부정",
    "교차 검증: 금리 × 경기 × 신용스프레드",
-   "교차 검증: 국채금리 × 회사채 스프레드 × 회사채 유통수익률"
+   "교차 검증: 국채금리 × 회사채 스프레드 × 회사채 유통수익률",
+   "교차 검증: 유동성 × 금융 스트레스 × 주식시장"
   ],
   "areaDirections": {
    "유동성": "악화",
@@ -54,7 +58,7 @@
    "경기": "개선",
    "고용": "유지",
    "신용 및 기업 자금조달": "악화",
-   "금융시장 위험": "유지"
+   "금융시장 위험": "악화"
   }
  },
  "causes": [
@@ -203,7 +207,14 @@
      "asOf": "2026-12-11"
     }
    ],
-   "checks": [],
+   "checks": [
+    {
+     "id": "liquidity-stress-equity",
+     "title": "유동성 × 금융 스트레스 × 주식시장",
+     "status": "동반 악화",
+     "text": "유동성·금융 위험·주가 추세 모두 비우호"
+    }
+   ],
    "indicators": [
     {
      "id": "dollar",
@@ -294,9 +305,9 @@
    "indicators": [
     {
      "id": "fsi",
-     "asOf": "2026-12-10",
-     "environment": "긍정",
-     "direction": "유지"
+     "asOf": "2026-12-11",
+     "environment": "중립",
+     "direction": "악화"
     },
     {
      "id": "vix",
@@ -533,23 +544,23 @@
    }
   },
   "금융시장 위험": {
-   "state": "중립",
-   "conflicted": true,
+   "state": "비우호",
+   "conflicted": false,
    "groups": [
     "위험 지표"
    ],
-   "environment": "중립",
-   "environmentConflict": true,
-   "direction": "유지",
+   "environment": "부정",
+   "environmentConflict": false,
+   "direction": "악화",
    "directionConflict": false,
-   "speed": "미확인",
+   "speed": "악화 가속",
    "leading": false,
    "used": [
     {
      "id": "fsi",
-     "asOf": "2026-12-10",
-     "environment": "긍정",
-     "direction": "유지"
+     "asOf": "2026-12-11",
+     "environment": "중립",
+     "direction": "악화"
     },
     {
      "id": "vix",
@@ -559,7 +570,7 @@
     }
    ],
    "groupStates": {
-    "위험 지표": "중립"
+    "위험 지표": "비우호"
    }
   },
   "주식시장 추세 및 밸류에이션": {
@@ -916,27 +927,27 @@
   },
   "위험 지표": {
    "area": "금융시장 위험",
-   "state": "중립",
-   "conflicted": true,
+   "state": "비우호",
+   "conflicted": false,
    "representatives": [
     "fsi",
     "vix"
    ],
    "auxiliary": [],
    "note": "OFR 금융 스트레스 지수에 변동성이 포함돼 VIX와 한 그룹으로 반영",
-   "environment": "중립",
-   "environmentConflict": true,
-   "direction": "유지",
+   "environment": "부정",
+   "environmentConflict": false,
+   "direction": "악화",
    "directionConflict": false,
    "directionProxy": false,
-   "speed": "미확인",
+   "speed": "악화 가속",
    "leading": false,
    "used": [
     {
      "id": "fsi",
-     "asOf": "2026-12-10",
-     "environment": "긍정",
-     "direction": "유지"
+     "asOf": "2026-12-11",
+     "environment": "중립",
+     "direction": "악화"
     },
     {
      "id": "vix",
@@ -1057,15 +1068,6 @@
     "role": "보조",
     "basis": "짧은 구간 악화 · 방향 구간은 개선",
     "source": "구간 비교"
-   },
-   {
-    "id": "fsi",
-    "label": "OFR 금융 스트레스 지수",
-    "area": "금융시장 위험",
-    "asOf": "2026-12-10",
-    "role": "대표",
-    "basis": "짧은 구간 악화 · 방향 구간은 유지",
-    "source": "구간 비교"
    }
   ]
  },
@@ -1097,13 +1099,6 @@
    "area": "고용",
    "text": "4주 평균 214,158건 · 전년 같은 4주 대비 −11.9%",
    "asOf": "2026-12-05"
-  },
-  {
-   "id": "fsi",
-   "label": "OFR 금융 스트레스 지수",
-   "area": "금융시장 위험",
-   "text": "-1.39(0=평균) · 20거래일 +0.49",
-   "asOf": "2026-12-10"
   },
   {
    "id": "ism-inventory",
@@ -1172,6 +1167,12 @@
    "label": "국채금리 × 회사채 스프레드 × 회사채 유통수익률",
    "area": "교차 검증",
    "text": "국채금리 하락·스프레드 확대 · 안전자산 선호(국채 강세·회사채 약세)"
+  },
+  {
+   "id": "liquidity-stress-equity",
+   "label": "유동성 × 금융 스트레스 × 주식시장",
+   "area": "교차 검증",
+   "text": "유동성·금융 위험·주가 추세 모두 비우호"
   }
  ],
  "conflicts": [
@@ -1198,12 +1199,6 @@
    "id": "에너지·원가",
    "title": "물가 · 에너지·원가",
    "text": "국제유가(WTI·브렌트) 우호 / ISM 가격지수 혼재"
-  },
-  {
-   "kind": "같은 그룹 안 상충",
-   "id": "위험 지표",
-   "title": "금융시장 위험 · 위험 지표",
-   "text": "OFR 금융 스트레스 지수 우호 / VIX 비우호"
   },
   {
    "kind": "지표 내부 혼재",
@@ -1257,7 +1252,7 @@
    },
    {
     "text": "금융시장 위험 환경 부정 아님",
-    "met": true,
+    "met": false,
     "flags": [
      "riskNotBad"
     ]
@@ -1337,7 +1332,7 @@
   "macroWorsening": true,
   "macroNotWorsening": false,
   "creditNotBad": false,
-  "riskNotBad": true,
+  "riskNotBad": false,
   "noWorseningCause": false,
   "prevRecovery": false
  },
@@ -1412,8 +1407,8 @@
   {
    "id": "liquidity-stress-equity",
    "title": "유동성 × 금융 스트레스 × 주식시장",
-   "status": "부분 확인",
-   "text": "유동성 비우호 · 위험 중립(내부 상충) · 가격 비우호",
+   "status": "동반 악화",
+   "text": "유동성·금융 위험·주가 추세 모두 비우호",
    "indicators": [
     "dollar",
     "fsi",
@@ -1421,7 +1416,7 @@
     "sp500",
     "nasdaq"
    ],
-   "stress": false,
+   "stress": true,
    "support": false,
    "notes": []
   },
@@ -1610,10 +1605,10 @@
     "url": "https://www.financialresearch.gov/financial-stress-index/"
    },
    "current": {
-    "date": "2026-12-10",
-    "value": -0.124
+    "date": "2026-12-11",
+    "value": -0.119
    },
-   "asOf": "2026-12-10",
+   "asOf": "2026-12-11",
    "level": {
     "text": "비교 가능한 과거 자료 부족(보관 3개 미만)",
     "n": 1
@@ -1623,7 +1618,7 @@
    "move": "미확인",
    "pace": "미확인",
    "speedText": "",
-   "ageDays": 6,
+   "ageDays": 5,
    "status": "정상",
    "impact": "중립",
    "impactBasis": "방향",
@@ -3485,15 +3480,15 @@
     "url": "https://www.financialresearch.gov/financial-stress-index/"
    },
    "current": {
-    "date": "2026-12-10",
-    "value": -1.393
+    "date": "2026-12-11",
+    "value": -1.262
    },
-   "asOf": "2026-12-10",
+   "asOf": "2026-12-11",
    "level": {
-    "n": 66,
+    "n": 67,
     "from": "2026-09-10",
-    "to": "2026-12-10",
-    "percentile": 81,
+    "to": "2026-12-11",
+    "percentile": 87,
     "high": {
      "date": "2026-11-20",
      "value": -0.449
@@ -3502,51 +3497,51 @@
      "date": "2026-09-22",
      "value": -2.773
     },
-    "mean": -1.8551,
-    "text": "보관 66개(2026-09-10~2026-12-10) 중 하위 81% 위치 · 고점 -0.449(2026-11-20) · 저점 -2.773(2026-09-22)"
+    "mean": -1.8462,
+    "text": "보관 67개(2026-09-10~2026-12-11) 중 하위 87% 위치 · 고점 -0.449(2026-11-20) · 저점 -2.773(2026-09-22)"
    },
    "changes": [
     {
      "window": "1주",
-     "baseDate": "2026-12-03",
-     "baseValue": -2.227,
-     "change": 0.834,
+     "baseDate": "2026-12-04",
+     "baseValue": -1.864,
+     "change": 0.602,
      "unit": "pt"
     },
     {
      "window": "1개월",
-     "baseDate": "2026-11-10",
-     "baseValue": -1.834,
-     "change": 0.441,
+     "baseDate": "2026-11-11",
+     "baseValue": -1.95,
+     "change": 0.688,
      "unit": "pt"
     },
     {
      "window": "3개월",
-     "baseDate": "2026-09-10",
-     "baseValue": -2.289,
-     "change": 0.896,
+     "baseDate": "2026-09-11",
+     "baseValue": -2.458,
+     "change": 1.196,
      "unit": "pt"
     }
    ],
    "changeNote": "일간 지표 · 1주·1개월·3개월 변화(달력일 기준, 기준일 앞 7일 안의 관측치)",
    "move": "상승",
    "pace": "가속",
-   "speedText": "1주 하루 평균 +0.119 vs 1개월 +0.015pt",
-   "ageDays": 6,
+   "speedText": "1주 하루 평균 +0.086 vs 1개월 +0.023pt",
+   "ageDays": 5,
    "status": "정상",
-   "impact": "우호",
+   "impact": "중립",
    "impactBasis": "규칙",
-   "basis": "-1.39(0=평균) · 20거래일 +0.49 — 0 초과 또는 20거래일 +1 이상 비우호, 0 이하이면서 변화 +0.5 미만 우호",
-   "effective": "우호",
-   "environment": "긍정",
+   "basis": "-1.26(0=평균) · 20거래일 +0.61 — 0 초과 또는 20거래일 +1 이상 비우호, 0 이하이면서 변화 +0.5 미만 우호",
+   "effective": "중립",
+   "environment": "중립",
    "environmentReason": "승인 점검표 판정",
-   "directionBasis": "1개월 +0.44pt",
-   "speed": "미확인",
-   "speedReason": "방향이 개선·악화가 아님",
-   "direction": "유지",
+   "directionBasis": "1개월 +0.69pt",
+   "speed": "악화 가속",
+   "speedReason": "1주 하루 평균 +0.086 vs 1개월 +0.023pt",
+   "direction": "악화",
    "directionReason": "승인 임계값 OFR 20거래일 +0.5(우호 상한)를 1개월 변화에 준용",
    "shortDirection": "악화",
-   "turn": "새로 악화",
+   "turn": null,
    "leading": false
   },
   {
@@ -10611,7 +10606,7 @@
     },
     {
      "id": "fsi",
-     "asOf": "2026-12-10"
+     "asOf": "2026-12-11"
     },
     {
      "id": "vix",
@@ -10622,22 +10617,18 @@
   {
    "key": "turns",
    "title": "새롭게 개선·악화된 지표",
-   "text": "새로 개선: 10년 실질금리(TIPS) / 새로 악화: OFR 금융 스트레스 지수(대표 지표 · 보조 지표는 지표별 분석 참고) · 반등 선행 신호 후보 없음",
+   "text": "새로 개선: 10년 실질금리(TIPS) / 새로 악화: 없음(대표 지표 · 보조 지표는 지표별 분석 참고) · 반등 선행 신호 후보 없음",
    "refs": [
     {
      "id": "real10y",
      "asOf": "2026-12-14"
-    },
-    {
-     "id": "fsi",
-     "asOf": "2026-12-10"
     }
    ]
   },
   {
    "key": "rebound",
    "title": "반등 확인 조건",
-   "text": "미충족 5개: 가격 모멘텀이 하락 가속·하락 유지에서 벗어남; 주가 반등 확인(1개월 상승 또는 50·200일선 회복); 매크로 방향 악화 아님; 악화 중인 하락 원인 없음; 신용 및 기업 자금조달 환경 부정 아님 · 충족: 금융시장 위험 환경 부정 아님",
+   "text": "미충족 6개: 가격 모멘텀이 하락 가속·하락 유지에서 벗어남; 주가 반등 확인(1개월 상승 또는 50·200일선 회복); 매크로 방향 악화 아님; 악화 중인 하락 원인 없음; 신용 및 기업 자금조달 환경 부정 아님; 금융시장 위험 환경 부정 아님",
    "refs": []
   },
   {
@@ -10696,12 +10687,12 @@
   },
   "note": "같은 규칙 버전의 저장 판단끼리만 비교"
  },
- "judgedAt": "2026-12-15T16:20:19Z",
+ "judgedAt": "2026-12-15T16:46:14Z",
  "inputs": {
   "credit": {
    "file": "us-credit/data.json",
-   "sha256": "2921df0ab98a47a4",
-   "collectedAt": "2026-12-15T11:29:30Z"
+   "sha256": "b3592ee2ee4bfbf3",
+   "collectedAt": "2026-12-15T16:45:52Z"
   },
   "macro": {
    "file": "us-macro/data.json",
