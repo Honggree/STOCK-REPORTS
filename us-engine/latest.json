@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "ruleVersion": "2026-12-14.3",
  "asOf": "2026-12-15",
- "latestData": "2026-12-11",
+ "latestData": "2026-12-14",
  "phase": {
   "state": "하락 심화",
   "reasons": [
@@ -38,7 +38,7 @@
   "environment": "비우호",
   "environmentReason": "신용 및 기업 자금조달 환경 부정 · 교차 검증: 금리 × 경기 × 신용스프레드 · 교차 검증: 국채금리 × 회사채 스프레드 × 회사채 유통수익률",
   "direction": "악화",
-  "directionReason": "엇갈림(개선 물가·경기 / 악화 유동성·통화정책·신용 및 기업 자금조달) · 악화 중인 원인 통화정책 및 긴축·유동성 부족·신용 및 기업 자금조달 부담",
+  "directionReason": "엇갈림(개선 물가·경기 / 악화 유동성·신용 및 기업 자금조달) · 악화 중인 원인 통화정책 및 긴축·유동성 부족·신용 및 기업 자금조달 부담",
   "trend": "하락",
   "trendReason": "1개월 하락 · 50일선 아래",
   "divergences": [],
@@ -49,7 +49,7 @@
   ],
   "areaDirections": {
    "유동성": "악화",
-   "통화정책": "악화",
+   "통화정책": "유지",
    "물가": "개선",
    "경기": "개선",
    "고용": "유지",
@@ -131,13 +131,13 @@
     },
     {
      "id": "ust10y",
-     "asOf": "2026-12-11",
+     "asOf": "2026-12-14",
      "environment": "긍정",
-     "direction": "유지"
+     "direction": "개선"
     },
     {
      "id": "real10y",
-     "asOf": "2026-12-11",
+     "asOf": "2026-12-14",
      "environment": "중립",
      "direction": "유지"
     }
@@ -303,7 +303,7 @@
    "indicators": [
     {
      "id": "fsi",
-     "asOf": "2026-12-09",
+     "asOf": "2026-12-10",
      "environment": "긍정",
      "direction": "유지"
     },
@@ -368,8 +368,8 @@
    ],
    "environment": "중립",
    "environmentConflict": true,
-   "direction": "악화",
-   "directionConflict": false,
+   "direction": "유지",
+   "directionConflict": true,
    "speed": "미확인",
    "leading": false,
    "used": [
@@ -387,13 +387,13 @@
     },
     {
      "id": "ust10y",
-     "asOf": "2026-12-11",
+     "asOf": "2026-12-14",
      "environment": "긍정",
-     "direction": "유지"
+     "direction": "개선"
     },
     {
      "id": "real10y",
-     "asOf": "2026-12-11",
+     "asOf": "2026-12-14",
      "environment": "중립",
      "direction": "유지"
     }
@@ -556,7 +556,7 @@
    "used": [
     {
      "id": "fsi",
-     "asOf": "2026-12-09",
+     "asOf": "2026-12-10",
      "environment": "긍정",
      "direction": "유지"
     },
@@ -693,21 +693,21 @@
    "note": "명목 = 실질 + 기대인플레 항등식이라 한 그룹으로 반영",
    "environment": "긍정",
    "environmentConflict": false,
-   "direction": "유지",
+   "direction": "개선",
    "directionConflict": false,
    "directionProxy": false,
-   "speed": "미확인",
+   "speed": "개선 가속",
    "leading": false,
    "used": [
     {
      "id": "ust10y",
-     "asOf": "2026-12-11",
+     "asOf": "2026-12-14",
      "environment": "긍정",
-     "direction": "유지"
+     "direction": "개선"
     },
     {
      "id": "real10y",
-     "asOf": "2026-12-11",
+     "asOf": "2026-12-14",
      "environment": "중립",
      "direction": "유지"
     }
@@ -943,7 +943,7 @@
    "used": [
     {
      "id": "fsi",
-     "asOf": "2026-12-09",
+     "asOf": "2026-12-10",
      "environment": "긍정",
      "direction": "유지"
     },
@@ -1030,28 +1030,10 @@
  "turns": {
   "improved": [
    {
-    "id": "ust2y",
-    "label": "미 국채 2년",
-    "area": "통화정책",
-    "asOf": "2026-12-11",
-    "role": "보조",
-    "basis": "짧은 구간 개선 · 방향 구간은 악화",
-    "source": "구간 비교"
-   },
-   {
-    "id": "ust10y",
-    "label": "미 국채 10년",
-    "area": "통화정책",
-    "asOf": "2026-12-11",
-    "role": "대표",
-    "basis": "짧은 구간 개선 · 방향 구간은 유지",
-    "source": "구간 비교"
-   },
-   {
     "id": "real10y",
     "label": "10년 실질금리(TIPS)",
     "area": "통화정책",
-    "asOf": "2026-12-11",
+    "asOf": "2026-12-14",
     "role": "대표",
     "basis": "짧은 구간 개선 · 방향 구간은 유지",
     "source": "구간 비교"
@@ -1084,6 +1066,15 @@
     "role": "보조",
     "basis": "짧은 구간 악화 · 방향 구간은 개선",
     "source": "구간 비교"
+   },
+   {
+    "id": "fsi",
+    "label": "OFR 금융 스트레스 지수",
+    "area": "금융시장 위험",
+    "asOf": "2026-12-10",
+    "role": "대표",
+    "basis": "짧은 구간 악화 · 방향 구간은 유지",
+    "source": "구간 비교"
    }
   ]
  },
@@ -1092,8 +1083,8 @@
    "id": "ust10y",
    "label": "미 국채 10년",
    "area": "통화정책",
-   "text": "4.88% · 20거래일 −22bp",
-   "asOf": "2026-12-11"
+   "text": "4.86% · 20거래일 −29bp",
+   "asOf": "2026-12-14"
   },
   {
    "id": "oil",
@@ -1120,8 +1111,8 @@
    "id": "fsi",
    "label": "OFR 금융 스트레스 지수",
    "area": "금융시장 위험",
-   "text": "-1.73(0=평균) · 20거래일 +0.22",
-   "asOf": "2026-12-09"
+   "text": "-1.39(0=평균) · 20거래일 +0.49",
+   "asOf": "2026-12-10"
   },
   {
    "id": "ism-inventory",
@@ -1629,10 +1620,10 @@
     "url": "https://www.financialresearch.gov/financial-stress-index/"
    },
    "current": {
-    "date": "2026-12-09",
-    "value": -0.238
+    "date": "2026-12-10",
+    "value": -0.124
    },
-   "asOf": "2026-12-09",
+   "asOf": "2026-12-10",
    "level": {
     "text": "비교 가능한 과거 자료 부족(보관 3개 미만)",
     "n": 1
@@ -1642,7 +1633,7 @@
    "move": "미확인",
    "pace": "미확인",
    "speedText": "",
-   "ageDays": 6,
+   "ageDays": 5,
    "status": "정상",
    "impact": "중립",
    "impactBasis": "방향",
@@ -1756,15 +1747,15 @@
     "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve"
    },
    "current": {
-    "date": "2026-12-11",
-    "value": 4.74
+    "date": "2026-12-14",
+    "value": 4.72
    },
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-14",
    "level": {
-    "n": 65,
+    "n": 66,
     "from": "2026-09-09",
-    "to": "2026-12-11",
-    "percentile": 43,
+    "to": "2026-12-14",
+    "percentile": 39,
     "high": {
      "date": "2026-09-28",
      "value": 4.92
@@ -1773,51 +1764,51 @@
      "date": "2026-09-09",
      "value": 4.43
     },
-    "mean": 4.732,
-    "text": "보관 65개(2026-09-09~2026-12-11) 중 하위 43% 위치 · 고점 4.92(2026-09-28) · 저점 4.43(2026-09-09)"
+    "mean": 4.7318,
+    "text": "보관 66개(2026-09-09~2026-12-14) 중 하위 39% 위치 · 고점 4.92(2026-09-28) · 저점 4.43(2026-09-09)"
    },
    "changes": [
     {
      "window": "1주",
-     "baseDate": "2026-12-04",
+     "baseDate": "2026-12-07",
      "baseValue": 4.79,
-     "change": -5.0,
+     "change": -7.0,
      "unit": "bp"
     },
     {
      "window": "1개월",
-     "baseDate": "2026-11-10",
-     "baseValue": 4.73,
-     "change": 1.0,
+     "baseDate": "2026-11-13",
+     "baseValue": 4.88,
+     "change": -16.0,
      "unit": "bp"
     },
     {
      "window": "3개월",
-     "baseDate": "2026-09-11",
-     "baseValue": 4.63,
-     "change": 11.0,
+     "baseDate": "2026-09-14",
+     "baseValue": 4.65,
+     "change": 7.0,
      "unit": "bp"
     }
    ],
    "changeNote": "일간 지표 · 1주·1개월·3개월 변화(달력일 기준, 기준일 앞 7일 안의 관측치)",
-   "move": "상승",
-   "pace": "방향 전환",
-   "speedText": "1주 하루 평균 −0.71 vs 1개월 +0.03bp",
-   "ageDays": 4,
+   "move": "하락",
+   "pace": "가속",
+   "speedText": "1주 하루 평균 −1.00 vs 1개월 −0.53bp",
+   "ageDays": 1,
    "status": "정상",
-   "impact": "비우호",
+   "impact": "우호",
    "impactBasis": "방향",
-   "basis": "1개월 방향 상승 · 낮을수록 주식에 우호(보조 지표 · 영역 판단 미반영)",
+   "basis": "1개월 방향 하락 · 낮을수록 주식에 우호(보조 지표 · 영역 판단 미반영)",
    "effective": "미확인",
    "environment": "미확인",
    "environmentReason": "수준 기준 없음(보조 지표)",
-   "directionBasis": "1개월 +1bp",
-   "speed": "악화 둔화",
-   "speedReason": "1주 하루 평균 −0.71 vs 1개월 +0.03bp",
-   "direction": "악화",
+   "directionBasis": "1개월 −16bp",
+   "speed": "개선 가속",
+   "speedReason": "1주 하루 평균 −1.00 vs 1개월 −0.53bp",
+   "direction": "개선",
    "directionReason": "표시 정밀도 기준(별도 임계값 없음)",
    "shortDirection": "개선",
-   "turn": "새로 개선",
+   "turn": null,
    "leading": false
   },
   {
@@ -1834,15 +1825,15 @@
     "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve"
    },
    "current": {
-    "date": "2026-12-11",
-    "value": 4.88
+    "date": "2026-12-14",
+    "value": 4.86
    },
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-14",
    "level": {
-    "n": 65,
+    "n": 66,
     "from": "2026-09-09",
-    "to": "2026-12-11",
-    "percentile": 8,
+    "to": "2026-12-14",
+    "percentile": 6,
     "high": {
      "date": "2026-10-05",
      "value": 5.31
@@ -1851,51 +1842,51 @@
      "date": "2026-09-09",
      "value": 4.83
     },
-    "mean": 5.0451,
-    "text": "보관 65개(2026-09-09~2026-12-11) 중 하위 8% 위치 · 고점 5.31(2026-10-05) · 저점 4.83(2026-09-09)"
+    "mean": 5.0423,
+    "text": "보관 66개(2026-09-09~2026-12-14) 중 하위 6% 위치 · 고점 5.31(2026-10-05) · 저점 4.83(2026-09-09)"
    },
    "changes": [
     {
      "window": "1주",
-     "baseDate": "2026-12-04",
+     "baseDate": "2026-12-07",
      "baseValue": 5.01,
-     "change": -13.0,
+     "change": -15.0,
      "unit": "bp"
     },
     {
      "window": "1개월",
-     "baseDate": "2026-11-10",
-     "baseValue": 4.98,
-     "change": -10.0,
+     "baseDate": "2026-11-13",
+     "baseValue": 5.15,
+     "change": -29.0,
      "unit": "bp"
     },
     {
      "window": "3개월",
-     "baseDate": "2026-09-11",
-     "baseValue": 4.96,
-     "change": -8.0,
+     "baseDate": "2026-09-14",
+     "baseValue": 4.97,
+     "change": -11.0,
      "unit": "bp"
     }
    ],
    "changeNote": "일간 지표 · 1주·1개월·3개월 변화(달력일 기준, 기준일 앞 7일 안의 관측치)",
    "move": "하락",
    "pace": "가속",
-   "speedText": "1주 하루 평균 −1.86 vs 1개월 −0.33bp",
-   "ageDays": 4,
+   "speedText": "1주 하루 평균 −2.14 vs 1개월 −0.97bp",
+   "ageDays": 1,
    "status": "정상",
    "impact": "우호",
    "impactBasis": "규칙",
-   "basis": "4.88% · 20거래일 −22bp — 20거래일 변화 −15bp 이하 우호, +15bp 이상 비우호",
+   "basis": "4.86% · 20거래일 −29bp — 20거래일 변화 −15bp 이하 우호, +15bp 이상 비우호",
    "effective": "우호",
    "environment": "긍정",
    "environmentReason": "승인 점검표 판정",
-   "directionBasis": "1개월 −10bp",
-   "speed": "미확인",
-   "speedReason": "방향이 개선·악화가 아님",
-   "direction": "유지",
+   "directionBasis": "1개월 −29bp",
+   "speed": "개선 가속",
+   "speedReason": "1주 하루 평균 −2.14 vs 1개월 −0.97bp",
+   "direction": "개선",
    "directionReason": "승인 임계값 10년물 20거래일 ±15bp를 1개월 변화에 적용",
    "shortDirection": "개선",
-   "turn": "새로 개선",
+   "turn": null,
    "leading": false
   },
   {
@@ -1912,15 +1903,15 @@
     "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve"
    },
    "current": {
-    "date": "2026-12-11",
-    "value": 2.79
+    "date": "2026-12-14",
+    "value": 2.78
    },
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-14",
    "level": {
-    "n": 65,
+    "n": 66,
     "from": "2026-09-09",
-    "to": "2026-12-11",
-    "percentile": 52,
+    "to": "2026-12-14",
+    "percentile": 47,
     "high": {
      "date": "2026-10-05",
      "value": 2.95
@@ -1929,45 +1920,45 @@
      "date": "2026-09-09",
      "value": 2.46
     },
-    "mean": 2.7698,
-    "text": "보관 65개(2026-09-09~2026-12-11) 중 하위 52% 위치 · 고점 2.95(2026-10-05) · 저점 2.46(2026-09-09)"
+    "mean": 2.77,
+    "text": "보관 66개(2026-09-09~2026-12-14) 중 하위 47% 위치 · 고점 2.95(2026-10-05) · 저점 2.46(2026-09-09)"
    },
    "changes": [
     {
      "window": "1주",
-     "baseDate": "2026-12-04",
-     "baseValue": 2.9,
+     "baseDate": "2026-12-07",
+     "baseValue": 2.89,
      "change": -11.0,
      "unit": "bp"
     },
     {
      "window": "1개월",
-     "baseDate": "2026-11-10",
-     "baseValue": 2.78,
-     "change": 1.0,
+     "baseDate": "2026-11-13",
+     "baseValue": 2.91,
+     "change": -13.0,
      "unit": "bp"
     },
     {
      "window": "3개월",
-     "baseDate": "2026-09-11",
+     "baseDate": "2026-09-14",
      "baseValue": 2.6,
-     "change": 19.0,
+     "change": 18.0,
      "unit": "bp"
     }
    ],
    "changeNote": "일간 지표 · 1주·1개월·3개월 변화(달력일 기준, 기준일 앞 7일 안의 관측치)",
-   "move": "상승",
-   "pace": "방향 전환",
-   "speedText": "1주 하루 평균 −1.57 vs 1개월 +0.03bp",
-   "ageDays": 4,
+   "move": "하락",
+   "pace": "가속",
+   "speedText": "1주 하루 평균 −1.57 vs 1개월 −0.43bp",
+   "ageDays": 1,
    "status": "정상",
    "impact": "중립",
    "impactBasis": "규칙",
-   "basis": "2.79% · 20거래일 −7bp — 20거래일 변화 −15bp 이하 우호, +15bp 이상 비우호",
+   "basis": "2.78% · 20거래일 −13bp — 20거래일 변화 −15bp 이하 우호, +15bp 이상 비우호",
    "effective": "중립",
    "environment": "중립",
    "environmentReason": "승인 점검표 판정",
-   "directionBasis": "1개월 +1bp",
+   "directionBasis": "1개월 −13bp",
    "speed": "미확인",
    "speedReason": "방향이 개선·악화가 아님",
    "direction": "유지",
@@ -1990,54 +1981,54 @@
     "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve"
    },
    "current": {
-    "date": "2026-12-11",
-    "value": 2.09
+    "date": "2026-12-14",
+    "value": 2.08
    },
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-14",
    "level": {
-    "n": 65,
+    "n": 66,
     "from": "2026-09-09",
-    "to": "2026-12-11",
+    "to": "2026-12-14",
     "percentile": 1,
     "high": {
      "date": "2026-09-10",
      "value": 2.4
     },
     "low": {
-     "date": "2026-12-11",
-     "value": 2.09
+     "date": "2026-12-14",
+     "value": 2.08
     },
-    "mean": 2.2752,
-    "text": "보관 65개(2026-09-09~2026-12-11) 중 하위 1% 위치 · 고점 2.4(2026-09-10) · 저점 2.09(2026-12-11)"
+    "mean": 2.2723,
+    "text": "보관 66개(2026-09-09~2026-12-14) 중 하위 1% 위치 · 고점 2.4(2026-09-10) · 저점 2.08(2026-12-14)"
    },
    "changes": [
     {
      "window": "1주",
-     "baseDate": "2026-12-04",
-     "baseValue": 2.11,
-     "change": -2.0,
+     "baseDate": "2026-12-07",
+     "baseValue": 2.12,
+     "change": -4.0,
      "unit": "bp"
     },
     {
      "window": "1개월",
-     "baseDate": "2026-11-10",
-     "baseValue": 2.2,
-     "change": -11.0,
+     "baseDate": "2026-11-13",
+     "baseValue": 2.24,
+     "change": -16.0,
      "unit": "bp"
     },
     {
      "window": "3개월",
-     "baseDate": "2026-09-11",
-     "baseValue": 2.36,
-     "change": -27.0,
+     "baseDate": "2026-09-14",
+     "baseValue": 2.37,
+     "change": -29.0,
      "unit": "bp"
     }
    ],
    "changeNote": "일간 지표 · 1주·1개월·3개월 변화(달력일 기준, 기준일 앞 7일 안의 관측치)",
    "move": "하락",
-   "pace": "둔화",
-   "speedText": "1주 하루 평균 −0.29 vs 1개월 −0.37bp",
-   "ageDays": 4,
+   "pace": "가속",
+   "speedText": "1주 하루 평균 −0.57 vs 1개월 −0.53bp",
+   "ageDays": 1,
    "status": "정상",
    "impact": "우호",
    "impactBasis": "방향",
@@ -2045,9 +2036,9 @@
    "effective": "미확인",
    "environment": "미확인",
    "environmentReason": "수준 기준 없음(보조 지표)",
-   "directionBasis": "1개월 −11bp",
-   "speed": "개선 둔화",
-   "speedReason": "1주 하루 평균 −0.29 vs 1개월 −0.37bp",
+   "directionBasis": "1개월 −16bp",
+   "speed": "개선 가속",
+   "speedReason": "1주 하루 평균 −0.57 vs 1개월 −0.53bp",
    "direction": "개선",
    "directionReason": "표시 정밀도 기준(별도 임계값 없음)",
    "shortDirection": "개선",
@@ -2068,14 +2059,14 @@
     "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve"
    },
    "current": {
-    "date": "2026-12-11",
+    "date": "2026-12-14",
     "value": 0.14
    },
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-14",
    "level": {
-    "n": 65,
+    "n": 66,
     "from": "2026-09-09",
-    "to": "2026-12-11",
+    "to": "2026-12-14",
     "percentile": 2,
     "high": {
      "date": "2026-10-07",
@@ -2085,37 +2076,37 @@
      "date": "2026-12-09",
      "value": 0.14
     },
-    "mean": 0.3131,
-    "text": "보관 65개(2026-09-09~2026-12-11) 중 하위 2% 위치 · 고점 0.51(2026-10-07) · 저점 0.14(2026-12-09)"
+    "mean": 0.3105,
+    "text": "보관 66개(2026-09-09~2026-12-14) 중 하위 2% 위치 · 고점 0.51(2026-10-07) · 저점 0.14(2026-12-09)"
    },
    "changes": [
     {
      "window": "1주",
-     "baseDate": "2026-12-04",
+     "baseDate": "2026-12-07",
      "baseValue": 0.22,
      "change": -8.0,
      "unit": "bp"
     },
     {
      "window": "1개월",
-     "baseDate": "2026-11-10",
-     "baseValue": 0.25,
-     "change": -11.0,
+     "baseDate": "2026-11-13",
+     "baseValue": 0.27,
+     "change": -13.0,
      "unit": "bp"
     },
     {
      "window": "3개월",
-     "baseDate": "2026-09-11",
-     "baseValue": 0.33,
-     "change": -19.0,
+     "baseDate": "2026-09-14",
+     "baseValue": 0.32,
+     "change": -18.0,
      "unit": "bp"
     }
    ],
    "changeNote": "일간 지표 · 1주·1개월·3개월 변화(달력일 기준, 기준일 앞 7일 안의 관측치)",
    "move": "하락",
    "pace": "가속",
-   "speedText": "1주 하루 평균 −1.14 vs 1개월 −0.37bp",
-   "ageDays": 4,
+   "speedText": "1주 하루 평균 −1.14 vs 1개월 −0.43bp",
+   "ageDays": 1,
    "status": "정상",
    "impact": "중립",
    "impactBasis": "방향",
@@ -3504,15 +3495,15 @@
     "url": "https://www.financialresearch.gov/financial-stress-index/"
    },
    "current": {
-    "date": "2026-12-09",
-    "value": -1.728
+    "date": "2026-12-10",
+    "value": -1.393
    },
-   "asOf": "2026-12-09",
+   "asOf": "2026-12-10",
    "level": {
-    "n": 65,
+    "n": 66,
     "from": "2026-09-10",
-    "to": "2026-12-09",
-    "percentile": 65,
+    "to": "2026-12-10",
+    "percentile": 81,
     "high": {
      "date": "2026-11-20",
      "value": -0.449
@@ -3521,49 +3512,51 @@
      "date": "2026-09-22",
      "value": -2.773
     },
-    "mean": -1.8622,
-    "text": "보관 65개(2026-09-10~2026-12-09) 중 하위 65% 위치 · 고점 -0.449(2026-11-20) · 저점 -2.773(2026-09-22)"
+    "mean": -1.8551,
+    "text": "보관 66개(2026-09-10~2026-12-10) 중 하위 81% 위치 · 고점 -0.449(2026-11-20) · 저점 -2.773(2026-09-22)"
    },
    "changes": [
     {
      "window": "1주",
-     "baseDate": "2026-12-02",
-     "baseValue": -1.783,
-     "change": 0.055,
+     "baseDate": "2026-12-03",
+     "baseValue": -2.227,
+     "change": 0.834,
      "unit": "pt"
     },
     {
      "window": "1개월",
-     "baseDate": "2026-11-09",
-     "baseValue": -1.56,
-     "change": -0.168,
+     "baseDate": "2026-11-10",
+     "baseValue": -1.834,
+     "change": 0.441,
      "unit": "pt"
     },
     {
      "window": "3개월",
-     "change": null,
-     "note": "자료 부족"
+     "baseDate": "2026-09-10",
+     "baseValue": -2.289,
+     "change": 0.896,
+     "unit": "pt"
     }
    ],
    "changeNote": "일간 지표 · 1주·1개월·3개월 변화(달력일 기준, 기준일 앞 7일 안의 관측치)",
-   "move": "하락",
-   "pace": "방향 전환",
-   "speedText": "1주 하루 평균 +0.008 vs 1개월 −0.006pt",
-   "ageDays": 6,
+   "move": "상승",
+   "pace": "가속",
+   "speedText": "1주 하루 평균 +0.119 vs 1개월 +0.015pt",
+   "ageDays": 5,
    "status": "정상",
    "impact": "우호",
    "impactBasis": "규칙",
-   "basis": "-1.73(0=평균) · 20거래일 +0.22 — 0 초과 또는 20거래일 +1 이상 비우호, 0 이하이면서 변화 +0.5 미만 우호",
+   "basis": "-1.39(0=평균) · 20거래일 +0.49 — 0 초과 또는 20거래일 +1 이상 비우호, 0 이하이면서 변화 +0.5 미만 우호",
    "effective": "우호",
    "environment": "긍정",
    "environmentReason": "승인 점검표 판정",
-   "directionBasis": "1개월 −0.17pt",
+   "directionBasis": "1개월 +0.44pt",
    "speed": "미확인",
    "speedReason": "방향이 개선·악화가 아님",
    "direction": "유지",
    "directionReason": "승인 임계값 OFR 20거래일 +0.5(우호 상한)를 1개월 변화에 준용",
-   "shortDirection": "유지",
-   "turn": null,
+   "shortDirection": "악화",
+   "turn": "새로 악화",
    "leading": false
   },
   {
@@ -9886,7 +9879,7 @@
   "policy": {
    "state": "인상 기대 강화",
    "basis": "FedWatch 2027-01-27 회의 인상 확률 2026-12-08 66.6% → 2026-12-10 75.8%(수기 확인값)",
-   "supplement": "보조: 미 국채 2년 1개월 +1bp(판정 미사용)"
+   "supplement": "보조: 미 국채 2년 1개월 −16bp(판정 미사용)"
   },
   "conditions": [
    {
@@ -10604,11 +10597,11 @@
     },
     {
      "id": "ust10y",
-     "asOf": "2026-12-11"
+     "asOf": "2026-12-14"
     },
     {
      "id": "real10y",
-     "asOf": "2026-12-11"
+     "asOf": "2026-12-14"
     },
     {
      "id": "dollar",
@@ -10632,7 +10625,7 @@
     },
     {
      "id": "fsi",
-     "asOf": "2026-12-09"
+     "asOf": "2026-12-10"
     },
     {
      "id": "vix",
@@ -10643,15 +10636,15 @@
   {
    "key": "turns",
    "title": "새롭게 개선·악화된 지표",
-   "text": "새로 개선: 미 국채 10년·10년 실질금리(TIPS) / 새로 악화: 없음(대표 지표 · 보조 지표는 지표별 분석 참고) · 반등 선행 신호 후보 없음",
+   "text": "새로 개선: 10년 실질금리(TIPS) / 새로 악화: OFR 금융 스트레스 지수(대표 지표 · 보조 지표는 지표별 분석 참고) · 반등 선행 신호 후보 없음",
    "refs": [
     {
-     "id": "ust10y",
-     "asOf": "2026-12-11"
+     "id": "real10y",
+     "asOf": "2026-12-14"
     },
     {
-     "id": "real10y",
-     "asOf": "2026-12-11"
+     "id": "fsi",
+     "asOf": "2026-12-10"
     }
    ]
   },
@@ -10717,12 +10710,12 @@
   },
   "note": "같은 규칙 버전의 저장 판단끼리만 비교"
  },
- "judgedAt": "2026-12-14T21:30:13Z",
+ "judgedAt": "2026-12-15T10:19:48Z",
  "inputs": {
   "credit": {
    "file": "us-credit/data.json",
-   "sha256": "5171dddb1bd16957",
-   "collectedAt": "2026-12-14T10:42:48Z"
+   "sha256": "068cadaf1a138085",
+   "collectedAt": "2026-12-15T10:19:27Z"
   },
   "macro": {
    "file": "us-macro/data.json",
