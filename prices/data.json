@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "run": {
-  "at": "2026-12-15T04:00:31Z",
+  "at": "2026-12-15T16:45:47Z",
   "symbols": 9,
   "succeeded": 9,
   "failed": 0
@@ -38,9 +38,9 @@
    "adjustedClose": 175500.0,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/005930.KS/history/",
-   "checkedAt": "2026-12-15T04:00:31Z",
+   "checkedAt": "2026-12-15T16:45:47Z",
    "collectedAt": "2026-12-14T10:42:45Z",
-   "lastSuccessAt": "2026-12-15T04:00:31Z",
+   "lastSuccessAt": "2026-12-15T16:45:47Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
@@ -60,9 +60,9 @@
    "adjustedClose": 77500.0,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/066970.KS/history/",
-   "checkedAt": "2026-12-15T04:00:31Z",
+   "checkedAt": "2026-12-15T16:45:47Z",
    "collectedAt": "2026-12-14T10:42:45Z",
-   "lastSuccessAt": "2026-12-15T04:00:31Z",
+   "lastSuccessAt": "2026-12-15T16:45:47Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
@@ -82,9 +82,9 @@
    "adjustedClose": 346000.0,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/373220.KS/history/",
-   "checkedAt": "2026-12-15T04:00:31Z",
+   "checkedAt": "2026-12-15T16:45:47Z",
    "collectedAt": "2026-12-14T10:42:45Z",
-   "lastSuccessAt": "2026-12-15T04:00:31Z",
+   "lastSuccessAt": "2026-12-15T16:45:47Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
@@ -104,9 +104,9 @@
    "adjustedClose": 4147.0,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/7936.T/history/",
-   "checkedAt": "2026-12-15T04:00:31Z",
+   "checkedAt": "2026-12-15T16:45:47Z",
    "collectedAt": "2026-12-14T10:42:45Z",
-   "lastSuccessAt": "2026-12-15T04:00:31Z",
+   "lastSuccessAt": "2026-12-15T16:45:47Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
@@ -126,9 +126,9 @@
    "adjustedClose": 348.12,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/AVGO/history/",
-   "checkedAt": "2026-12-15T04:00:31Z",
+   "checkedAt": "2026-12-15T16:45:47Z",
    "collectedAt": "2026-12-14T21:29:56Z",
-   "lastSuccessAt": "2026-12-15T04:00:31Z",
+   "lastSuccessAt": "2026-12-15T16:45:47Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
@@ -148,9 +148,9 @@
    "adjustedClose": 5.04,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/FLNC/history/",
-   "checkedAt": "2026-12-15T04:00:31Z",
+   "checkedAt": "2026-12-15T16:45:47Z",
    "collectedAt": "2026-12-14T21:29:56Z",
-   "lastSuccessAt": "2026-12-15T04:00:31Z",
+   "lastSuccessAt": "2026-12-15T16:45:47Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
@@ -170,9 +170,9 @@
    "adjustedClose": 123.62,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/NVDA/history/",
-   "checkedAt": "2026-12-15T04:00:31Z",
+   "checkedAt": "2026-12-15T16:45:47Z",
    "collectedAt": "2026-12-14T21:29:56Z",
-   "lastSuccessAt": "2026-12-15T04:00:31Z",
+   "lastSuccessAt": "2026-12-15T16:45:47Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
@@ -192,9 +192,9 @@
    "adjustedClose": 362.57,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/TSLA/history/",
-   "checkedAt": "2026-12-15T04:00:31Z",
+   "checkedAt": "2026-12-15T16:45:47Z",
    "collectedAt": "2026-12-14T21:29:56Z",
-   "lastSuccessAt": "2026-12-15T04:00:31Z",
+   "lastSuccessAt": "2026-12-15T16:45:47Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
@@ -214,9 +214,9 @@
    "adjustedClose": 631.53,
    "source": "Yahoo Finance chart API",
    "sourceUrl": "https://finance.yahoo.com/quote/ULTA/history/",
-   "checkedAt": "2026-12-15T04:00:31Z",
+   "checkedAt": "2026-12-15T16:45:47Z",
    "collectedAt": "2026-12-14T21:29:56Z",
-   "lastSuccessAt": "2026-12-15T04:00:31Z",
+   "lastSuccessAt": "2026-12-15T16:45:47Z",
    "license": {
     "confirmed": false,
     "label": "Yahoo 약관상 재배포 제한 · 공개 게시 이용 조건 미확인"
