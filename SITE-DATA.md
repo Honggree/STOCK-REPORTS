@@ -59,6 +59,8 @@
 
 ## BUY 정책 승인
 
+2026-12-16 승인: 기대수익률 20% 이상, 종가 3거래일 이내, 보고서 90일 이내. 목표가 산정 방법은 정책 파일의 `targetPriceRule`. 값을 바꿀 때는 아래 순서를 따른다.
+
 1. `policy/buy-policy.json`의 `thresholds.*.approved`에 승인 값을 넣고 `status`를 `approved`, `approvedAt`·`approvedBy`를 기록한다.
 2. 작업 원본에서 `python3 outputs/sync-site-seeds.py work/STOCK-REPORTS`로 내장 자료를 맞춘 뒤 `stock --deploy-ui`로 화면을 게시한다.
 
