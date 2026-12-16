@@ -113,6 +113,13 @@ summary { cursor:pointer; color:var(--link); font-weight:700 }
 
 .quarter-chart { margin:16px 0; padding:clamp(12px,2vw,18px); border:1px solid var(--line); border-radius:15px; background:var(--raised) }
 .quarter-chart h4 { margin:0 0 8px; font-size:1.06rem }
+.signal-note { margin:0 0 12px; padding:2px 0 2px 12px; border-left:2px solid var(--line) }
+.signal-note p { margin:3px 0 0 }
+.signal-head { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center }
+.signal-head:not(:first-child) { margin-top:8px }
+.signal-metrics { display:flex; flex-wrap:wrap; gap:0 16px; color:var(--muted); font-size:.87rem; font-variant-numeric:tabular-nums }
+.signal-metrics strong { color:var(--text) }
+.signal-note .signal-text { margin-top:7px; font-size:.92rem; line-height:1.6; word-break:keep-all }
 .quarter-legend { display:flex; gap:8px 18px; flex-wrap:wrap; font-size:.85rem; font-weight:700 }
 .quarter-legend span::before { content:""; display:inline-block; width:.7em; height:.7em; margin-right:.42em; border-radius:2px; background:currentColor }
 .quarter-legend span[data-series=margin]::before { height:.23em; vertical-align:.23em }
@@ -1542,7 +1549,7 @@ function consolidatedQuarterScope(scope) {
 }
 
 function quarterHistory(headers, rows, quarters, scope = "") {
-    const compact = text => (text || "").replaceAll("*", "").replace(/\s/g, "").toUpperCase();
+    const compact = fcfMetric;
     const metricColumn = headers.findIndex(label => compact(label) === "지표");
     const scopeColumn = headers.findIndex(label => /^(?:범위|구분|사업부)$/.test(compact(label)));
     const unitColumn = headers.findIndex(label => compact(label) === "단위");
@@ -1688,12 +1695,407 @@ function inspectChart(container, canvas, points, pointX, bounds, readPoint) {
     canvas.addEventListener("blur",()=>{if(!touchOpen)close();});
 }
 
-function renderQuarterHistory(parent, history) {
+// <earnings-signals> 실적 변곡점·투자 시사점 판정. 화면과 무관한 규칙 모듈이며 outputs/test_earnings_signals.py가 이 구간만 떼어 시험한다.
+// 원칙: 표의 수치로 확인되는 사실만 판정, 원인은 '가능성·점검 필요'로 표현, 적자 구간에는 이익 증감률 미적용, 비교 분기가 없으면 판정 제외.
+const earningsSignals=(()=>{
+    const LIMIT={flat:1, margin:.3, structure:.5, revenueTurn:1, profitTurn:2, relativeTurn:.1, cash:.05, incrementalRevenue:3, incrementalOutlier:200, stock:5};
+    const compact=text=>(text||"").replace(/\[[^\]]*\]/g,"").replace(/[*\s]/g,"").toUpperCase();
+    const known=Number.isFinite;
+    const signed=(value,digits=1)=>(value>0?"+":value<0?"−":"")+Math.abs(value).toFixed(digits);
+    const rate=value=>signed(value)+"%", point=value=>signed(value)+"%p", plain=value=>(value<0?"−":"")+Math.abs(value).toFixed(1)+"%";
+    const metrics={
+        revenue:/^(?:매출액?|총매출액?|REVENUE|NETSALES)$/,
+        grossMargin:/^(?:매출총이익률(?:\(GPM\))?|GPM|GROSSMARGIN)$/,
+        netIncome:/^(?:지배(?:주주|기업)?(?:귀속)?)?(?:당기)?(?:순이익|순손익|순이익\(손실\)|NETINCOME)$/,
+        ocf:/^(?:영업현금흐름|영업활동현금흐름|OCF|OPERATINGCASHFLOW)$/,
+        capex:/^(?:(?:현금|실제)?CAPEX|설비투자|자본적지출)$/,
+        fcf:/^(?:FCF|잉여현금흐름)(?:\(FCF\)|·계산)?$/,
+        inventory:/^(?:재고자산|재고|INVENTOR(?:Y|IES))$/,
+        receivables:/^(?:매출채권|ACCOUNTSRECEIVABLE)$/
+    };
+    const financial=/^(?:순이자이익|순이자수익|이자수익|보험손익|보험수익|순영업수익|NETINTERESTINCOME)$/;
+    const adjusted=/조정|NON-?GAAP|ADJUSTED/;
+    const company=scope=>/^(?:전사|연결|전체|CONSOLIDATED)(?:$|[·ㆍ/(]|GAAP|기준)/.test(scope);
+
+    function quarterIndex(label) {
+        const found=label.match(/(\d{4}|\d{2})\s*[-/]?\s*Q([1-4])\b/i);
+        return found ? (Number(found[1])%100)*4+Number(found[2])-1 : null;
+    }
+    // 오래된 분기 → 최근 분기. yoy는 같은 표에 전년 동기가 없을 때만 공시·보고서 YoY 열을 사용한다.
+    function track(values,columns,index,canBeLoss) {
+        const year=i=>index[i]!==null&&index[i-4]===index[i]-4?i-4:-1;
+        const before=i=>index[i]!==null&&index[i-1]===index[i]-1?i-1:-1;
+        const yoy=values.map((value,i)=>{
+            const base=year(i)>=0?values[year(i)]:null;
+            if(!known(value)||canBeLoss&&value<0) return null;
+            if(known(base)) return base>0?(value/base-1)*100:null;
+            return known(columns?.[i])?columns[i]:null;
+        });
+        return {values,yoy,year:i=>year(i)>=0?values[year(i)]:null,before:i=>before(i)>=0?values[before(i)]:null};
+    }
+    function context(headers,rows,quarters) {
+        const labels=headers.map(compact), at=pattern=>labels.findIndex(label=>pattern.test(label));
+        const metric=at(/^지표$/), scope=at(/^(?:범위|구분|사업부)$/), unit=at(/^단위$/);
+        if(metric<0||scope<0||unit<0) return null;
+        const index=quarters.map(quarterIndex).reverse();
+        const read=(row,offset)=>quarters.map((_,i)=>row?quarterlyNumber((row[3+i*3+offset]||"").replace(/\[[^\]]*\]/g,"").replace(/%p?$/,"")):null).reverse();
+        const total=rows.filter(row=>company(compact(row[scope]))&&!adjusted.test(compact(row[scope])+compact(row[metric])));
+        const find=(pattern,list=total)=>list.find(row=>pattern.test(compact(row[metric]))&&read(row,0).some(known));
+        const make=(row,loss)=>row?{...track(read(row,0),read(row,1),index,loss),unit:compact(row[unit])}:null;
+        const mixed=list=>{ const flags=list.map(row=>adjusted.test(compact(row[scope])+compact(row[metric]))); return flags.some(Boolean)&&!flags.every(Boolean); };
+        const net=find(metrics.netIncome)||rows.find(row=>/^지배/.test(compact(row[scope]))&&metrics.netIncome.test(compact(row[metric])));
+        return {
+            index, quarters:[...quarters].reverse(), read,
+            rowsOf:wanted=>rows.filter(row=>compact(row[scope])===compact(wanted)),
+            column:(list,pattern)=>read(list.find(row=>pattern.test(compact(row[metric]))),1),
+            company:total, gross:make(find(metrics.grossMargin),true), net:make(net,true),
+            revenue:make(find(metrics.revenue)), ocf:make(find(metrics.ocf),true), capex:make(find(metrics.capex)), fcf:make(find(metrics.fcf),true),
+            inventory:make(find(metrics.inventory)), receivables:make(find(metrics.receivables)),
+            financial:rows.some(row=>company(compact(row[scope]))&&financial.test(compact(row[metric]))),
+            mixedBasis:mixed(rows.filter(row=>company(compact(row[scope]))&&/^(?:매출액?|영업이익|영업손익)$/.test(compact(row[metric])))),
+            metricOf:row=>compact(row[metric])
+        };
+    }
+    // 차트에 그린 값(history.items)을 그대로 받아 그래프와 코멘트가 다른 숫자를 쓰지 않게 한다.
+    function model(ctx,history) {
+        const list=history.scope==="전사"?ctx.company:ctx.rowsOf(history.scope);
+        const profitName=history.profitLabel, profitPattern=profitName==="영업이익"?/^(?:영업이익|영업손익|영업이익\(손실\)|OPERATINGINCOME|OPERATINGPROFIT)$/:
+            profitName==="매출총이익"?/^(?:매출총이익|매출총손익|GROSSPROFIT)$/:/^(?:카테고리이익|CATEGORYPROFIT)$/;
+        const pick=key=>history.items.map(item=>item[key]);
+        const revenue=track(pick("revenue"),ctx.column(list,metrics.revenue),ctx.index);
+        const profit=track(pick("profit"),ctx.column(list,profitPattern),ctx.index,true);
+        const margin=track(pick("margin"),null,ctx.index,true);
+        const consistent=i=>{
+            const sales=revenue.values[i],income=profit.values[i],shown=margin.values[i];
+            return !known(shown)||!(sales>0)||!known(income)||Math.abs(income/sales*100-shown)<=.6;
+        };
+        const marginChange=margin.values.map((value,i)=>{
+            const base=margin.year(i);
+            return known(value)&&known(base)&&consistent(i)&&consistent(i-4)?value-base:null;
+        });
+        const incremental=revenue.values.map((sales,i)=>{
+            const baseSales=revenue.year(i),income=profit.values[i],baseIncome=profit.year(i);
+            if(![sales,baseSales,income,baseIncome].every(known)||baseSales<=0) return {value:null,reason:"전년 동기 미확보"};
+            const growth=(sales/baseSales-1)*100;
+            if(growth<=0) return {value:null,reason:"매출 감소로 해석 제외"};
+            if(growth<LIMIT.incrementalRevenue) return {value:null,reason:"매출 증가액이 작아 해석 제외"};
+            const value=(income-baseIncome)/(sales-baseSales)*100;
+            return Math.abs(value)>LIMIT.incrementalOutlier?{value:null,reason:"이상치로 해석 제외"}:{value,base:baseIncome/baseSales*100};
+        });
+        return {revenue,profit,margin,marginChange,incremental,profitName,marginName:history.marginLabel==="영업이익률"?"OPM":history.marginLabel,operating:profitName==="영업이익"};
+    }
+    // 성장률의 가속·둔화. 직전 성장률이 높을수록 더 큰 변화가 있어야 변곡으로 본다.
+    function turn(series,minimum) {
+        const move=i=>{
+            const now=series[i],past=series[i-1];
+            if(!known(now)||!known(past)) return 0;
+            return Math.abs(now-past)>=Math.max(minimum,Math.abs(past)*LIMIT.relativeTurn)?Math.sign(now-past):0;
+        };
+        const last=series.length-1,direction=move(last);
+        let streak=0;
+        while(direction&&move(last-streak)===direction) streak++;
+        return {direction,streak};
+    }
+    const streakOf=test=>last=>{ let count=0; while(last-count>=0&&test(last-count)) count++; return count; };
+    const run=count=>count>1?count+"개 분기 연속":"전년 동기 대비";
+
+    function performance(m,ctx) {
+        const last=m.revenue.values.length-1, found=[];
+        const R=m.revenue.yoy[last],P=m.profit.yoy[last],M=m.marginChange[last],income=m.profit.values[last],name=m.profitName;
+        const yearIncome=m.profit.year(last),pastIncome=m.profit.before(last);
+        const add=(priority,family,id,tone,title,badge,list,text,more="")=>found.push({priority,family,id,tone,title,badge,metrics:list.filter(Boolean),text,more});
+        const turnedText=known(income)&&known(yearIncome)&&(income<0)!==(yearIncome<0)?(income<0?"적자전환":"흑자전환"):
+            income<0&&yearIncome<0?(income<yearIncome?"적자 확대":"적자 축소"):"";
+        const sales=known(R)&&["매출 YoY",rate(R)], gain=known(P)?[name+" YoY",rate(P)]:turnedText&&[name+" YoY",turnedText];
+        const change=known(M)?[m.marginName,point(M)]:known(m.margin.values[last])&&[m.marginName,plain(m.margin.values[last])];
+        const path=(label,series)=>known(series[last-1])&&known(series[last])&&[label,rate(series[last-1])+" → "+rate(series[last])];
+        const level=[sales,gain,change];
+        const qoq=known(income)&&known(pastIncome)&&pastIncome>0&&income>=0?(income/pastIncome-1)*100:null;
+        const seasonal=known(qoq)&&qoq<=-5?`전분기 대비 ${name} ${rate(qoq)}로 계절성 감안 필요.`:"";
+
+        // 1. 흑자전환·적자전환·적자 축소·확대
+        if(known(income)) {
+            const levels=[m.margin.before(last),m.margin.values[last]];
+            const amounts=[sales,levels.every(known)&&[m.marginName+" 전분기 대비",levels.map(plain).join(" → ")],change&&[m.marginName+(known(M)?" YoY":""),change[1]]];
+            const losses=streakOf(i=>m.profit.values[i]<0)(last);
+            if(income<0&&pastIncome>=0&&known(pastIncome)) add(1,"state","to-loss","negative",name+" 적자전환","전분기 대비",amounts,
+                `${R>=LIMIT.flat?"매출 증가에도 ":""}${name} 흑자 기조 중단. 일회성 여부와 다음 분기 흑자 복귀 가능성 점검 필요.`);
+            else if(income>=0&&pastIncome<0) add(1,"state","to-profit","positive",name+" 흑자전환","전분기 대비",amounts,`직전 분기 적자에서 벗어난 손익 변곡. 흑자 지속 여부 확인 필요.`);
+            else if(income<0) {
+                const base=known(yearIncome)&&yearIncome<0?yearIncome:pastIncome;
+                if(known(base)&&Math.abs(income-base)>=Math.abs(base)*LIMIT.cash) {
+                    const worse=income<base;
+                    add(1,"state",worse?"loss-wider":"loss-narrower",worse?"negative":"positive",name+(worse?" 적자 확대":" 적자 축소"),losses+"개 분기 연속 적자",amounts,
+                        worse?`${yearIncome>=0&&known(yearIncome)?"전년 동기 흑자에서 적자로 돌아선 뒤 ":""}손실 규모 확대. 손익분기 도달 시점의 지연 가능성 점검 필요.`:"손실 규모 축소 구간. 흑자 도달 전까지 이익 증감률 해석은 제외.");
+                }
+            }
+            else if(yearIncome<0) add(1,"state","to-profit-year","positive",name+" 흑자전환","전년 동기 대비",amounts,"전년 동기 적자에서 흑자로 개선. 낮은 기저를 감안한 이익 지속성 확인 필요.");
+        }
+        const steady=known(income)&&income>=0;
+
+        // 2. 기존 추세의 반전
+        const Rp=m.revenue.yoy[last-1],Pp=m.profit.yoy[last-1];
+        if(Pp<0&&known(Pp)&&P>=LIMIT.flat) add(2,"momentum","profit-up-turn","positive","이익 성장률 플러스 전환","전분기 감소 → 증가",[path(name+" YoY",m.profit.yoy),sales,change],
+            `${name} 역성장 국면에서 증가로 전환.${M<=-LIMIT.margin?` 다만 ${m.marginName}은 전년 동기를 밑돌아 수익성 회복 확인 필요.`:" 다음 분기 증가세 유지 여부가 핵심."}`);
+        if(Pp>0&&P<=-LIMIT.flat) add(2,"momentum","profit-down-turn","negative","이익 성장률 마이너스 전환","전분기 증가 → 감소",[path(name+" YoY",m.profit.yoy),sales,change],`${name} 증가세 중단. 일회성 비용과 구조적 수익성 하락의 구분 필요.`);
+        if(Rp>0&&R<=-LIMIT.flat) add(2,"momentum","sales-down-turn","negative","매출 성장률 마이너스 전환","전분기 증가 → 감소",[path("매출 YoY",m.revenue.yoy),gain,change],"외형 성장세 중단. 높은 기저 또는 수요 둔화 여부 점검 필요.");
+        if(Rp<0&&known(Rp)&&R>=LIMIT.flat) add(2,"momentum","sales-up-turn","positive","매출 성장률 플러스 전환","전분기 감소 → 증가",[path("매출 YoY",m.revenue.yoy),gain,change],"외형 역성장 국면 탈피. 낮은 기저 영향과 수요 회복의 구분 필요.");
+        const improved=streakOf(i=>m.marginChange[i]>0)(last-1),worsened=streakOf(i=>known(m.marginChange[i])&&m.marginChange[i]<0)(last-1);
+        if(steady&&M<=-LIMIT.margin&&improved>=2) add(2,"leverage","margin-down-turn","caution",m.marginName+" 개선 흐름 반전",improved+"개 분기 개선 후 하락",[change,sales,gain],
+            `전년 동기 대비 ${m.marginName} 개선세 중단.${P>0?` ${name} 증가가 이익률이 아닌 외형 확대에 의존한 구간.`:""}`);
+        if(steady&&M>=LIMIT.margin&&worsened>=2) add(2,"leverage","margin-up-turn","positive",m.marginName+" 하락 흐름 반전",worsened+"개 분기 하락 후 개선",[change,sales,gain],`전년 동기 대비 ${m.marginName} 하락세 중단. 개선 폭의 지속 여부 확인 필요.`);
+
+        // 3. 성장률 가속·둔화
+        const r=turn(m.revenue.yoy,LIMIT.revenueTurn),p=turn(m.profit.yoy,LIMIT.profitTurn);
+        const tracks=[path("매출 YoY",m.revenue.yoy),path(name+" YoY",m.profit.yoy),change];
+        const paceBadge=(count,word)=>count>1?`${count}개 분기 연속 ${word}`:`직전 분기 대비 ${word}`;
+        const cautionBase=P>=100&&R>=50?" 높은 성장률 자체는 유지.":"";
+        if(R>0&&P>0) {
+            if(r.direction>0&&p.direction>0) add(3,"momentum","pace-up","positive","실적 성장 모멘텀 강화",paceBadge(Math.min(r.streak,p.streak),"가속"),tracks,`매출과 ${name} 성장률의 동반 가속. 외형과 이익이 함께 확대되는 구간.`,seasonal);
+            else if(r.direction<0&&p.direction<0) add(3,"momentum","pace-down","caution","실적 성장 모멘텀 약화",paceBadge(Math.min(r.streak,p.streak),"둔화"),tracks,`성장은 지속되나 매출과 ${name} 증가율이 함께 둔화.${cautionBase}`);
+            else if(r.direction<0&&p.direction>0) add(3,"momentum","profit-led","positive","수익성 중심의 이익 성장",paceBadge(1,"이익 가속"),tracks,`매출 증가율 둔화에도 ${name} 증가율은 가속. 외형보다 이익률 개선의 기여가 큰 구간.`,seasonal);
+            else if(r.direction>0&&p.direction<0) add(3,"momentum","sales-led","caution","성장 대비 이익 전환 효율 약화",paceBadge(1,"이익 둔화"),tracks,`매출 성장은 가속되나 ${name} 증가율은 둔화. 비용 증가 요인 점검 필요.`);
+            else if(p.direction) add(3,"momentum",p.direction>0?"profit-pace-up":"profit-pace-down",p.direction>0?"positive":"caution",p.direction>0?"이익 성장 가속":"이익 성장 탄력 둔화",paceBadge(p.streak,p.direction>0?"가속":"둔화"),tracks,
+                p.direction>0?`매출 성장률이 유지되는 가운데 ${name} 증가율 확대.`:`매출 성장률은 유지되나 ${name} 증가율은 둔화.${cautionBase}`);
+        }
+        if(R>=LIMIT.flat&&r.direction&&!(P>0&&p.direction)) add(3,"momentum",r.direction>0?"sales-pace-up":"sales-pace-down",r.direction>0?"positive":"caution",r.direction>0?"외형 성장 가속":"외형 성장 탄력 둔화",
+            paceBadge(r.streak,r.direction>0?"가속":"둔화"),[tracks[0],gain,change],r.direction>0?"매출 증가율 확대 구간. 수요 강도와 낮은 기저 영향의 구분 필요.":"매출 증가는 이어지나 증가율은 낮아지는 구간.");
+        if(P<0&&Pp<0&&p.direction>0) add(3,"momentum","decline-slower","neutral","이익 역성장 폭 축소",paceBadge(p.streak,"축소"),tracks,`${name} 감소율 축소로 실적 반등 가능성. 증가 전환 여부 확인 필요.`);
+
+        // 4. 영업레버리지 (매출총이익·카테고리 이익만 공개된 사업부는 이익률 표현으로 한정)
+        if(steady&&!ctx.financial&&known(R)&&known(P)) {
+            const better=i=>m.revenue.yoy[i]>=LIMIT.flat&&m.profit.yoy[i]>m.revenue.yoy[i]&&!(known(m.marginChange[i])&&m.marginChange[i]<=0);
+            const worse=i=>m.revenue.yoy[i]<=-LIMIT.flat&&m.profit.yoy[i]<m.revenue.yoy[i]&&!(known(m.marginChange[i])&&m.marginChange[i]>=0);
+            const extra=m.incremental[last];
+            if(R>=LIMIT.flat&&P-R>=LIMIT.flat&&!(known(M)&&M<LIMIT.margin)) {
+                const recent=m.incremental.slice(-3).map(item=>item.value);
+                const rising=recent.every(known)&&recent[0]<recent[1]&&recent[1]<recent[2];
+                add(4,"leverage","leverage-up","positive",m.operating?"영업레버리지 발생 가능성":"이익률 개선 동반 성장",run(streakOf(better)(last)),level,
+                    `매출 증가율을 웃도는 ${name} 증가세${known(extra.value)&&extra.value>extra.base?`, 증분 이익률 ${plain(extra.value)}로 전년 동기 ${plain(extra.base)} 상회`:""}.`,
+                    rising?"증분 이익률도 3개 분기 연속 상승.":seasonal);
+            }
+            else if(R>=LIMIT.flat&&P<=-LIMIT.flat) add(4,"leverage","margin-loss","negative","외형 성장에도 수익성 악화",run(streakOf(i=>m.revenue.yoy[i]>=LIMIT.flat&&m.profit.yoy[i]<=-LIMIT.flat)(last)),level,`매출 증가가 ${name} 증가로 이어지지 않는 구간. 비용 증가 요인 점검 필요.`);
+            else if(R<=-LIMIT.flat&&P>=LIMIT.flat) add(4,"leverage","efficiency","neutral","비용 효율화 또는 제품 믹스 개선 가능성","전년 동기 대비",level,`매출 감소에도 ${name} 증가. 외형 회복 없는 이익 증가의 지속성 점검 필요.`);
+            else if(R<=-LIMIT.flat&&P<R&&M<=-LIMIT.margin) add(4,"leverage","leverage-down","negative",m.operating?"역영업레버리지 발생 가능성":"이익률 하락 동반 역성장",run(streakOf(worse)(last)),level,`매출 감소율을 웃도는 ${name} 감소. 고정비 부담 확대 가능성 점검 필요.`);
+            else if(Math.abs(R)<LIMIT.flat&&P<=-5&&M<=-LIMIT.margin) add(4,"leverage","flat-loss","negative","매출 정체 속 수익성 악화","전년 동기 대비",level,`매출이 전년 수준에 머문 가운데 ${name} 큰 폭 감소. 비용 구조 점검 필요.`);
+            else if(R>=LIMIT.flat&&P>0&&R-P>=LIMIT.flat&&M<=-LIMIT.margin) add(4,"leverage","profit-lag","caution","외형 성장 대비 이익 증가 부진","전년 동기 대비",level,`매출 증가율을 밑도는 ${name} 증가${known(extra.value)&&extra.value<extra.base?`, 증분 이익률 ${plain(extra.value)}로 전년 동기 ${plain(extra.base)} 하회`:""}.`);
+        }
+
+        // 5. GPM·OPM 구조. 영업비용률 = GPM − OPM
+        if(m.operating&&!ctx.financial&&ctx.gross&&!m.segment) {
+            const gross=ctx.gross.values[last],base=ctx.gross.year(last);
+            if(known(gross)&&known(base)&&known(M)) {
+                const G=gross-base,cost=G-M,list=[["GPM",point(G)],["OPM",point(M)],["영업비용률",point(cost)]];
+                const both=Math.abs(G)>=LIMIT.structure&&Math.abs(M)>=LIMIT.structure;
+                if(both&&G>0&&M>0) add(5,"margin","margin-up","positive","전반적인 수익성 개선","전년 동기 대비",list,"매출총이익률과 영업이익률의 동반 상승.");
+                if(both&&G>0&&M<0) add(5,"margin","cost-up","caution","매출총이익률 개선에도 영업비용 부담 확대","전년 동기 대비",list,`매출총이익률 개선분을 웃도는 영업비용률 상승.`);
+                if(both&&G<0&&M>0) add(5,"margin","cost-down","neutral","영업비용률 하락을 통한 수익성 방어","전년 동기 대비",list,"매출총이익률 하락을 영업비용률 개선으로 상쇄. 비용 절감 여력의 지속성 점검 필요.");
+                if(both&&G<0&&M<0) add(5,"margin","margin-down","negative","전반적인 마진 압박","전년 동기 대비",list,"매출총이익률과 영업이익률의 동반 하락.");
+            }
+        }
+
+        // 6. 영업이익과 순이익의 괴리
+        if(m.operating&&ctx.net&&!m.segment&&known(income)) {
+            const net=ctx.net.values[last],base=ctx.net.year(last),N=ctx.net.yoy[last];
+            const netText=known(N)?rate(N):net<0&&base>=0&&known(base)?"적자전환":net<0&&base<0?(net<base?"적자 확대":"적자 축소"):"";
+            const list=[gain,netText&&["순이익 YoY",netText]];
+            if(P>=LIMIT.flat&&(N<=-LIMIT.flat||net<0&&base>=0&&known(base))) add(6,"quality","net-down","caution","영업이익 증가에도 순이익 감소","전년 동기 대비",list,"영업외손익과 세금 부담 점검 필요.");
+            if(P<=-LIMIT.flat&&N>=LIMIT.flat) add(6,"quality","net-up","caution","영업이익 감소에도 순이익 증가","전년 동기 대비",list,"영업외이익과 일회성 이익의 기여 점검 필요.");
+        }
+
+        // 7. 최근 8개 분기 최고·최저
+        const extreme=(series,sign)=>series.values.length>=8&&series.values.slice(-8).every(known)&&series.values.slice(-8,-1).every(value=>sign*(series.values[last]-value)>0);
+        for(const [sign,word,tone] of [[1,"최고","positive"],[-1,"최저","caution"]]) {
+            const list=[[m.revenue,"매출"],[m.profit,name],[m.margin,m.marginName]].filter(([series])=>extreme(series,sign)).map(item=>item[1]);
+            if(list.some(label=>label!=="매출")) add(7,"extreme",sign>0?"high":"low",tone,`최근 8개 분기 ${word} ${list.join("·")}`,"8개 분기 중",[],sign>0?"실적 고점 경신 구간. 다음 분기 비교 기준의 상승 감안 필요.":"최근 2년 내 가장 낮은 수준. 저점 통과 여부 확인 필요.");
+        }
+        if(steady&&known(P)) {
+            const margins=m.margin.values.filter(known).sort((a,b)=>a-b),median=margins[Math.floor(margins.length/2)];
+            const base=m.margin.year(last);
+            if(P>=300||known(base)&&base<median*.6) for(const item of found) if(item.tone==="positive"&&item.priority<=4) item.base=true;
+        }
+        return found;
+    }
+
+    function cash(ctx,m) {
+        if(ctx.financial) return [];
+        const last=ctx.index.length-1,found=[];
+        const compare=series=>{
+            if(!series) return null;
+            const now=series.values[last],base=series.year(last);
+            if(!known(now)||!known(base)||base===0) return null;
+            const all=series.values.slice(-8),full=all.length===8&&all.every(known);
+            const sum=list=>list.reduce((a,b)=>a+b,0),ttm=full?sum(all.slice(4)):null,ttmBase=full?sum(all.slice(0,4)):null;
+            const direction=(a,b)=>Math.abs(a-b)<Math.abs(b)*LIMIT.cash?0:Math.sign(a-b);
+            const words=(a,b)=>a<0&&b>=0?"적자전환":a>=0&&b<0?"흑자전환":a<0?(a<b?"적자 확대":"적자 축소"):rate((a/b-1)*100);
+            return {delta:now-base,direction:direction(now,base),text:words(now,base),ttm:full?direction(ttm,ttmBase):null,ttmText:full?words(ttm,ttmBase):""};
+        };
+        // CAPEX는 표에 지출액을 음수로 적은 보고서도 있어 절댓값으로 비교한다.
+        const spend=ctx.capex&&{...ctx.capex,values:ctx.capex.values.map(value=>known(value)?Math.abs(value):value),year:i=>{const base=ctx.capex.year(i);return known(base)?Math.abs(base):null;}};
+        const ocf=compare(ctx.ocf),capex=compare(spend),fcf=compare(ctx.fcf);
+        const P=m.profit.yoy[last],N=ctx.net?.yoy[last],R=m.revenue.yoy[last];
+        const item=(label,value)=>value&&[label,value.text];
+        const trailing=(label,value)=>value?.ttmText&&[label+" 최근 12개월",value.ttmText];
+        const agree=value=>value?.ttm==null?"최근 12개월 누적 비교는 자료 부족.":value.ttm===value.direction?"최근 12개월 누적으로도 같은 방향.":"최근 12개월 누적은 다른 방향으로, 분기 변동성 감안 필요.";
+        const add=(priority,family,id,tone,title,list,text)=>found.push({priority,family,id,tone,title,badge:"전년 동기 대비",metrics:list.filter(Boolean),text,more:""});
+        if(N>=LIMIT.flat&&ocf?.direction<0) add(1,"conversion","cash-conversion","caution","이익의 현금 전환 약화",[["순이익 YoY",rate(N)],["영업현금흐름 YoY",ocf.text],trailing("영업현금흐름",ocf)],"순이익 증가에도 영업현금흐름 감소. "+agree(ocf));
+        if(fcf?.direction<0&&capex&&ocf) {
+            const investment=capex.delta>0&&capex.delta>=-ocf.delta;
+            if(investment) add(2,"free","capex-burden","caution","투자 확대에 따른 현금 부담",[["CAPEX YoY",capex.text],["FCF YoY",fcf.text],trailing("FCF",fcf)],"FCF 감소의 주된 요인은 CAPEX 증가. "+agree(fcf));
+            else if(P>=LIMIT.flat) add(2,"free","fcf-burden","caution","이익 증가에도 현금창출력 약화",[[m.profitName+" YoY",rate(P)],["FCF YoY",fcf.text],trailing("FCF",fcf)],
+                `FCF 감소의 주된 요인은 영업현금흐름 감소${capex.direction>0?"이며 CAPEX 증가도 동반":""}, 운전자본 부담 점검 필요. `+agree(fcf));
+        }
+        if(fcf?.direction>0&&capex?.direction<0&&R>=LIMIT.flat&&!(m.profit.values[last]<0)) add(2,"free","capex-efficiency","positive","투자 효율 개선 가능성",[["매출 YoY",rate(R)],["CAPEX YoY",capex.text],["FCF YoY",fcf.text]],"CAPEX 축소 속 매출과 FCF 동반 개선. "+agree(fcf));
+        else if(fcf?.direction>0&&P>=LIMIT.flat) add(3,"free","cash-growth","positive","이익 및 현금창출력 동반 개선",[[m.profitName+" YoY",rate(P)],["FCF YoY",fcf.text],trailing("FCF",fcf)],`${m.profitName} 증가가 FCF 개선으로 연결. `+agree(fcf));
+        const free=ctx.fcf?.values[last],freeYear=ctx.fcf?.year(last);
+        if(known(free)&&known(freeYear)&&!found.some(item=>item.family==="free")) {
+            const list=[["영업현금흐름 YoY",ocf?.text],["FCF YoY",fcf?.text],trailing("FCF",fcf)].filter(item=>item&&item[1]);
+            if(free<0&&freeYear>=0) add(1,"free","fcf-to-loss","negative","FCF 적자전환",list,"전년 동기 현금 유입에서 유출로 전환. "+agree(fcf));
+            else if(free>=0&&freeYear<0) add(1,"free","fcf-to-gain","positive","FCF 흑자전환",list,"전년 동기 현금 유출에서 유입으로 전환. "+agree(fcf));
+            else if(m.profit.values[last]<0&&free>0) add(3,"free","loss-with-cash","neutral","영업적자에도 FCF 흑자",list,"운전자본 변동에 따른 일시적 현금 유입 가능성 점검 필요. "+agree(fcf));
+        }
+        // 분기와 최근 12개월 누적의 방향이 다르면 긍정으로 단정하지 않는다.
+        for(const signal of found) if(signal.family==="free"&&signal.tone==="positive"&&fcf?.ttm!=null&&fcf.ttm!==fcf.direction) signal.tone="neutral";
+        return found.concat(workingCapital(ctx));
+    }
+    // 재고·매출채권 행이 표에 있는 보고서에서만 작동한다. 2개 분기 이상 매출 성장률을 웃돌 때만 표시.
+    function workingCapital(ctx) {
+        const found=[],last=ctx.index.length-1;
+        for(const [series,label,title,text] of [[ctx.inventory,"재고","재고 부담 확대 가능성","재고 증가율이 매출 성장률을 지속 상회. 판매 속도와 평가손실 위험 점검 필요."],
+            [ctx.receivables,"매출채권","대금 회수 지연 가능성","매출채권 증가율이 매출 성장률을 지속 상회. 회수 기간과 대손 위험 점검 필요."]]) {
+            if(!series||!ctx.revenue) continue;
+            const count=streakOf(i=>series.yoy[i]-ctx.revenue.yoy[i]>=LIMIT.stock&&known(series.yoy[i])&&known(ctx.revenue.yoy[i]))(last);
+            if(count>=2) found.push({priority:2,family:label,id:label,tone:"caution",title,badge:count+"개 분기 연속",metrics:[[label+" YoY",rate(series.yoy[last])],["매출 YoY",rate(ctx.revenue.yoy[last])]],text,more:""});
+        }
+        return found;
+    }
+
+    function segments(ctx,histories) {
+        const last=ctx.index.length-1,total=ctx.revenue;
+        const list=histories.map(history=>({name:history.scope,m:model(ctx,history)})).filter(item=>known(item.m.revenue.values[last])&&known(item.m.revenue.year(last)));
+        if(list.length<2||!total||!known(total.values[last])||!known(total.year(last))) return null;
+        const growth=total.values[last]-total.year(last),enough=growth>=total.year(last)*LIMIT.incrementalRevenue/100;
+        const profitNames=new Set(list.map(item=>item.m.profitName));
+        const open=profitNames.size===1&&list.every(item=>known(item.m.profit.values[last])&&known(item.m.profit.year(last)));
+        const sum=read=>list.reduce((all,item)=>all+read(item),0);
+        const now=open?sum(item=>item.m.profit.values[last]):null,past=open?sum(item=>item.m.profit.year(last)):null;
+        const shares=open&&list.every(item=>item.m.profit.values[last]>=0&&item.m.profit.year(last)>=0)&&now>0&&past>0;
+        for(const item of list) {
+            const {revenue,profit}=item.m;
+            item.share=revenue.values[last]/total.values[last]*100;
+            item.shareChange=item.share-revenue.year(last)/total.year(last)*100;
+            item.contribution=enough?(revenue.values[last]-revenue.year(last))/growth*100:null;
+            item.profitContribution=open&&now-past>past*LIMIT.incrementalRevenue/100&&past>0?(profit.values[last]-profit.year(last))/(now-past)*100:null;
+            item.profitShare=shares?profit.values[last]/now*100:null;
+            item.profitShareChange=shares?item.profitShare-profit.year(last)/past*100:null;
+        }
+        return {list,profitName:open?[...profitNames][0]:null,average:open?now/sum(item=>item.m.revenue.values[last])*100:null};
+    }
+    const top=(group,key)=>group.list.filter(item=>known(item[key])).sort((a,b)=>b[key]-a[key])[0];
+    function contribution(group) {
+        if(!group) return "";
+        const sales=top(group,"contribution"),profit=top(group,"profitContribution");
+        const word=(item,key)=>`${item.name} ${item[key]>100?"(타 사업부 감소분까지 상쇄)":item[key].toFixed(0)+"%"}`;
+        return [sales&&"매출 증가 기여 1위 "+word(sales,"contribution"),profit&&`사업부 ${group.profitName} 증가 기여 1위 `+word(profit,"profitContribution")].filter(Boolean).join(" · ");
+    }
+    function segmentSignals(item,group) {
+        const found=[],last=item.m.revenue.values.length-1;
+        const share=["매출 비중",`${plain(item.share)} (${point(item.shareChange)})`],part=known(item.contribution)&&["전사 매출 증가 기여",item.contribution.toFixed(0)+"%"];
+        const add=(id,tone,title,list,text)=>found.push({priority:3.5,family:"segment",id,tone,title,badge:"전년 동기 대비",metrics:list.filter(Boolean),text,more:""});
+        const margin=item.m.margin.values[last],before=item.share-item.shareChange;
+        const largest=group.list.every(other=>other.share-other.shareChange<=before);
+        if(item.profitShareChange>=5&&item.profitShare>=50) add("dependence","caution","특정 사업부 이익 의존도 확대",[["이익 비중",`${plain(item.profitShare)} (${point(item.profitShareChange)})`],share,part],"사업부 이익의 집중도 상승. 해당 사업부 업황 변화에 대한 민감도 확대 구간.");
+        if(largest&&turn(item.m.revenue.yoy,LIMIT.revenueTurn).direction<0) add("core-slow","caution","주력 사업부 성장 둔화",[share,part],"매출 비중이 가장 큰 사업부의 증가율 둔화. 전사 성장의 사업부 다변화 여부 확인 필요.");
+        if(item.contribution>=50&&item.shareChange>=2&&item===top(group,"contribution")) add("lead-driver","positive","전사 성장 기여 1위 사업부",[share,part],"전사 매출 증가분의 절반 이상을 담당. 성장의 특정 사업부 집중도 함께 확인 필요.");
+        else if(before<25&&known(item.contribution)&&item.contribution-before>=10) add("new-driver","positive","비주력 사업부의 성장 기여 확대",[share,part],"매출 비중을 웃도는 전사 성장 기여.");
+        if(known(group.average)&&known(margin)&&margin-group.average>=3&&Math.abs(item.shareChange)>=2) {
+            const up=item.shareChange>0;
+            add(up?"mix-up":"mix-down",up?"positive":"caution",up?"고마진 사업부 비중 확대":"고마진 사업부 비중 축소",[share,[item.m.marginName,plain(margin)]],up?"평균보다 이익률이 높은 사업부의 비중 상승으로 전사 믹스 개선 가능성.":"평균보다 이익률이 높은 사업부의 비중 하락으로 전사 믹스 부담 가능성.");
+        }
+        return found;
+    }
+
+    const side=tone=>({positive:1,neutral:0})[tone]??-1;
+    // 1~2개만 고른다: 우선순위가 가장 높은 신호 + 방향이 반대인 신호(없으면 다른 종류의 신호).
+    function choose(found) {
+        const sorted=[...found].sort((a,b)=>a.priority-b.priority),first=sorted[0];
+        if(!first) return [];
+        const rest=sorted.slice(1).filter(item=>item.family!==first.family&&item.title!==first.title);
+        const opposite=side(first.tone)?sorted.slice(1).find(item=>item.priority<7&&side(item.tone)===-side(first.tone)):null;
+        const second=opposite||rest[0];
+        const seen=new Set(first.metrics.map(([label])=>label));
+        return second?[first,{...second,metrics:second.metrics.filter(([label])=>!seen.has(label))}]:[first];
+    }
+    function sentences(list) {
+        if(list.length===1) return (list[0].text+" "+list[0].more).trim().match(/[^.]+(?:\.\d[^.]*)*\./g)?.slice(0,2).map(text=>text.trim())||[];
+        return list.map(item=>item.text.match(/^[^.]+(?:\.\d[^.]*)*\./)?.[0]||item.text);
+    }
+    function pack(found,enough,note="") {
+        const signals=choose(found);
+        return {signals,text:sentences(signals),note,status:signals.length?"signal":enough?"steady":"insufficient"};
+    }
+    function analyze(ctx,history,group) {
+        const m=model(ctx,history),last=m.revenue.values.length-1,segment=history.scope!=="전사";
+        m.segment=segment;
+        if(!segment&&ctx.mixedBasis) return {...pack([],false),reason:"회계 기준과 조정 실적이 섞여 자동 판정 제외",model:m};
+        const found=performance(m,ctx),own=segment&&group?.list.find(item=>item.name===history.scope);
+        if(own) found.push(...segmentSignals(own,group));
+        // FCF 그래프가 따로 없는 표에서만 재고·매출채권 신호를 실적 그래프에 싣는다.
+        if(!segment&&!ctx.fcf) found.push(...workingCapital(ctx).map(item=>({...item,priority:6})));
+        const enough=known(m.revenue.yoy[last])||known(m.profit.yoy[last]);
+        const hidden=segment&&m.profit.values.some(known)&&!known(m.profit.values[last]);
+        const result=pack(found,enough,segment?hidden?`최근 분기 ${m.profitName} 미공개로 수익성 판정 제외`:"":contribution(group)&&"사업부 기여 · "+contribution(group));
+        return {...result,model:m,candidates:found,steady:[known(m.revenue.yoy[last])&&["매출 YoY",rate(m.revenue.yoy[last])],known(m.profit.yoy[last])&&[m.profitName+" YoY",rate(m.profit.yoy[last])],known(m.marginChange[last])&&[m.marginName,point(m.marginChange[last])]].filter(Boolean)};
+    }
+    function analyzeCash(ctx,history) {
+        const m=model(ctx,history),last=ctx.index.length-1,found=cash(ctx,m);
+        return {...pack(found,known(ctx.fcf?.values[last])&&known(ctx.fcf?.year(last))),model:m,candidates:found,steady:[]};
+    }
+    function tooltip(result,i) {
+        const m=result.model,R=m.revenue.yoy[i],P=m.profit.yoy[i],M=m.marginChange[i],extra=m.incremental[i];
+        return [known(R)&&["매출 YoY",rate(R)],known(P)&&[m.profitName+" YoY",rate(P)],known(M)&&[m.marginName+" YoY",point(M)],
+            known(extra.value)?["증분 이익률",`${plain(extra.value)} (전년 동기 ${plain(extra.base)})`]:extra.reason!=="전년 동기 미확보"&&["증분 이익률",extra.reason]].filter(Boolean);
+    }
+    return {context,analyze,analyzeCash,segments,tooltip};
+})();
+// </earnings-signals>
+
+const signalTones={positive:["긍정","met"],caution:["주의","hold"],negative:["부정","unmet"],neutral:["중립",""]};
+function renderSignals(parent,result) {
+    if(!result) return;
+    const box=element(parent,"div");
+    box.className="signal-note";
+    const line=(list)=>{
+        if(!list.length) return;
+        const row=element(box,"p");
+        row.className="signal-metrics";
+        for(const [label,value] of list) { const item=element(row,"span",label+" "); element(item,"strong",value); }
+    };
+    if(!result.signals.length) {
+        const row=element(box,"p",result.status==="steady"?"뚜렷한 실적 변곡 신호 없음":result.reason||"최근 분기 또는 전년 동기 수치가 부족해 자동 판정 제외");
+        row.className="note";
+        line(result.steady||[]);
+    }
+    for(const signal of result.signals) {
+        const head=element(box,"div"),[word,state]=signalTones[signal.tone];
+        head.className="signal-head";
+        srChip(head,state,word);
+        element(head,"strong",signal.title);
+        srChip(head,"",signal.badge);
+        if(signal.base) srChip(head,"hold","낮은 기저 감안");
+        line(signal.metrics.slice(0,3));
+    }
+    if(result.text.length) element(box,"p",result.text.join(" ")).className="signal-text";
+    if(result.note) element(box,"p",result.note).className="note";
+}
+
+function renderQuarterHistory(parent, history, signals = null) {
     const {items, monetaryUnit, scope, profitLabel, marginLabel} = history;
     const colors = {revenue:"#a78bfa", profit:"#55c5ba", margin:"#ffc78b"};
     const figure = element(parent, "figure");
     figure.className = "quarter-chart";
     element(figure, "h4", "분기별 실적 추이");
+    renderSignals(figure, signals);
     const legend = element(figure, "figcaption");
     legend.className = "quarter-legend";
     const series = [
@@ -1793,9 +2195,9 @@ function renderQuarterHistory(parent, history) {
         ctx.beginPath(); ctx.arc(x(i),y,4,0,Math.PI*2); ctx.fill();
         ctx.fillText(fmt.format(margin) + "%", x(i), y - 12);
     });
-    inspectChart(frame,canvas,items,x,{top,bottom},item=>({
+    inspectChart(frame,canvas,items,x,{top,bottom},(item,i)=>({
         label:item.quarter,
-        values:[["매출액",item.revenue,monetaryUnit],[profitLabel,item.profit,monetaryUnit],[marginLabel,item.margin,"%"]]
+        values:[["매출액",item.revenue,monetaryUnit],[profitLabel,item.profit,monetaryUnit],[marginLabel,item.margin,"%"],...(signals?earningsSignals.tooltip(signals,i):[])]
     }));
 }
 
@@ -1952,7 +2354,7 @@ function drawInvestmentChart(parent, points, scope, title, barKey, barLabel, uni
 }
 
 function fcfMetric(label) {
-    return (label || "").replace(/[*\s]/g,"").toUpperCase();
+    return (label || "").replace(/\[\d[\d\s,–-]*\]/g,"").replace(/[*\s]/g,"").toUpperCase();
 }
 
 function fcfScope(label) {
@@ -2004,7 +2406,7 @@ function renderFCFFormula(parent) {
     element(figure,"p","산식 설명용 예시 값").className="note";
 }
 
-function renderFCFDetail(parent, data, entry) {
+function renderFCFDetail(parent, data, entry, signals = null) {
     const {points,unit} = data;
     const title = element(parent,"h4",(entry?.symbol ? entry.symbol+" " : "")+"분기별 FCF");
     title.className="fcf-title";
@@ -2016,6 +2418,7 @@ function renderFCFDetail(parent, data, entry) {
         renderFCFFormula(parent);
         return;
     }
+    renderSignals(parent,signals);
     if (missing.length) element(parent,"p","일부 분기 미확인 · "+missing.join("·")).className="note";
     const legend=element(parent,"p","파란 선 영업현금흐름 · 붉은 막대 설비투자 · 금색 선 잉여현금흐름");
     legend.className="note";
@@ -2129,6 +2532,18 @@ function renderQuarterScopes(parent, headers, rows, quarters, onSelect, report =
         choices.unshift(total);
     }
     if (!choices.length) return;
+    const metricColumn = headers.findIndex(label => fcfMetric(label) === "지표");
+    const isCashRow = row => /^(?:FCF|잉여현금흐름)(?:\(FCF\)|·계산)?$/.test(fcfMetric(row[metricColumn]));
+    const isCalculated = entry => /^전사[·ㆍ/]계산$/.test(fcfMetric(entry.scope));
+    // FCF를 '전사' 행에 적은 보고서도 같은 현금흐름 그래프를 볼 수 있게 한다.
+    const cashRow = byScope.get("")?.rows.find(isCashRow);
+    if (cashRow && !choices.some(isCalculated) && quarters.some((_, i) => quarterlyNumber(cashRow[3 + i * 3]) !== null)) {
+        choices.splice(1,0,{scope:"전사 현금흐름(FCF)", rows:byScope.get("").rows, chartScope:"", cashRow});
+    }
+    const context = earningsSignals.context(headers, rows, quarters);
+    const totalHistory = quarterHistory(headers, rows, quarters);
+    const segmentGroup = context && earningsSignals.segments(context, choices.filter(entry => entry.chartScope && !isCalculated(entry))
+        .map(entry => quarterHistory(headers, entry.rows, quarters, entry.chartScope)).filter(Boolean));
     const section = choices.length === 1 ? parent : element(parent, "div");
     const label = element(section, "label", "실적 범위");
     label.className = "quarter-scope";
@@ -2140,13 +2555,13 @@ function renderQuarterScopes(parent, headers, rows, quarters, onSelect, report =
         const entry = choices[Number(select.value)];
         if (!entry) return;
         chart.replaceChildren();
-        if (/^전사[·ㆍ/]계산$/.test(fcfMetric(entry.scope))) {
+        if (entry.cashRow || isCalculated(entry)) {
             const detail = element(chart,"div");
             detail.className = "quarter-chart";
-            const metric = headers.findIndex(label => fcfMetric(label) === "지표");
-            const fcfRow = entry.rows.find(row => /^(?:FCF|잉여현금흐름)(?:\(FCF\))?$/.test(fcfMetric(row[metric])));
+            const fcfRow = entry.cashRow || entry.rows.find(isCashRow);
             if (fcfRow) {
-                renderFCFDetail(detail,fcfQuarterData(headers,rows,quarters,fcfRow),report);
+                renderFCFDetail(detail,fcfQuarterData(headers,rows,quarters,fcfRow),report,
+                    context && totalHistory ? earningsSignals.analyzeCash(context,totalHistory) : null);
             } else {
                 element(detail,"h4",(report?.symbol ? report.symbol+" " : "")+"분기별 FCF").className="fcf-title";
                 element(detail,"p","실적 차트 확인 필요 · FCF 지표 행 미확인").className="note";
@@ -2154,7 +2569,7 @@ function renderQuarterScopes(parent, headers, rows, quarters, onSelect, report =
             }
         } else {
             const history = quarterHistory(headers, entry.chartScope ? entry.rows : rows, quarters, entry.chartScope);
-            if (history) renderQuarterHistory(chart, history);
+            if (history) renderQuarterHistory(chart, history, context && earningsSignals.analyze(context, history, segmentGroup));
             else if (choices.length > 1) element(chart, "p", "이 범위는 차트에 표시할 지표가 없습니다.").className = "note";
         }
         onSelect(entry.rows);
@@ -2241,8 +2656,8 @@ function renderTable(parent, headers, rows, entry = null) {
     if (headers.length >= 27 && (headers.length-3)%3===0 && metricIndex >= 0) {
         for (let i = 3; i < headers.length; i += 3) {
             const quarter = headers[i].replaceAll("*", "").match(/^(.*?)\s+실적$/)?.[1];
-            if (!quarter || !["YoY", "QoQ"].every((label, j) =>
-                headers[i + j + 1].replaceAll("*", "").toLowerCase() === (quarter + " " + label).toLowerCase())) {
+            if (!quarter || !["YoY", "QoQ"].every((label, j) => [label, quarter + " " + label].some(text =>
+                headers[i + j + 1].replaceAll("*", "").trim().toLowerCase() === text.toLowerCase()))) {
                 break;
             }
             groups.push(quarter);
