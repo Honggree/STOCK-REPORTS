@@ -1,23 +1,23 @@
 {
  "schemaVersion": 1,
  "run": {
-  "at": "2026-12-16T10:11:40Z",
+  "at": "2026-12-16T21:23:20Z",
   "succeeded": 16,
   "failed": 0
  },
  "series": {
   "ust2y": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 재무부 Daily Treasury Par Yield Curve",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
    "frequency": "일간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
-   "collectedAt": "2026-12-16T06:07:11Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
-   "asOf": "2026-12-15",
+   "status": "updated",
+   "checkedAt": "2026-12-16T21:23:20Z",
+   "collectedAt": "2026-12-16T21:23:20Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
+   "asOf": "2026-12-16",
    "points": [
     [
      "2026-09-09",
@@ -286,22 +286,26 @@
     [
      "2026-12-15",
      4.67
+    ],
+    [
+     "2026-12-16",
+     4.71
     ]
    ],
    "error": null
   },
   "ust10y": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 재무부 Daily Treasury Par Yield Curve",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
    "frequency": "일간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
-   "collectedAt": "2026-12-16T06:07:11Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
-   "asOf": "2026-12-15",
+   "status": "updated",
+   "checkedAt": "2026-12-16T21:23:20Z",
+   "collectedAt": "2026-12-16T21:23:20Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
+   "asOf": "2026-12-16",
    "points": [
     [
      "2026-09-09",
@@ -570,6 +574,10 @@
     [
      "2026-12-15",
      4.84
+    ],
+    [
+     "2026-12-16",
+     4.9
     ]
    ],
    "error": null
@@ -582,9 +590,9 @@
    "unit": "%p",
    "license": "연준 공개 연구자료",
    "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
+   "checkedAt": "2026-12-16T21:23:20Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -721,9 +729,9 @@
    "unit": "%p",
    "license": "연준 공개 연구자료",
    "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
+   "checkedAt": "2026-12-16T21:23:20Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -853,17 +861,17 @@
    "revisedCount": 0
   },
   "wti": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 EIA 일간 현물가격 · RWTC",
    "sourceUrl": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm",
    "frequency": "일간",
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
-   "collectedAt": "2026-12-11T06:42:59Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
-   "asOf": "2026-12-08",
+   "status": "updated",
+   "checkedAt": "2026-12-16T21:23:20Z",
+   "collectedAt": "2026-12-16T21:23:20Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
+   "asOf": "2026-12-15",
    "points": [
     [
      "2026-09-08",
@@ -1124,22 +1132,42 @@
     [
      "2026-12-08",
      84.21
+    ],
+    [
+     "2026-12-09",
+     83.93
+    ],
+    [
+     "2026-12-10",
+     83.75
+    ],
+    [
+     "2026-12-11",
+     79.0
+    ],
+    [
+     "2026-12-14",
+     79.19
+    ],
+    [
+     "2026-12-15",
+     77.73
     ]
    ],
    "error": null
   },
   "brent": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 EIA 일간 현물가격 · RBRTE",
    "sourceUrl": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm",
    "frequency": "일간",
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
-   "collectedAt": "2026-12-11T06:42:59Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
-   "asOf": "2026-12-08",
+   "status": "updated",
+   "checkedAt": "2026-12-16T21:23:20Z",
+   "collectedAt": "2026-12-16T21:23:20Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
+   "asOf": "2026-12-15",
    "points": [
     [
      "2026-09-09",
@@ -1400,6 +1428,26 @@
     [
      "2026-12-08",
      101.36
+    ],
+    [
+     "2026-12-09",
+     95.7
+    ],
+    [
+     "2026-12-10",
+     90.83
+    ],
+    [
+     "2026-12-11",
+     84.37
+    ],
+    [
+     "2026-12-14",
+     84.28
+    ],
+    [
+     "2026-12-15",
+     83.33
     ]
    ],
    "error": null
@@ -1412,9 +1460,9 @@
    "unit": "천 명",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
+   "checkedAt": "2026-12-16T21:23:20Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1551,9 +1599,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
+   "checkedAt": "2026-12-16T21:23:20Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1690,9 +1738,9 @@
    "unit": "건",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
+   "checkedAt": "2026-12-16T21:23:20Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
    "asOf": "2026-12-05",
    "points": [
     [
@@ -1939,17 +1987,17 @@
    "error": null
   },
   "real10y": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 재무부 Daily Treasury Real Yield Curve",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
    "frequency": "일간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
-   "collectedAt": "2026-12-16T06:07:11Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
-   "asOf": "2026-12-15",
+   "status": "updated",
+   "checkedAt": "2026-12-16T21:23:20Z",
+   "collectedAt": "2026-12-16T21:23:20Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
+   "asOf": "2026-12-16",
    "points": [
     [
      "2026-09-09",
@@ -2218,22 +2266,26 @@
     [
      "2026-12-15",
      2.77
+    ],
+    [
+     "2026-12-16",
+     2.81
     ]
    ],
    "error": null
   },
   "fsi": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 재무부 금융조사국(OFR) Financial Stress Index",
    "sourceUrl": "https://www.financialresearch.gov/financial-stress-index/",
    "frequency": "일간",
    "unit": "지수(0=평균)",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
-   "collectedAt": "2026-12-15T16:45:52Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
-   "asOf": "2026-12-11",
+   "status": "updated",
+   "checkedAt": "2026-12-16T21:23:20Z",
+   "collectedAt": "2026-12-16T21:23:20Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
+   "asOf": "2026-12-14",
    "points": [
     [
      "2026-09-10",
@@ -2502,6 +2554,10 @@
     [
      "2026-12-11",
      -1.262
+    ],
+    [
+     "2026-12-14",
+     -1.411
     ]
    ],
    "error": null
@@ -2514,9 +2570,9 @@
    "unit": "지수(2006.1=100)",
    "license": "연준 공개 통계",
    "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
+   "checkedAt": "2026-12-16T21:23:20Z",
    "collectedAt": "2026-12-15T11:29:30Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
    "asOf": "2026-12-11",
    "points": [
     [
@@ -2810,9 +2866,9 @@
    "unit": "지수(2009.11=100)",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
+   "checkedAt": "2026-12-16T21:23:20Z",
    "collectedAt": "2026-12-15T16:45:52Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -3124,9 +3180,9 @@
    "unit": "지수(2010.8=100)",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
+   "checkedAt": "2026-12-16T21:23:20Z",
    "collectedAt": "2026-12-15T16:45:52Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -3431,17 +3487,17 @@
    "revisedCount": 4
   },
   "ulsd": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 EIA 일간 현물가격 · EER_EPD2DXL0_PF4_Y35NY_DPG",
    "sourceUrl": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm",
    "frequency": "일간",
    "unit": "달러/갤런",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
-   "collectedAt": "2026-12-14T05:03:35Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
-   "asOf": "2026-12-08",
+   "status": "updated",
+   "checkedAt": "2026-12-16T21:23:20Z",
+   "collectedAt": "2026-12-16T21:23:20Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
+   "asOf": "2026-12-15",
    "points": [
     [
      "2023-09-25",
@@ -6642,22 +6698,42 @@
     [
      "2026-12-08",
      3.41
+    ],
+    [
+     "2026-12-09",
+     3.41
+    ],
+    [
+     "2026-12-10",
+     3.36
+    ],
+    [
+     "2026-12-11",
+     3.23
+    ],
+    [
+     "2026-12-14",
+     3.19
+    ],
+    [
+     "2026-12-15",
+     3.16
     ]
    ],
    "error": null
   },
   "gasolineNyh": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 EIA 일간 현물가격 · EER_EPMRU_PF4_Y35NY_DPG",
    "sourceUrl": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm",
    "frequency": "일간",
    "unit": "달러/갤런",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-16T10:11:40Z",
-   "collectedAt": "2026-12-14T05:03:35Z",
-   "lastSuccessAt": "2026-12-16T10:11:40Z",
-   "asOf": "2026-12-08",
+   "status": "updated",
+   "checkedAt": "2026-12-16T21:23:20Z",
+   "collectedAt": "2026-12-16T21:23:20Z",
+   "lastSuccessAt": "2026-12-16T21:23:20Z",
+   "asOf": "2026-12-15",
    "points": [
     [
      "2023-09-25",
@@ -9858,6 +9934,26 @@
     [
      "2026-12-08",
      2.29
+    ],
+    [
+     "2026-12-09",
+     2.29
+    ],
+    [
+     "2026-12-10",
+     2.27
+    ],
+    [
+     "2026-12-11",
+     2.15
+    ],
+    [
+     "2026-12-14",
+     2.15
+    ],
+    [
+     "2026-12-15",
+     2.12
     ]
    ],
    "error": null
@@ -9875,12 +9971,12 @@
   "source": "연준 FOMC 성명 · us-macro/data.json"
  },
  "fsiParts": {
-  "date": "2026-12-11",
-  "Credit": -0.736,
-  "Equity valuation": -0.303,
-  "Safe assets": -0.306,
-  "Funding": -0.119,
-  "Volatility": 0.203
+  "date": "2026-12-14",
+  "Credit": -0.723,
+  "Equity valuation": -0.299,
+  "Safe assets": -0.309,
+  "Funding": -0.118,
+  "Volatility": 0.037
  },
  "cpiDetail": {
   "asOf": "2026-11",
@@ -15037,8 +15133,8 @@
    }
   ],
   "status": "updated",
-  "checkedAt": "2026-12-16T10:11:40Z",
-  "lastSuccessAt": "2026-12-16T10:11:40Z",
+  "checkedAt": "2026-12-16T21:23:20Z",
+  "lastSuccessAt": "2026-12-16T21:23:20Z",
   "error": null
  },
  "ismHistory": {
@@ -15412,8 +15508,8 @@
    }
   },
   "status": "updated",
-  "checkedAt": "2026-12-16T10:11:40Z",
-  "lastSuccessAt": "2026-12-16T10:11:40Z",
+  "checkedAt": "2026-12-16T21:23:20Z",
+  "lastSuccessAt": "2026-12-16T21:23:20Z",
   "error": null
  },
  "industrialProduction": {
@@ -15429,11 +15525,16 @@
     "first": -0.4,
     "firstSeenAt": "2026-12-14T05:03:35Z",
     "mom": -0.4
+   },
+   "2026-11": {
+    "first": -0.1,
+    "firstSeenAt": "2026-12-16T21:23:20Z",
+    "mom": -0.1
    }
   },
   "status": "updated",
-  "checkedAt": "2026-12-16T10:11:40Z",
-  "lastSuccessAt": "2026-12-16T10:11:40Z",
+  "checkedAt": "2026-12-16T21:23:20Z",
+  "lastSuccessAt": "2026-12-16T21:23:20Z",
   "error": null
  },
  "mortgage": {
