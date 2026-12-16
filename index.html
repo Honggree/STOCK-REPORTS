@@ -441,6 +441,23 @@ html { min-height:100% }
 .library-item summary small { color:var(--muted); font-size:.85rem }
 .library-item pre { margin:12px 0 0; font:inherit; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere }
 .library-item p { margin:10px 0 0 }
+#market-sector-heat-text { white-space:pre-line }
+#market-view .sector-heat { display:table; table-layout:fixed; width:100%; max-width:820px; margin:10px 0 0; border-collapse:separate; border-spacing:3px; font-size:.92rem; font-variant-numeric:tabular-nums }
+#market-view .sector-heat :is(th,td) { min-width:0; max-width:none; padding:7px 10px; border:0; border-radius:6px; background:none; text-align:center; white-space:nowrap }
+#market-view .sector-heat thead th { position:static; padding:4px; color:var(--muted); font-size:.82rem }
+#market-view .sector-heat thead button { padding:4px 8px; border:0; background:none; color:inherit; font:inherit; cursor:pointer }
+#market-view .sector-heat thead [aria-sort=descending] { color:var(--text); font-weight:700 }
+#market-view .sector-heat :is(th,td):first-child { width:29%; padding-left:0; text-align:left; white-space:normal }
+#market-view .sector-heat :is(th,td):last-child { width:20%; color:var(--muted); font-size:.85rem; white-space:normal }
+#market-view .sector-heat tbody th small { color:var(--muted); font-weight:400; white-space:nowrap }
+#market-view .sector-heat td strong { display:block; color:var(--text) }
+#market-view .sector-heat td small { display:block; color:#d5deee; font-size:.74rem }
+#market-view .sector-heat tr.total th { color:var(--text); font-weight:700 }
+@media (max-width:600px) {
+ #market-view .sector-heat { font-size:.84rem; border-spacing:2px }
+ #market-view .sector-heat :is(th,td) { padding:6px 3px }
+ #market-view .sector-heat :is(th,td):last-child { font-size:.76rem }
+}
 .breadth-stocks { margin:8px 0 0; padding:0; list-style:none; font-size:.88rem; line-height:1.7 }
 .flow-fold { margin:12px 0 }
 .flow-fold > summary { font-size:.88rem }
@@ -821,6 +838,14 @@ html { min-height:100% }
 <div id="flow-stock-detail"></div>
 <div id="flow-candidates"></div>
 </div>
+</section>
+<section id="market-sector-heat" aria-labelledby="market-sector-heat-title" hidden>
+<h2 id="market-sector-heat-title">업종별 흐름 히트맵</h2>
+<p id="market-sector-heat-status" class="research-basis"></p>
+<p id="market-sector-heat-text"></p>
+<div id="market-sector-heat-bar" class="flow-controls"></div>
+<div id="market-sector-heat-body"></div>
+<details class="flow-fold"><summary>보는 법과 계산 기준</summary><ul id="market-sector-heat-notes"></ul></details>
 </section>
 <section id="market-breadth" aria-labelledby="market-breadth-title" hidden>
 <h2 id="market-breadth-title">업종별 20영업일 신고가·신저가</h2>
@@ -5349,7 +5374,69 @@ function loadKrBreadth() {
         .then(response=>{ if(!response.ok) throw new Error("HTTP "+response.status); return response.json(); })
         .then(data=>{ if(data?.schemaVersion===1) krBreadth.data=data; })
         .catch(()=>{})
-        .finally(renderKrBreadth);
+        .finally(()=>{ renderKrBreadth(); renderSectorHeat(); });
+}
+const breadthScope=data=>`시가총액 상위 코스피 ${data.largest.kospi}개·코스닥 ${data.largest.kosdaq}개 보통주 · KRX 업종`;
+const sectorHeat={mode:"change",sort:"20"};
+// 5·20·60일 등락률의 부호만으로 붙이는 이름. 예측이나 매매 신호가 아니다.
+function sectorFlow(change) {
+    const [a,b,c]=["5","20","60"].map(key=>change[key]);
+    if(![a,b,c].every(Number.isFinite)) return "미확인";
+    if(a>0) return b>0?(c>0?"상승 지속":"회복 중"):(c>0?"조정 후 반등":"단기 반등");
+    return b>0?(c>0?"단기 조정":"반등 후 주춤"):(c>0?"약세 전환":"하락 지속");
+}
+function renderSectorHeat() {
+    const data=krBreadth.data, area=byId("market-sector-heat");
+    area.hidden=!data?.periods;
+    if(area.hidden) return;
+    const periods=data.periods.map(String), relative=sectorHeat.mode==="relative";
+    const value=(item,key)=>{ const own=item.change[key]; return !Number.isFinite(own)?null:relative?own-data.total.change[key]:own; };
+    const sectors=data.sectors.filter(item=>item.name!=="업종 미분류"&&item.listed>=3)
+        .sort((a,b)=>(value(b,sectorHeat.sort)??-1e9)-(value(a,sectorHeat.sort)??-1e9));
+    const small=data.sectors.filter(item=>item.name!=="업종 미분류"&&item.listed<3).map(item=>item.name);
+    const unknown=data.sectors.find(item=>item.name==="업종 미분류")?.listed||0;
+    byId("market-sector-heat-status").textContent=[`기준일 ${data.asOf}`,data.source+"를 이용해 작성",breadthScope(data),"시가총액 가중 등락률"].join(" · ");
+    const pick=(label,test)=>{ const names=sectors.filter(item=>test(sectorFlow(item.change))).map(item=>item.name); return names.length?`${label}: ${names.slice(0,4).join(", ")}${names.length>4?` 외 ${names.length-4}개`:""}`:""; };
+    byId("market-sector-heat-text").textContent=[pick("오르는 업종",text=>["상승 지속","회복 중"].includes(text)),pick("최근 주춤한 업종",text=>["단기 조정","반등 후 주춤"].includes(text)),
+        pick("계속 내리는 업종",text=>text==="하락 지속")].filter(Boolean).join("\n");
+    const bar=byId("market-sector-heat-bar"), body=byId("market-sector-heat-body");
+    bar.replaceChildren(); body.replaceChildren();
+    flowButtons(flowNav(bar,"히트맵 기준"),[["change","등락률"],["relative","시장 대비"]],sectorHeat.mode,key=>{ sectorHeat.mode=key; renderSectorHeat(); });
+    const table=element(body,"table"), head=element(element(table,"thead"),"tr"), rows=element(table,"tbody");
+    table.className="sector-heat";
+    table.setAttribute("aria-label",`업종별 ${relative?"시장 대비 등락률 차이":"등락률"}`);
+    element(head,"th","업종").scope="col";
+    for(const key of periods){
+        const cell=element(head,"th"), button=element(cell,"button",key+"일"+(key===sectorHeat.sort?" ▼":""));
+        cell.scope="col";
+        if(key===sectorHeat.sort) cell.setAttribute("aria-sort","descending");
+        button.type="button";
+        button.title=key+"일 기준으로 정렬";
+        button.onclick=()=>{ sectorHeat.sort=key; renderSectorHeat(); };
+    }
+    element(head,"th","흐름").scope="col";
+    const full=Object.fromEntries(periods.map(key=>[key,Math.max(1,...sectors.map(item=>Math.abs(value(item,key)??0)))]));
+    const draw=(item,total)=>{
+        const row=element(rows,"tr"), name=element(row,"th",item.name+" ");
+        name.scope="row";
+        if(total) row.className="total"; else element(name,"small",item.listed+"개");
+        for(const key of periods){
+            const number=value(item,key), cell=element(row,"td"), power=Number.isFinite(number)?Math.min(1,Math.abs(number)/full[key]):0;
+            cell.style.background=power?`rgba(${number>0?"214,72,72":"58,108,224"},${(.1+power*.6).toFixed(2)})`:"var(--raised)";
+            element(cell,"strong",flowNumber(number,1,relative?"%p":"%"));
+            element(cell,"small",Number.isFinite(item.rising[key])?`상승 ${item.rising[key]}%`:"미확인");
+        }
+        element(row,"td",sectorFlow(item.change));
+    };
+    if(!relative) draw({name:"전체",...data.total},true);
+    for(const item of Object.values(data.markets)) draw(item,true);
+    for(const item of sectors) draw(item,false);
+    const notes=byId("market-sector-heat-notes");
+    notes.replaceChildren();
+    for(const text of ["빨강은 상승, 파랑은 하락. 색이 진할수록 같은 기간 안에서 움직임이 큰 업종","‘코스닥 IT·통신 등’은 종목정보에 세부 업종이 비어 있는 코스닥 종목으로, 대부분 소프트웨어·게임","‘상승 %’는 그 기간에 오른 종목의 비율. 등락률은 높은데 비율이 낮으면 일부 대형주가 이끈 상승",
+        "시장 대비는 업종 등락률에서 대상 500종목 전체 등락률을 뺀 값","흐름은 5·20·60일 등락률의 부호로만 붙인 이름이며 예측이나 매매 신호가 아님",
+        "대상 종목은 최근 시가총액으로 고르므로 그동안 많이 오른 종목이 포함되기 쉬워 과거 등락률이 실제 업종지수보다 높게 나올 수 있음","배당은 반영하지 않고 액면분할은 보정. 기간 시작일에 상장돼 있지 않던 종목은 그 기간에서 제외",
+        ...(small.length?[`대상 종목이 3개 미만인 업종은 생략: ${small.join(", ")}`]:[]),...(unknown?[`KRX 업종이 확인되지 않은 ${unknown}개 종목은 업종 행에서 빼고 전체에는 포함`]:[])]) element(notes,"li",text);
 }
 function renderKrBreadth() {
     const data=krBreadth.data, body=byId("market-breadth-body");
@@ -5357,7 +5444,7 @@ function renderKrBreadth() {
     if(!data) return;
     const age=Math.floor((Date.now()-Date.parse(data.asOf+"T00:00:00+09:00"))/864e5), last=data.days.length-1;
     byId("market-breadth-status").textContent=[`기준일 ${data.asOf}`,data.source+"를 이용해 작성",
-        data.basis==="close"?"종가 기준 · 최근 20거래일 중 최고·최저":"장중 고가·저가 기준 · 최근 20거래일 중 최고·최저","보통주만 · KRX 업종",...(age>6?[`${age}일 지난 자료 · 갱신 확인 필요`]:[])].join(" · ");
+        data.basis==="close"?"종가 기준 · 최근 20거래일 중 최고·최저":"장중 고가·저가 기준 · 최근 20거래일 중 최고·최저",breadthScope(data),...(age>6?[`${age}일 지난 자료 · 갱신 확인 필요`]:[])].join(" · ");
     const net=data.sectors.map(item=>[item.name,item.high[last]-item.low[last]]).filter(item=>item[0]!=="업종 미분류");
     const side=(sign)=>net.filter(item=>item[1]*sign>0).sort((a,b)=>(b[1]-a[1])*sign).slice(0,3).map(([name,value])=>`${name} ${value>0?"+":"−"}${Math.abs(value)}`).join(", ");
     byId("market-breadth-text").textContent=[side(1)&&"신고가 우위 "+side(1),side(-1)&&"신저가 우위 "+side(-1)].filter(Boolean).join(" / ")||"신고가·신저가 모두 없음";

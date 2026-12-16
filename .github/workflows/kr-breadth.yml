@@ -1,0 +1,58 @@
+name: KR sector breadth
+
+# 시장동향 → 한국 화면의 업종별 20영업일 신고가·신저가(kr-breadth/data.json)를 갱신한다.
+# KRX_API_KEY가 없으면 아무것도 하지 않는다. 검증을 통과한 data.json만 main에 커밋한다.
+on:
+  schedule:
+    # KRX OPEN API 공표 시각이 늦어질 때를 대비해 하루 세 번 확인한다. 새 거래일이 없으면 커밋하지 않는다.
+    - cron: "40 23 * * 0-4"   # 평일 08:40 KST
+    - cron: "50 4 * * 1-5"    # 평일 13:50 KST
+    - cron: "20 13 * * 1-5"   # 평일 22:20 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-breadth
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test collector
+        run: python -m unittest discover -s kr-breadth -v
+
+      - name: Collect, validate and publish
+        run: |
+          set -euo pipefail
+          if [ -z "$KRX_API_KEY" ]; then echo "KRX_API_KEY 미설정 · 건너뜀"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            python kr-breadth/collect.py
+            changed=$(git status --porcelain --untracked-files=all | grep -v __pycache__ || true)
+            if [ -z "$changed" ]; then echo "변경 없음"; exit 0; fi
+            if echo "$changed" | grep -Ev '^( M|\?\?) kr-breadth/data\.json$'; then echo "허용되지 않은 파일 변경 · 중지"; exit 1; fi
+            python kr-breadth/collect.py --validate
+            git add kr-breadth/data.json
+            git commit -q -m "Update Korean sector breadth"
+            if git push origin HEAD:main; then exit 0; fi
+            echo "main이 그 사이 바뀜 · 다시 수집 ($attempt/3)"
+            sleep $((attempt * 5))
+          done
+          exit 1
