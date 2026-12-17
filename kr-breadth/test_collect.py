@@ -72,6 +72,21 @@ class Breadth(unittest.TestCase):
         self.assertEqual(result["change"], {"5": 7.27, "20": 7.27, "60": 7.27})   # 1180 / 1100
         self.assertEqual(result["rising"]["20"], 50)
 
+    def test_crosses(self):
+        def marks(closes, short=5, long=20):
+            return C.crosses([None if close is None else {"close": close} for close in closes], short, long)
+        down = [200 - at for at in range(60)]
+        self.assertEqual(marks(down + [140, 300]), ([None] * 4 + ["golden"], [-1] * 4 + [1]))
+        up = [100 + at for at in range(60)]
+        self.assertEqual(marks(up + [160, 1]), ([None] * 4 + ["dead"], [1] * 4 + [-1]))
+        self.assertEqual(marks(down + [140, 300], 20, 60)[0][-1], None)         # 긴 이동평균은 하루 급등으로 바뀌지 않음
+        self.assertEqual(marks([100] * 65), ([None] * 5, [0] * 5))             # 두 선이 같으면 크로스 아님
+        self.assertEqual(marks([None] * 10 + [100] * 12)[1], [None, None, None, None, None])
+        touch = [200 - at for at in range(40)]
+        flat = {"close": sum(touch[-19:]) / 19}                                # 닿기만 하고 다시 내려가면 크로스 아님
+        self.assertNotIn("dead", marks(touch + [flat["close"]] + [100] * 5)[0])
+        self.assertEqual(C.NEEDED, 65)
+
     def test_only_largest_stocks_count(self):
         prices = {f"S{n:03}": [100] * (SPAN - 1) + [row(101, 100, cap=n)] for n in range(1, 311)}
         data = C.build(market_days(prices), {"kospi": {code: {"name": code, "sector": "화학"} for code in prices}}, NOW)
@@ -97,6 +112,7 @@ class Breadth(unittest.TestCase):
 
     def test_validate_refuses_bad_files(self):
         for change in (lambda d: d["sectors"][0]["high"].__setitem__(0, 9), lambda d: d["stocks"]["high"].pop(),
+                       lambda d: d["crossStocks"]["5-20"]["golden"].append({}), lambda d: d["sectors"][0]["cross"]["20-60"]["dead"].__setitem__(1, 3),
                        lambda d: d.update(asOf="2026-12-30"), lambda d: d.update(days=d["days"][::-1])):
             data = self.sample()
             change(data)

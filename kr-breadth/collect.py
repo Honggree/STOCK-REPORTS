@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""코스피·코스닥 업종별 20영업일 신고가·신저가 종목 수와 5·20·60거래일 등락률.
+"""코스피·코스닥 업종별 20영업일 신고가·신저가 종목 수, 이동평균 골든·데드크로스, 5·20·60거래일 등락률.
 
 - 시세: KRX OPEN API 유가증권·코스닥 일별매매정보(KRX_API_KEY, 서비스별 이용신청 필요).
 - 업종: 종목정보 파일의 KRX 업종 코드. 보통주만(우선주·스팩·ETF·ETN·리츠 제외).
@@ -28,7 +28,8 @@ from urllib.request import Request, urlopen
 DATA = Path(__file__).resolve().parent / "data.json"
 WINDOW, SHOWN = 20, 5
 PERIODS = (5, 20, 60)                    # 업종 등락률 기간(거래일)
-NEEDED = max(WINDOW + SHOWN - 1, max(PERIODS) + 1)
+CROSSES = {"5-20": (5, 20), "20-60": (20, 60)}   # 종가 단순 이동평균
+NEEDED = max(WINDOW + SHOWN - 1, max(PERIODS) + 1, max(long for _, long in CROSSES.values()) + SHOWN)
 LARGEST = {"kospi": 300, "kosdaq": 200}
 BASIS = "close"                          # close = 종가끼리, intraday = 장중 고가·저가끼리 비교
 KST = timezone(timedelta(hours=9))
@@ -186,6 +187,33 @@ def extreme(values, at, basis=BASIS, window=WINDOW):
     return None
 
 
+def crosses(values, short, long):
+    """최근 SHOWN일의 (크로스 종류, 단기선 위치). 위치는 1=장기선 위, -1=아래, None=자료 부족. 두 선이 같으면 직전 위치를 잇는다."""
+    places = []
+    for at in range(len(values) - SHOWN - 1, len(values)):
+        span = values[at - long + 1:at + 1] if at >= long - 1 else [None]
+        if None in span:
+            places.append(None)
+            continue
+        closes = [item["close"] for item in span]
+        fast, slow = sum(closes[-short:]) / short, sum(closes) / long
+        place = 0 if abs(fast - slow) <= slow * 1e-9 else 1 if fast > slow else -1
+        places.append(place or (places[-1] if places else 0))
+    kinds = {(-1, 1): "golden", (1, -1): "dead"}
+    return [kinds.get(pair) for pair in zip(places, places[1:])], places[1:]
+
+
+def cross_counts(members):
+    """[(종류 배열, 위치 배열)] 묶음의 날짜별 골든·데드크로스 종목 수와 단기선이 장기선 위인 종목 비율(%)."""
+    result = {"golden": [], "dead": [], "above": []}
+    for slot in range(SHOWN):
+        known = [places[slot] for _, places in members if places[slot] is not None]
+        for kind in ("golden", "dead"):
+            result[kind].append(sum(kinds[slot] == kind for kinds, _ in members))
+        result["above"].append(round(sum(place == 1 for place in known) / len(known) * 100) if known else None)
+    return result
+
+
 def moves(members):
     """[(시가총액, 조정 주가 배열)] 묶음의 기간별 등락률(%)과 오른 종목 비율(%). 기간 시작일 자료가 없는 종목은 그 기간에서 뺀다."""
     result = {"change": {}, "rising": {}}
@@ -202,6 +230,7 @@ def build(days, masters, now, basis=BASIS):
     shown = range(len(days) - SHOWN, len(days))
     blank = lambda: {"listed": 0, "high": [0] * SHOWN, "low": [0] * SHOWN}
     markets, sectors, stocks, lines = {}, {}, {"high": [], "low": []}, {}
+    marks, crossed = {}, {name: {"golden": [], "dead": []} for name in CROSSES}
     for market, master in masters.items():
         total = markets[market] = {"name": NAMES[market], **blank()}
         today = days[-1][1][market]
@@ -214,6 +243,12 @@ def build(days, masters, now, basis=BASIS):
             values = series(days, market, code)
             for key in ("", market, info["sector"]):
                 lines.setdefault(key, []).append((last["cap"], values))
+            for pair, (short, long) in CROSSES.items():
+                found = crosses(values, short, long)
+                for key in ("", market, info["sector"]):
+                    marks.setdefault((key, pair), []).append(found)
+                if found[0][-1]:
+                    crossed[pair][found[0][-1]].append({"name": info["name"], "market": market, "sector": info["sector"], "change": round(last["rate"], 2)})
             for slot, at in enumerate(shown):
                 kind = extreme(values, at, basis)
                 if kind:
@@ -223,13 +258,15 @@ def build(days, masters, now, basis=BASIS):
                         stocks[kind].append({"name": info["name"], "market": market, "sector": info["sector"], "change": round(last["rate"], 2)})
     for groups in (markets, sectors):
         for name, group in groups.items():
-            group.update(moves(lines.get(name, [])))
-    for kind in stocks:
-        stocks[kind].sort(key=lambda item: (item["sector"], item["name"]))
+            group.update(moves(lines.get(name, [])), cross={pair: cross_counts(marks.get((name, pair), [])) for pair in CROSSES})
+    total = {**moves(lines.get("", [])), "cross": {pair: cross_counts(marks.get(("", pair), [])) for pair in CROSSES}}
+    for group in (stocks, *crossed.values()):
+        for kind in group:
+            group[kind].sort(key=lambda item: (item["sector"], item["name"]))
     return {"schemaVersion": 1, "asOf": days[-1][0], "updatedAt": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "source": "한국거래소 통계정보(KRX OPEN API)", "window": WINDOW, "basis": basis, "largest": LARGEST, "periods": list(PERIODS), "total": moves(lines.get("", [])),
+            "source": "한국거래소 통계정보(KRX OPEN API)", "window": WINDOW, "basis": basis, "largest": LARGEST, "periods": list(PERIODS), "total": total,
              "days": [days[at][0] for at in shown],
-            "markets": markets, "sectors": [{"name": name, **group} for name, group in sorted(sectors.items())], "stocks": stocks}
+            "markets": markets, "sectors": [{"name": name, **group} for name, group in sorted(sectors.items())], "stocks": stocks, "crossStocks": crossed}
 
 
 def validate(data, before=None, today=None):
@@ -246,6 +283,16 @@ def validate(data, before=None, today=None):
                 raise ValueError("시장 합계와 업종 합계 불일치")
         if len(data["stocks"][kind]) != sum(m[kind][-1] for m in data["markets"].values()):
             raise ValueError("종목 목록과 종목 수 불일치")
+    for pair in CROSSES:
+        whole = data["total"]["cross"][pair]
+        for kind in ("golden", "dead"):
+            for groups in (data["markets"].values(), data["sectors"]):
+                if [sum(slot) for slot in zip(*(group["cross"][pair][kind] for group in groups))] != whole[kind]:
+                    raise ValueError("크로스 합계 불일치")
+            if len(data["crossStocks"][pair][kind]) != whole[kind][-1]:
+                raise ValueError("크로스 종목 목록과 종목 수 불일치")
+        if None in whole["above"]:
+            raise ValueError("이동평균 자료 없음")
     for group in (data["total"], *data["markets"].values()):
         if any(not isinstance(group["change"][str(period)], float) for period in data["periods"]):
             raise ValueError("시장 등락률 없음")
