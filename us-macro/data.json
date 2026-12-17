@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-16T10:00:34Z",
+  "checkedAt": "2026-12-17T02:55:51Z",
   "lastNewRelease": {
     "id": "cpi:2026-11",
     "releasedAt": "2026-12-10T08:30:00-05:00",
@@ -18,46 +18,46 @@
   },
   "sources": {
     "calendar": {
-      "lastAttemptAt": "2026-12-16T10:00:34Z",
+      "lastAttemptAt": "2026-12-17T02:55:51Z",
       "status": "no-new",
       "label": "새 발표 없음",
       "message": "연준 일정표 확인",
-      "lastSuccessAt": "2026-12-16T10:00:34Z"
+      "lastSuccessAt": "2026-12-17T02:55:51Z"
     },
     "cpi": {
-      "lastAttemptAt": "2026-12-16T10:00:34Z",
+      "lastAttemptAt": "2026-12-17T02:55:51Z",
       "status": "no-new",
       "label": "새 발표 없음",
       "message": "새 발표 없음",
-      "lastSuccessAt": "2026-12-16T10:00:34Z"
+      "lastSuccessAt": "2026-12-17T02:55:51Z"
     },
     "ism": {
-      "lastAttemptAt": "2026-12-16T10:00:34Z",
+      "lastAttemptAt": "2026-12-17T02:55:51Z",
       "status": "no-new",
       "label": "새 발표 없음",
       "message": "새 발표 없음",
-      "lastSuccessAt": "2026-12-16T10:00:34Z"
+      "lastSuccessAt": "2026-12-17T02:55:51Z"
     },
     "fomc": {
-      "lastAttemptAt": "2026-12-16T10:00:34Z",
+      "lastAttemptAt": "2026-12-17T02:55:51Z",
       "status": "no-new",
       "label": "새 발표 없음",
       "message": "새 발표 없음",
-      "lastSuccessAt": "2026-12-16T10:00:34Z"
+      "lastSuccessAt": "2026-12-17T02:55:51Z"
     },
     "speeches": {
-      "lastAttemptAt": "2026-12-16T10:00:34Z",
-      "status": "no-new",
-      "label": "새 발표 없음",
-      "message": "새 연설 없음",
-      "lastSuccessAt": "2026-12-16T10:00:34Z"
+      "lastAttemptAt": "2026-12-17T02:55:51Z",
+      "status": "review",
+      "label": "검토 필요",
+      "message": "새 연설 1건 · 원문 검토 필요",
+      "lastSuccessAt": "2026-12-17T02:55:51Z"
     },
     "prices": {
-      "lastAttemptAt": "2026-12-16T10:00:34Z",
-      "status": "no-new",
-      "label": "새 발표 없음",
-      "message": "새 확정 종가 없음(휴장 또는 장 마감 전)",
-      "lastSuccessAt": "2026-12-16T10:00:34Z"
+      "lastAttemptAt": "2026-12-17T02:55:51Z",
+      "status": "updated",
+      "label": "새 발표 반영",
+      "message": "확정 종가 반영",
+      "lastSuccessAt": "2026-12-17T02:55:51Z"
     }
   },
   "current": {
@@ -190,6 +190,16 @@
   ],
   "speeches": [
     {
+      "id": "speech:bowman20261216a",
+      "date": "2026-12-16",
+      "speaker": "Bowman",
+      "title": "Cross Currents in the U.S. Economy and Outlook for Monetary Policy",
+      "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm",
+      "classification": "검토 필요",
+      "note": "연설의 정책 시사점은 자동 분류하지 않는다. 원문 확인 후 판단 이력에 기록",
+      "collectedAt": "2026-12-17T02:55:51Z"
+    },
+    {
       "id": "speech:bowman20261215a",
       "date": "2026-12-15",
       "speaker": "Bowman",
@@ -211,19 +221,11 @@
     }
   ],
   "prices": {
-    "asOf": "2026-12-14",
+    "asOf": "2026-12-16",
     "series": {
       "^IXIC": {
         "name": "나스닥 종합지수",
         "closes": [
-          [
-            "2026-09-21",
-            27122.09
-          ],
-          [
-            "2026-09-22",
-            27244.28
-          ],
           [
             "2026-09-23",
             26936.04
@@ -455,6 +457,14 @@
           [
             "2026-12-14",
             23308.75
+          ],
+          [
+            "2026-12-15",
+            23106.43
+          ],
+          [
+            "2026-12-16",
+            23448.5
           ]
         ],
         "zone": "America/New_York",
@@ -463,14 +473,6 @@
       "^SOX": {
         "name": "필라델피아 반도체지수",
         "closes": [
-          [
-            "2026-09-21",
-            12433.17
-          ],
-          [
-            "2026-09-22",
-            12689.82
-          ],
           [
             "2026-09-23",
             12534.28
@@ -702,6 +704,14 @@
           [
             "2026-12-14",
             8886.08
+          ],
+          [
+            "2026-12-15",
+            8840.19
+          ],
+          [
+            "2026-12-16",
+            9369.93
           ]
         ],
         "zone": "America/New_York",
@@ -790,7 +800,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "ISM 신규 주문 50 위 유지",
-      "evaluatedAt": "2026-12-16T10:00:34Z",
+      "evaluatedAt": "2026-12-17T02:55:51Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -803,7 +813,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "ISM 투입가격이 직전 70.2보다 하락",
-      "evaluatedAt": "2026-12-16T10:00:34Z",
+      "evaluatedAt": "2026-12-17T02:55:51Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -816,7 +826,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "전체 고객 재고와 컴퓨터·전자 업종 고객 재고 코멘트 확인",
-      "evaluatedAt": "2026-12-16T10:00:34Z",
+      "evaluatedAt": "2026-12-17T02:55:51Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -829,7 +839,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "근원 CPI 전월비 +0.2% 이하 유지",
-      "evaluatedAt": "2026-12-16T10:00:34Z",
+      "evaluatedAt": "2026-12-17T02:55:51Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -842,7 +852,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "주거비 전월비가 직전 +0.4%보다 둔화",
-      "evaluatedAt": "2026-12-16T10:00:34Z",
+      "evaluatedAt": "2026-12-17T02:55:51Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -855,7 +865,7 @@
       "period": "2026-12",
       "meeting": null,
       "text": "근원 CPI 전월비 +0.3% 이상이면 둔화 판단 재검토",
-      "evaluatedAt": "2026-12-16T10:00:34Z",
+      "evaluatedAt": "2026-12-17T02:55:51Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -868,7 +878,7 @@
       "period": null,
       "meeting": "2027-01-27",
       "text": "FOMC 금리 결정에서 추가 인상 없음",
-      "evaluatedAt": "2026-12-16T10:00:34Z",
+      "evaluatedAt": "2026-12-17T02:55:51Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -881,7 +891,7 @@
       "period": null,
       "meeting": "2027-01-27",
       "text": "성명·기자회견에서 물가 둔화가 여러 품목으로 퍼졌다고 평가하는지 확인",
-      "evaluatedAt": "2026-12-16T10:00:34Z",
+      "evaluatedAt": "2026-12-17T02:55:51Z",
       "status": "pending",
       "label": "발표 대기",
       "detail": null,
@@ -921,10 +931,18 @@
       "type": "speech",
       "summary": "연준 연설 · Bowman · Introductory Remarks · 검토 필요",
       "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261215a.htm"
+    },
+    {
+      "key": "speech:bowman20261216a",
+      "at": "2026-12-17T02:55:51Z",
+      "date": "2026-12-17",
+      "type": "speech",
+      "summary": "연준 연설 · Bowman · Cross Currents in the U.S. Economy and Outlook for Monetary Policy · 검토 필요",
+      "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm"
     }
   ],
   "run": {
-    "at": "2026-12-16T10:00:34Z",
+    "at": "2026-12-17T02:55:51Z",
     "mode": "full",
     "due": [
       "cpi",
