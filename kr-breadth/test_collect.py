@@ -71,10 +71,13 @@ class Breadth(unittest.TestCase):
         result = C.moves([(days[-1][1]["kospi"][code]["cap"], C.series(days, "kospi", code)) for code in "ABN"])
         self.assertEqual(result["change"], {"5": 7.27, "20": 7.27, "60": 7.27})   # 1180 / 1100
         self.assertEqual(result["rising"]["20"], 50)
+        prior = C.moves([(days[-1][1]["kospi"][code]["cap"], C.series(days, "kospi", code)) for code in "AB"], 1)
+        self.assertEqual((prior["change"]["5"], result["before5"]), (0.0, 0.0))    # 전일 기준·직전 5일에는 마지막 날 변화가 들어가지 않음
 
     def test_crosses(self):
         def marks(closes, short=5, long=20):
-            return C.crosses([None if close is None else {"close": close} for close in closes], short, long)
+            places = C.positions([None if close is None else {"close": close} for close in closes], short, long)
+            return C.turns(places)[-5:], places[-5:]
         down = [200 - at for at in range(60)]
         self.assertEqual(marks(down + [140, 300]), ([None] * 4 + ["golden"], [-1] * 4 + [1]))
         up = [100 + at for at in range(60)]
@@ -85,11 +88,11 @@ class Breadth(unittest.TestCase):
         touch = [200 - at for at in range(40)]
         flat = {"close": sum(touch[-19:]) / 19}                                # 닿기만 하고 다시 내려가면 크로스 아님
         self.assertNotIn("dead", marks(touch + [flat["close"]] + [100] * 5)[0])
-        self.assertEqual(C.NEEDED, 65)
+        self.assertEqual(C.NEEDED, 71)
 
     def test_only_largest_stocks_count(self):
-        prices = {f"S{n:03}": [100] * (SPAN - 1) + [row(101, 100, cap=n)] for n in range(1, 311)}
-        data = C.build(market_days(prices), {"kospi": {code: {"name": code, "sector": "화학"} for code in prices}}, NOW)
+        prices = {f"S{n:03}": [row(100, cap=n)] * (C.NEEDED - 1) + [row(101, 100, cap=n)] for n in range(1, 311)}
+        data = C.build(market_days(prices, count=C.NEEDED), {"kospi": {code: {"name": code, "sector": "화학"} for code in prices}}, NOW)
         self.assertEqual(data["markets"]["kospi"]["listed"], 300)
         self.assertNotIn("S010", [stock["name"] for stock in data["stocks"]["high"]])
         self.assertIn("S011", [stock["name"] for stock in data["stocks"]["high"]])
@@ -113,6 +116,7 @@ class Breadth(unittest.TestCase):
     def test_validate_refuses_bad_files(self):
         for change in (lambda d: d["sectors"][0]["high"].__setitem__(0, 9), lambda d: d["stocks"]["high"].pop(),
                        lambda d: d["crossStocks"]["5-20"]["golden"].append({}), lambda d: d["sectors"][0]["cross"]["20-60"]["dead"].__setitem__(1, 3),
+                       lambda d: d["history"]["markets"]["kospi"]["high"].__setitem__(-1, 2), lambda d: d["history"]["dates"].pop(),
                        lambda d: d.update(asOf="2026-12-30"), lambda d: d.update(days=d["days"][::-1])):
             data = self.sample()
             change(data)
@@ -120,6 +124,29 @@ class Breadth(unittest.TestCase):
                 C.validate(data, today=date(2026, 12, 16))
         with self.assertRaises(ValueError):
             C.validate(self.sample(), {"asOf": "2026-12-15"}, date(2026, 12, 16))
+
+    def test_universe_is_chosen_with_that_days_market_cap(self):
+        rising = [row(100, cap=1)] * (C.NEEDED - 1) + [row(101, 100, cap=999)]      # 마지막 날에만 상위 300개에 들어옴
+        prices = {f"S{n:03}": [row(100, cap=n)] * C.NEEDED for n in range(2, 302)}
+        data = C.build(market_days({**prices, "A": rising}, count=C.NEEDED), {"kospi": {code: {"name": code, "sector": "A" if code == "A" else "화학"} for code in [*prices, "A"]}}, NOW)
+        sector = next(s for s in data["sectors"] if s["name"] == "A")
+        self.assertEqual(sector["recent"]["n"], [0] * 10 + [1])
+        self.assertEqual(set(data["history"]["markets"]["kospi"]["n"]), {300})
+
+    def test_history_joins_saved_days_and_refuses_gaps(self):
+        days = market_days({"A": list(range(100, 180))}, count=80)
+        for _, both in days:
+            both["kosdaq"] = both["kospi"]
+        masters = {market: {"A": {"name": "가", "sector": "화학"}} for market in C.SERVICES}
+        index = {day: {market: {"close": 1000.0 + at, "turnover": 5} for market in C.SERVICES} for at, (day, _) in enumerate(days)}
+        full = C.build(days, masters, NOW, index=index)
+        C.validate(full, today=date(2026, 12, 20))
+        old = C.build(days[:75], masters, NOW, index=index)["history"]
+        self.assertEqual(C.build(days[9:], masters, NOW, index={day: index[day] for day, _ in days[-7:]}, saved=old)["history"], full["history"])
+        self.assertEqual(full["history"]["markets"]["kospi"]["close"][-1], 1079.0)
+        self.assertIsNone(full["history"]["markets"]["kospi"]["above20-60"][59])      # 자료가 모자란 날은 0이 아니라 빈 값
+        with self.assertRaises(ValueError):
+            C.build(days[9:], masters, NOW, index=index, saved=C.build(days[:65], masters, NOW, index=index)["history"])
 
     def test_days_skip_holidays_and_stop_when_nothing_is_new(self):
         closed, today = {date(2026, 12, 10)}, date(2026, 12, 16)

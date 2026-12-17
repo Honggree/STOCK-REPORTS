@@ -3,9 +3,11 @@
 
 - 시세: KRX OPEN API 유가증권·코스닥 일별매매정보(KRX_API_KEY, 서비스별 이용신청 필요).
 - 업종: 종목정보 파일의 KRX 업종 코드. 보통주만(우선주·스팩·ETF·ETN·리츠 제외).
-- 대상: 최근 거래일 시가총액 상위 코스피 300개·코스닥 200개(LARGEST). 사용자가 준 예시 표와 가장 가까운 범위.
+- 지수: KRX OPEN API 코스피·코스닥 시리즈 일별시세정보의 ‘코스피’·‘코스닥’ 종가와 거래대금.
+- 대상: 시가총액 상위 코스피 300개·코스닥 200개(LARGEST). 날짜마다 그날의 시가총액으로 다시 고른다(나중 정보를 쓰지 않음).
+  종목정보는 현재 상장 종목만 있어 그 뒤 상장폐지된 종목은 과거 날짜에서 빠진다.
 - 업종 등락률: 시가총액 가중. 최근 시가총액을 기간 시작일 값으로 되돌려 합계끼리 비교한다. 배당은 반영하지 않는다.
-- 저장: 집계한 종목 수·업종 등락률과 최근일 해당 종목 이름만. 종목별 시세 원본은 저장하지 않는다.
+- 저장: 집계한 종목 수·업종 등락률·날짜별 시장 집계(history)와 최근일 해당 종목 이름만. 종목별 시세 원본은 저장하지 않는다.
 - 실패하면 저장된 마지막 자료를 그대로 둔다. 표준 라이브러리만 사용한다.
 """
 
@@ -29,11 +31,17 @@ DATA = Path(__file__).resolve().parent / "data.json"
 WINDOW, SHOWN = 20, 5
 PERIODS = (5, 20, 60)                    # 업종 등락률 기간(거래일)
 CROSSES = {"5-20": (5, 20), "20-60": (20, 60)}   # 종가 단순 이동평균
-NEEDED = max(WINDOW + SHOWN - 1, max(PERIODS) + 1, max(long for _, long in CROSSES.values()) + SHOWN)
+KEPT = 11                                # 업종별로 남기는 거래일 수(최근 5일·직전 5일과 전일 비교용)
+LONGEST = max(*PERIODS, *(long for _, long in CROSSES.values()))
+NEEDED = LONGEST + KEPT                  # 평소 실행에서 받는 거래일 수
+BACKFILL, HISTORY = 310, 320             # 처음 만들 때 받는 거래일 수, history에 남기는 최대 거래일 수
+COUNTS = ("n", "high", "low", "up5", "n5", "up20", "n20", "above5-20", "known5-20", "golden5-20", "dead5-20",
+          "above20-60", "known20-60", "golden20-60", "dead20-60")
 LARGEST = {"kospi": 300, "kosdaq": 200}
 BASIS = "close"                          # close = 종가끼리, intraday = 장중 고가·저가끼리 비교
 KST = timezone(timedelta(hours=9))
 API = "https://data-dbg.krx.co.kr/svc/apis/sto/{}?basDd={:%Y%m%d}"
+INDEX = "https://data-dbg.krx.co.kr/svc/apis/idx/{}_dd_trd?basDd={:%Y%m%d}"
 SERVICES = {"kospi": "stk_bydd_trd", "kosdaq": "ksq_bydd_trd"}
 NAMES = {"kospi": "코스피", "kosdaq": "코스닥"}
 FEWEST = {"kospi": 700, "kosdaq": 1400}  # 하루 응답이 이보다 적으면 일부만 온 것으로 본다
@@ -82,14 +90,35 @@ def fetch(request, tries=3):
     raise SourceError(f"자료 요청 실패 · {problem}")
 
 
+def listing(url, key, what, tries=3):
+    """KRX OPEN API 목록. 가끔 깨진 응답이 와서 형식이 다르면 다시 받는다."""
+    for left in range(tries - 1, -1, -1):
+        raw = fetch(Request(url, headers={"AUTH_KEY": key, "Accept": "application/json"}))
+        try:
+            found = json.loads(raw)["OutBlock_1"]
+            if isinstance(found, list):
+                return found
+        except (ValueError, KeyError, TypeError):
+            pass
+        if left:
+            time.sleep(3)
+    raise SourceError(f"{what} 응답 형식 확인 필요")
+
+
 def day_rows(market, day, key):
     """하루치 전 종목. 휴장일·공표 전이면 빈 dict."""
-    raw = fetch(Request(API.format(SERVICES[market], day), headers={"AUTH_KEY": key, "Accept": "application/json"}))
-    try:
-        listed = json.loads(raw)["OutBlock_1"]
-    except (ValueError, KeyError, TypeError):
-        raise SourceError(f"{NAMES[market]} {day} 응답 형식 확인 필요") from None
-    return parse_day(listed, market, day)
+    return parse_day(listing(API.format(SERVICES[market], day), key, f"{NAMES[market]} {day}"), market, day)
+
+
+def index_row(market, day, key):
+    """그날 지수 종가와 시장 전체 거래대금. 아직 공표되지 않았으면 None."""
+    listed = listing(INDEX.format(market, day), key, f"{NAMES[market]} 지수 {day}")
+    found = [item for item in listed if item["IDX_NM"].strip() == NAMES[market]]
+    if not found:
+        return None
+    if len(found) > 1 or found[0]["BAS_DD"] != f"{day:%Y%m%d}" or number(found[0]["CLSPRC_IDX"]) <= 0:
+        raise SourceError(f"{NAMES[market]} 지수 {day} 값 확인 필요")
+    return {"close": number(found[0]["CLSPRC_IDX"]), "turnover": int(number(found[0]["ACC_TRDVAL"]))}
 
 
 def parse_day(listed, market, day):
@@ -115,11 +144,11 @@ def parse_day(listed, market, day):
     return rows
 
 
-def recent_days(key, today, since=None, load=day_rows):
-    """최근 거래일 NEEDED일. 가장 최근 거래일이 since와 같으면 None(새 자료 없음)."""
+def recent_days(key, today, since=None, load=day_rows, needed=NEEDED):
+    """최근 거래일 needed일. 가장 최근 거래일이 since와 같으면 None(새 자료 없음)."""
     found, day = [], today
-    while len(found) < NEEDED:
-        if (today - day).days > NEEDED * 2 + 20:
+    while len(found) < needed:
+        if (today - day).days > needed * 2 + 20:
             raise SourceError("필요한 거래일 수를 채우지 못함")
         if day.weekday() < 5:
             both = {market: load(market, day, key) for market in SERVICES}
@@ -187,86 +216,155 @@ def extreme(values, at, basis=BASIS, window=WINDOW):
     return None
 
 
-def crosses(values, short, long):
-    """최근 SHOWN일의 (크로스 종류, 단기선 위치). 위치는 1=장기선 위, -1=아래, None=자료 부족. 두 선이 같으면 직전 위치를 잇는다."""
-    places = []
-    for at in range(len(values) - SHOWN - 1, len(values)):
-        span = values[at - long + 1:at + 1] if at >= long - 1 else [None]
-        if None in span:
+def positions(values, short, long):
+    """날짜별 단기선 위치. 1=장기선 위, -1=아래, None=자료 부족. 두 선이 같으면 직전 위치를 잇는다."""
+    places, sums, start = [], [0.0], 0
+    for at, item in enumerate(values):
+        if item is None:
+            start = at + 1
+        sums.append(sums[-1] + (item["close"] if item else 0))
+        if at + 1 - start < long:
             places.append(None)
             continue
-        closes = [item["close"] for item in span]
-        fast, slow = sum(closes[-short:]) / short, sum(closes) / long
+        fast, slow = (sums[-1] - sums[-1 - short]) / short, (sums[-1] - sums[-1 - long]) / long
         place = 0 if abs(fast - slow) <= slow * 1e-9 else 1 if fast > slow else -1
-        places.append(place or (places[-1] if places else 0))
+        places.append(place or (places[-1] if places and places[-1] is not None else 0))
+    return places
+
+
+def turns(places):
+    """위치가 -1→1로 바뀐 날은 golden, 1→-1로 바뀐 날은 dead."""
     kinds = {(-1, 1): "golden", (1, -1): "dead"}
-    return [kinds.get(pair) for pair in zip(places, places[1:])], places[1:]
+    return [kinds.get(pair) for pair in zip([None, *places], places)]
 
 
-def cross_counts(members):
-    """[(종류 배열, 위치 배열)] 묶음의 날짜별 골든·데드크로스 종목 수와 단기선이 장기선 위인 종목 비율(%)."""
-    result = {"golden": [], "dead": [], "above": []}
-    for slot in range(SHOWN):
-        known = [places[slot] for _, places in members if places[slot] is not None]
-        for kind in ("golden", "dead"):
-            result[kind].append(sum(kinds[slot] == kind for kinds, _ in members))
-        result["above"].append(round(sum(place == 1 for place in known) / len(known) * 100) if known else None)
-    return result
+def moves(members, back=0):
+    """[(시가총액, 조정 주가 배열)] 묶음의 기간별 등락률(%)과 오른 종목 비율(%). back=1이면 전일 기준.
+    시가총액은 주가로 되돌린 시작일 값을 쓰고, 기간 시작일 자료가 없는 종목은 그 기간에서 뺀다."""
+    def change(days, skip):
+        pairs = []
+        for cap, values in members:
+            if len(values) > days + skip and cap > 0 and values[-1 - skip - days]:
+                now, then = values[-1 - skip]["close"], values[-1 - skip - days]["close"]
+                pairs.append((cap * now / values[-1]["close"], cap * then / values[-1]["close"]))
+        start = sum(then for _, then in pairs)
+        return (round((sum(now for now, _ in pairs) / start - 1) * 100, 2) if start else None,
+                round(sum(now > then for now, then in pairs) / len(pairs) * 100) if pairs else None)
+    found = {str(period): change(period, back) for period in PERIODS}
+    return {"change": {key: value for key, (value, _) in found.items()}, "rising": {key: value for key, (_, value) in found.items()},
+            "before5": change(5, back + 5)[0]}              # 최근 5일과 겹치지 않는 직전 5일 등락률
 
 
-def moves(members):
-    """[(시가총액, 조정 주가 배열)] 묶음의 기간별 등락률(%)과 오른 종목 비율(%). 기간 시작일 자료가 없는 종목은 그 기간에서 뺀다."""
-    result = {"change": {}, "rising": {}}
-    for period in PERIODS:
-        ratios = [(cap, values[-1]["close"] / values[-1 - period]["close"]) for cap, values in members
-                  if len(values) > period and values[-1 - period] and cap > 0]
-        start = sum(cap / ratio for cap, ratio in ratios)
-        result["change"][str(period)] = round((sum(cap for cap, _ in ratios) / start - 1) * 100, 2) if start else None
-        result["rising"][str(period)] = round(sum(ratio > 1 for _, ratio in ratios) / len(ratios) * 100) if ratios else None
-    return result
+def tally(days, at, members, lines, basis=BASIS):
+    """하루·한 묶음의 집계. members=그날 대상 종목, lines=종목별 (주가, 위치, 크로스)."""
+    count = dict.fromkeys(COUNTS, 0)
+    for code in members:
+        values, places, kinds = lines[code]
+        count["n"] += 1
+        kind = extreme(values, at, basis)
+        if kind:
+            count[kind] += 1
+        for period in (5, 20):
+            if at >= period and values[at] and values[at - period]:
+                count[f"n{period}"] += 1
+                count[f"up{period}"] += values[at]["close"] > values[at - period]["close"]
+        for pair in CROSSES:
+            if places[pair][at] is not None:
+                count["known" + pair] += 1
+                count["above" + pair] += places[pair][at] == 1
+            if kinds[pair][at]:
+                count[kinds[pair][at] + pair] += 1
+    ready = {"high": WINDOW - 1, "low": WINDOW - 1, "up5": 5, "n5": 5, "up20": 20, "n20": 20}
+    ready.update({kind + pair: long for pair, (_, long) in CROSSES.items() for kind in ("above", "known", "golden", "dead")})
+    return {name: value if at >= ready.get(name, 0) else None for name, value in count.items()}
 
 
-def build(days, masters, now, basis=BASIS):
-    shown = range(len(days) - SHOWN, len(days))
-    blank = lambda: {"listed": 0, "high": [0] * SHOWN, "low": [0] * SHOWN}
-    markets, sectors, stocks, lines = {}, {}, {"high": [], "low": []}, {}
-    marks, crossed = {}, {name: {"golden": [], "dead": []} for name in CROSSES}
+def combine(groups):
+    """같은 날 여러 묶음의 합계."""
+    return {name: None if any(group[name] is None for group in groups) else sum(group[name] for group in groups) for name in COUNTS}
+
+
+def share(part, whole):
+    return round(part / whole * 100) if whole else None
+
+
+def shown_counts(table):
+    """화면 표에 쓰는 최근 SHOWN일 값."""
+    recent = table[-SHOWN:]
+    return {"listed": recent[-1]["n"], "high": [day["high"] for day in recent], "low": [day["low"] for day in recent],
+            "cross": {pair: {"golden": [day["golden" + pair] for day in recent], "dead": [day["dead" + pair] for day in recent],
+                             "above": [share(day["above" + pair], day["known" + pair]) for day in recent]} for pair in CROSSES}}
+
+
+def build(days, masters, now, basis=BASIS, index=None, saved=None):
+    """index = {날짜: {시장: {"close","turnover"}}}, saved = 직전 저장본의 history(오래된 날짜를 이어 붙임)."""
+    last = len(days) - 1
+    if last < LONGEST:
+        raise ValueError("거래일 수 부족")
+    daily, sectors, groups = {}, {}, {}
+    stocks, crossed = {"high": [], "low": []}, {name: {"golden": [], "dead": []} for name in CROSSES}
     for market, master in masters.items():
-        total = markets[market] = {"name": NAMES[market], **blank()}
-        today = days[-1][1][market]
-        largest = sorted((code for code in master if code in today), key=lambda code: (-today[code]["cap"], code))[:LARGEST[market]]
-        for code in largest:
-            info, last = master[code], today[code]
-            group = sectors.setdefault(info["sector"], blank())
-            total["listed"] += 1
-            group["listed"] += 1
+        chosen = []
+        for _, both in days:
+            rows = both[market]
+            chosen.append(sorted((code for code in master if code in rows), key=lambda code: (-rows[code]["cap"], code))[:LARGEST[market]])
+        lines = {}
+        for code in {code for codes in chosen for code in codes}:
             values = series(days, market, code)
-            for key in ("", market, info["sector"]):
-                lines.setdefault(key, []).append((last["cap"], values))
-            for pair, (short, long) in CROSSES.items():
-                found = crosses(values, short, long)
-                for key in ("", market, info["sector"]):
-                    marks.setdefault((key, pair), []).append(found)
-                if found[0][-1]:
-                    crossed[pair][found[0][-1]].append({"name": info["name"], "market": market, "sector": info["sector"], "change": round(last["rate"], 2)})
-            for slot, at in enumerate(shown):
-                kind = extreme(values, at, basis)
-                if kind:
-                    total[kind][slot] += 1
-                    group[kind][slot] += 1
-                    if at == len(days) - 1:
-                        stocks[kind].append({"name": info["name"], "market": market, "sector": info["sector"], "change": round(last["rate"], 2)})
-    for groups in (markets, sectors):
-        for name, group in groups.items():
-            group.update(moves(lines.get(name, [])), cross={pair: cross_counts(marks.get((name, pair), [])) for pair in CROSSES})
-    total = {**moves(lines.get("", [])), "cross": {pair: cross_counts(marks.get(("", pair), [])) for pair in CROSSES}}
+            places = {pair: positions(values, *spans) for pair, spans in CROSSES.items()}
+            lines[code] = values, places, {pair: turns(places[pair]) for pair in CROSSES}
+        daily[market] = [tally(days, at, codes, lines, basis) for at, codes in enumerate(chosen)]
+        for slot, at in enumerate(range(last - KEPT + 1, last + 1)):
+            split = {}
+            for code in chosen[at]:
+                split.setdefault(master[code]["sector"], []).append(code)
+            for sector, codes in split.items():
+                sectors.setdefault(sector, [[] for _ in range(KEPT)])[slot].append(tally(days, at, codes, lines, basis))
+        today = days[-1][1][market]
+        for code in chosen[-1]:
+            info, (values, _, kinds) = master[code], lines[code]
+            item = {"name": info["name"], "market": market, "sector": info["sector"], "change": round(today[code]["rate"], 2)}
+            for name in ("", market, info["sector"]):
+                groups.setdefault(name, []).append((today[code]["cap"], values))
+            kind = extreme(values, last, basis)
+            if kind:
+                stocks[kind].append(item)
+            for pair in CROSSES:
+                if kinds[pair][-1]:
+                    crossed[pair][kinds[pair][-1]].append(item)
+    empty = dict.fromkeys(COUNTS, 0)
+    table = {name: [combine(slot) if slot else empty for slot in slots] for name, slots in sectors.items() if slots[-1]}
+    # 표는 최근 5일 동안 한 번이라도 대상이었던 업종을 모두 남겨야 시장 합계와 맞는다
+    table.update({name: [combine(slot) if slot else empty for slot in slots] for name, slots in sectors.items() if any(slots[-SHOWN:])})
+    whole = [combine(slot) for slot in zip(*daily.values())]
     for group in (stocks, *crossed.values()):
         for kind in group:
             group[kind].sort(key=lambda item: (item["sector"], item["name"]))
     return {"schemaVersion": 1, "asOf": days[-1][0], "updatedAt": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "source": "한국거래소 통계정보(KRX OPEN API)", "window": WINDOW, "basis": basis, "largest": LARGEST, "periods": list(PERIODS), "total": total,
-             "days": [days[at][0] for at in shown],
-            "markets": markets, "sectors": [{"name": name, **group} for name, group in sorted(sectors.items())], "stocks": stocks, "crossStocks": crossed}
+            "source": "한국거래소 통계정보(KRX OPEN API)", "window": WINDOW, "basis": basis, "largest": LARGEST, "periods": list(PERIODS),
+            "total": {**moves(groups[""]), "prior": moves(groups[""], 1), "cross": shown_counts(whole)["cross"]}, "days": [day for day, _ in days[-SHOWN:]],
+            "markets": {market: {"name": NAMES[market], **shown_counts(rows), **moves(groups.get(market, []))} for market, rows in daily.items()},
+            "sectors": [{"name": name, **shown_counts(rows), **moves(groups.get(name, [])), "prior": moves(groups.get(name, []), 1),
+                         "recent": {key: [day[key] for day in rows] for key in COUNTS}} for name, rows in sorted(table.items())],
+            "stocks": stocks, "crossStocks": crossed, "history": join_history(days, daily, index or {}, saved)}
+
+
+def join_history(days, daily, index, saved):
+    """날짜별 시장 집계. 이번에 온전히 계산한 날짜는 새 값을, 그보다 오래된 날짜는 저장된 값을 쓴다."""
+    book = {}
+    if saved:
+        for at, day in enumerate(saved["dates"]):
+            book[day] = {market: {key: values[at] for key, values in table.items()} for market, table in saved["markets"].items()}
+    for at, (day, _) in enumerate(days):
+        if at < LONGEST and saved:
+            if day not in book and any(old < day for old in book):
+                raise ValueError("저장된 날짜와 이어지지 않음 · --backfill로 다시 계산 필요")
+            continue
+        before = book.get(day, {})
+        book[day] = {market: {**(index.get(day, {}).get(market) or {key: before.get(market, {}).get(key) for key in ("close", "turnover")}), **rows[at]}
+                     for market, rows in daily.items()}
+    dates = sorted(book)[-HISTORY:]
+    return {"dates": dates, "markets": {market: {key: [book[day][market][key] for day in dates] for key in ("close", "turnover", *COUNTS)} for market in daily}}
 
 
 def validate(data, before=None, today=None):
@@ -293,6 +391,22 @@ def validate(data, before=None, today=None):
                 raise ValueError("크로스 종목 목록과 종목 수 불일치")
         if None in whole["above"]:
             raise ValueError("이동평균 자료 없음")
+    history = data["history"]
+    if history["dates"] != sorted(set(history["dates"])) or history["dates"][-SHOWN:] != data["days"]:
+        raise ValueError("시계열 날짜 오류")
+    for market, table in history["markets"].items():
+        if any(len(values) != len(history["dates"]) for values in table.values()):
+            raise ValueError("시계열 길이 오류")
+        for kind in ("high", "low"):
+            if table[kind][-SHOWN:] != data["markets"][market][kind]:
+                raise ValueError("시계열과 표의 종목 수 불일치")
+        for at in range(len(history["dates"])):
+            for part, whole in (("high", "n"), ("low", "n"), ("up5", "n5"), ("up20", "n20"), ("above20-60", "known20-60"), ("above5-20", "known5-20")):
+                if table[part][at] is not None and not 0 <= table[part][at] <= table[whole][at]:
+                    raise ValueError("시계열 종목 수 초과")
+        closes = table["close"]
+        if any(a and b and not .7 < b / a < 1.31 for a, b in zip(closes, closes[1:])):
+            raise ValueError("지수 하루 변동 범위 확인 필요")
     for group in (data["total"], *data["markets"].values()):
         if any(not isinstance(group["change"][str(period)], float) for period in data["periods"]):
             raise ValueError("시장 등락률 없음")
@@ -300,7 +414,7 @@ def validate(data, before=None, today=None):
         if any(value is not None and not -95 < value < 900 for value in group["change"].values()):
             raise ValueError("업종 등락률 범위 확인 필요")
     for slot in range(SHOWN):
-        if any(s["high"][slot] + s["low"][slot] > s["listed"] for s in data["sectors"]):
+        if any(s["high"][slot] + s["low"][slot] > s["recent"]["n"][KEPT - SHOWN + slot] for s in data["sectors"]):
             raise ValueError("종목 수 초과")
 
 
@@ -314,6 +428,7 @@ def main():
     parser.add_argument("--validate", action="store_true", help="저장된 파일만 검사")
     parser.add_argument("--compare", action="store_true", help="저장하지 않고 종가·장중 기준 결과를 함께 출력")
     parser.add_argument("--force", action="store_true", help="새 거래일이 없어도 다시 계산")
+    parser.add_argument("--backfill", action="store_true", help=f"history를 {BACKFILL}거래일로 처음부터 다시 계산")
     args = parser.parse_args()
     key = os.environ.get("KRX_API_KEY", "").strip()
     try:
@@ -324,7 +439,11 @@ def main():
         if not key:
             raise SourceError("KRX_API_KEY가 없습니다.")
         now = datetime.now(KST)
-        days = recent_days(key, now.date(), None if args.force or args.compare else (saved or {}).get("asOf"))
+        history = None if args.backfill else (saved or {}).get("history")
+        complete = history and all(table["close"][-1] for table in history["markets"].values())
+        missed = (now.date() - date.fromisoformat(history["dates"][-1])).days if history else 0
+        days = recent_days(key, now.date(), saved["asOf"] if complete and not (args.force or args.compare) else None,
+                           needed=NEEDED + max(0, missed - KEPT) if history else BACKFILL)
         if days is None:
             print(f"새 거래일 없음 · 최근 {saved['asOf']}")
             return
@@ -334,7 +453,9 @@ def main():
                 result = build(days, masters, now, basis)
                 print(basis, result["days"], {m: (v["high"], v["low"]) for m, v in result["markets"].items()})
             return
-        result = build(days, masters, now)
+        known = set(history["dates"][:-2]) if history else set()
+        index = {day: {market: index_row(market, date.fromisoformat(day), key) for market in SERVICES} for day, _ in days if day not in known}
+        result = build(days, masters, now, index=index, saved=history)
         validate(result, saved)
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=args.output.parent, delete=False) as handle:
             json.dump(result, handle, ensure_ascii=False, separators=(",", ":"))
