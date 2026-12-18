@@ -1,23 +1,23 @@
 {
  "schemaVersion": 1,
  "run": {
-  "at": "2026-12-17T19:01:57Z",
+  "at": "2026-12-18T02:16:00Z",
   "succeeded": 15,
   "failed": 1
  },
  "series": {
   "ust2y": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 재무부 Daily Treasury Par Yield Curve",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
    "frequency": "일간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
-   "collectedAt": "2026-12-16T21:23:20Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
-   "asOf": "2026-12-16",
+   "status": "updated",
+   "checkedAt": "2026-12-18T02:16:00Z",
+   "collectedAt": "2026-12-18T02:16:00Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
+   "asOf": "2026-12-17",
    "points": [
     [
      "2026-09-09",
@@ -290,22 +290,26 @@
     [
      "2026-12-16",
      4.71
+    ],
+    [
+     "2026-12-17",
+     4.81
     ]
    ],
    "error": null
   },
   "ust10y": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 재무부 Daily Treasury Par Yield Curve",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
    "frequency": "일간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
-   "collectedAt": "2026-12-16T21:23:20Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
-   "asOf": "2026-12-16",
+   "status": "updated",
+   "checkedAt": "2026-12-18T02:16:00Z",
+   "collectedAt": "2026-12-18T02:16:00Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
+   "asOf": "2026-12-17",
    "points": [
     [
      "2026-09-09",
@@ -578,6 +582,10 @@
     [
      "2026-12-16",
      4.9
+    ],
+    [
+     "2026-12-17",
+     4.99
     ]
    ],
    "error": null
@@ -590,9 +598,9 @@
    "unit": "%p",
    "license": "연준 공개 연구자료",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -729,9 +737,9 @@
    "unit": "%p",
    "license": "연준 공개 연구자료",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-12T12:19:17Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -868,9 +876,9 @@
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-16T21:23:20Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-12-15",
    "points": [
     [
@@ -1164,9 +1172,9 @@
    "unit": "달러/배럴",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-16T21:23:20Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-12-15",
    "points": [
     [
@@ -1460,9 +1468,9 @@
    "unit": "천 명",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1599,9 +1607,9 @@
    "unit": "%",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-11T07:10:06Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -1738,7 +1746,7 @@
    "unit": "건",
    "license": "미국 정부 저작물",
    "status": "delayed",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-12T12:19:17Z",
    "lastSuccessAt": "2026-12-16T21:23:20Z",
    "asOf": "2026-12-05",
@@ -1987,17 +1995,17 @@
    "error": "HTTPError: HTTP Error 403: Forbidden"
   },
   "real10y": {
-   "label": "새 관측치 없음",
+   "label": "새 관측치 반영",
    "source": "미 재무부 Daily Treasury Real Yield Curve",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
    "frequency": "일간",
    "unit": "%",
    "license": "미국 정부 저작물",
-   "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
-   "collectedAt": "2026-12-16T21:23:20Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
-   "asOf": "2026-12-16",
+   "status": "updated",
+   "checkedAt": "2026-12-18T02:16:00Z",
+   "collectedAt": "2026-12-18T02:16:00Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
+   "asOf": "2026-12-17",
    "points": [
     [
      "2026-09-09",
@@ -2270,6 +2278,10 @@
     [
      "2026-12-16",
      2.81
+    ],
+    [
+     "2026-12-17",
+     2.86
     ]
    ],
    "error": null
@@ -2282,9 +2294,9 @@
    "unit": "지수(0=평균)",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-17T18:03:15Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-12-15",
    "points": [
     [
@@ -2574,9 +2586,9 @@
    "unit": "지수(2006.1=100)",
    "license": "연준 공개 통계",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-15T11:29:30Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-12-11",
    "points": [
     [
@@ -2870,9 +2882,9 @@
    "unit": "지수(2009.11=100)",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-15T16:45:52Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -3184,9 +3196,9 @@
    "unit": "지수(2010.8=100)",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-15T16:45:52Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-11-01",
    "points": [
     [
@@ -3498,9 +3510,9 @@
    "unit": "달러/갤런",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-16T21:23:20Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-12-15",
    "points": [
     [
@@ -6734,9 +6746,9 @@
    "unit": "달러/갤런",
    "license": "미국 정부 저작물",
    "status": "no-new",
-   "checkedAt": "2026-12-17T19:01:57Z",
+   "checkedAt": "2026-12-18T02:16:00Z",
    "collectedAt": "2026-12-16T21:23:20Z",
-   "lastSuccessAt": "2026-12-17T19:01:57Z",
+   "lastSuccessAt": "2026-12-18T02:16:00Z",
    "asOf": "2026-12-15",
    "points": [
     [
@@ -15137,8 +15149,8 @@
    }
   ],
   "status": "updated",
-  "checkedAt": "2026-12-17T19:01:57Z",
-  "lastSuccessAt": "2026-12-17T19:01:57Z",
+  "checkedAt": "2026-12-18T02:16:00Z",
+  "lastSuccessAt": "2026-12-18T02:16:00Z",
   "error": null
  },
  "ismHistory": {
@@ -15512,8 +15524,8 @@
    }
   },
   "status": "updated",
-  "checkedAt": "2026-12-17T19:01:57Z",
-  "lastSuccessAt": "2026-12-17T19:01:57Z",
+  "checkedAt": "2026-12-18T02:16:00Z",
+  "lastSuccessAt": "2026-12-18T02:16:00Z",
   "error": null
  },
  "industrialProduction": {
@@ -15537,8 +15549,8 @@
    }
   },
   "status": "updated",
-  "checkedAt": "2026-12-17T19:01:57Z",
-  "lastSuccessAt": "2026-12-17T19:01:57Z",
+  "checkedAt": "2026-12-18T02:16:00Z",
+  "lastSuccessAt": "2026-12-18T02:16:00Z",
   "error": null
  },
  "mortgage": {
