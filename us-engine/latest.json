@@ -37,7 +37,7 @@
   "environment": "비우호",
   "environmentReason": "신용 및 기업 자금조달 환경 부정",
   "direction": "악화",
-  "directionReason": "엇갈림(개선 물가·경기 / 악화 유동성·통화정책·신용 및 기업 자금조달·금융시장 위험) · 악화 중인 원인 통화정책 및 긴축·유동성 부족·신용 및 기업 자금조달 부담",
+  "directionReason": "엇갈림(개선 물가·경기 / 악화 유동성·통화정책·신용 및 기업 자금조달) · 악화 중인 원인 통화정책 및 긴축·유동성 부족·신용 및 기업 자금조달 부담",
   "trend": "반등",
   "trendReason": "1개월 상승 · 50·200일선 중 아래 있음",
   "divergences": [
@@ -57,7 +57,7 @@
    "경기": "개선",
    "고용": "유지",
    "신용 및 기업 자금조달": "악화",
-   "금융시장 위험": "악화"
+   "금융시장 위험": "유지"
   }
  },
  "causes": [
@@ -283,9 +283,9 @@
    "indicators": [
     {
      "id": "fsi",
-     "asOf": "2026-12-15",
+     "asOf": "2026-12-16",
      "environment": "긍정",
-     "direction": "악화"
+     "direction": "유지"
     },
     {
      "id": "vix",
@@ -529,16 +529,16 @@
    ],
    "environment": "긍정",
    "environmentConflict": false,
-   "direction": "악화",
+   "direction": "유지",
    "directionConflict": false,
-   "speed": "악화 가속",
+   "speed": "미확인",
    "leading": false,
    "used": [
     {
      "id": "fsi",
-     "asOf": "2026-12-15",
+     "asOf": "2026-12-16",
      "environment": "긍정",
-     "direction": "악화"
+     "direction": "유지"
     },
     {
      "id": "vix",
@@ -915,17 +915,17 @@
    "note": "OFR 금융 스트레스 지수에 변동성이 포함돼 VIX와 한 그룹으로 반영",
    "environment": "긍정",
    "environmentConflict": false,
-   "direction": "악화",
+   "direction": "유지",
    "directionConflict": false,
    "directionProxy": false,
-   "speed": "악화 가속",
+   "speed": "미확인",
    "leading": false,
    "used": [
     {
      "id": "fsi",
-     "asOf": "2026-12-15",
+     "asOf": "2026-12-16",
      "environment": "긍정",
-     "direction": "악화"
+     "direction": "유지"
     },
     {
      "id": "vix",
@@ -1045,6 +1045,15 @@
     "role": "보조",
     "basis": "짧은 구간 악화 · 방향 구간은 개선",
     "source": "구간 비교"
+   },
+   {
+    "id": "fsi",
+    "label": "OFR 금융 스트레스 지수",
+    "area": "금융시장 위험",
+    "asOf": "2026-12-16",
+    "role": "대표",
+    "basis": "짧은 구간 악화 · 방향 구간은 유지",
+    "source": "구간 비교"
    }
   ]
  },
@@ -1074,8 +1083,8 @@
    "id": "fsi",
    "label": "OFR 금융 스트레스 지수",
    "area": "금융시장 위험",
-   "text": "-1.32(0=평균) · 20거래일 −0.19",
-   "asOf": "2026-12-15"
+   "text": "-1.29(0=평균) · 20거래일 +0.09",
+   "asOf": "2026-12-16"
   },
   {
    "id": "valuation",
@@ -1552,10 +1561,10 @@
     "url": "https://www.financialresearch.gov/financial-stress-index/"
    },
    "current": {
-    "date": "2026-12-15",
-    "value": -0.136
+    "date": "2026-12-16",
+    "value": -0.131
    },
-   "asOf": "2026-12-15",
+   "asOf": "2026-12-16",
    "level": {
     "text": "비교 가능한 과거 자료 부족(보관 3개 미만)",
     "n": 1
@@ -1565,7 +1574,7 @@
    "move": "미확인",
    "pace": "미확인",
    "speedText": "",
-   "ageDays": 4,
+   "ageDays": 3,
    "status": "정상",
    "impact": "중립",
    "impactBasis": "방향",
@@ -3429,14 +3438,14 @@
     "url": "https://www.financialresearch.gov/financial-stress-index/"
    },
    "current": {
-    "date": "2026-12-15",
-    "value": -1.317
+    "date": "2026-12-16",
+    "value": -1.294
    },
-   "asOf": "2026-12-15",
+   "asOf": "2026-12-16",
    "level": {
-    "n": 69,
+    "n": 70,
     "from": "2026-09-10",
-    "to": "2026-12-15",
+    "to": "2026-12-16",
     "percentile": 86,
     "high": {
      "date": "2026-11-20",
@@ -3446,51 +3455,51 @@
      "date": "2026-09-22",
      "value": -2.773
     },
-    "mean": -1.8323,
-    "text": "보관 69개(2026-09-10~2026-12-15) 중 하위 86% 위치 · 고점 -0.449(2026-11-20) · 저점 -2.773(2026-09-22)"
+    "mean": -1.8246,
+    "text": "보관 70개(2026-09-10~2026-12-16) 중 하위 86% 위치 · 고점 -0.449(2026-11-20) · 저점 -2.773(2026-09-22)"
    },
    "changes": [
     {
      "window": "1주",
-     "baseDate": "2026-12-08",
-     "baseValue": -1.558,
-     "change": 0.241,
+     "baseDate": "2026-12-09",
+     "baseValue": -1.728,
+     "change": 0.434,
      "unit": "pt"
     },
     {
      "window": "1개월",
-     "baseDate": "2026-11-13",
-     "baseValue": -1.874,
-     "change": 0.557,
+     "baseDate": "2026-11-16",
+     "baseValue": -1.555,
+     "change": 0.261,
      "unit": "pt"
     },
     {
      "window": "3개월",
-     "baseDate": "2026-09-15",
-     "baseValue": -2.244,
-     "change": 0.927,
+     "baseDate": "2026-09-16",
+     "baseValue": -2.411,
+     "change": 1.117,
      "unit": "pt"
     }
    ],
    "changeNote": "일간 지표 · 1주·1개월·3개월 변화(달력일 기준, 기준일 앞 7일 안의 관측치)",
    "move": "상승",
    "pace": "가속",
-   "speedText": "1주 하루 평균 +0.034 vs 1개월 +0.019pt",
-   "ageDays": 4,
+   "speedText": "1주 하루 평균 +0.062 vs 1개월 +0.009pt",
+   "ageDays": 3,
    "status": "정상",
    "impact": "우호",
    "impactBasis": "규칙",
-   "basis": "-1.32(0=평균) · 20거래일 −0.19 — 0 초과 또는 20거래일 +1 이상 비우호, 0 이하이면서 변화 +0.5 미만 우호",
+   "basis": "-1.29(0=평균) · 20거래일 +0.09 — 0 초과 또는 20거래일 +1 이상 비우호, 0 이하이면서 변화 +0.5 미만 우호",
    "effective": "우호",
    "environment": "긍정",
    "environmentReason": "승인 점검표 판정",
-   "directionBasis": "1개월 +0.56pt",
-   "speed": "악화 가속",
-   "speedReason": "1주 하루 평균 +0.034 vs 1개월 +0.019pt",
-   "direction": "악화",
+   "directionBasis": "1개월 +0.26pt",
+   "speed": "미확인",
+   "speedReason": "방향이 개선·악화가 아님",
+   "direction": "유지",
    "directionReason": "승인 임계값 OFR 20거래일 +0.5(우호 상한)를 1개월 변화에 준용",
    "shortDirection": "악화",
-   "turn": null,
+   "turn": "새로 악화",
    "leading": false
   },
   {
@@ -10560,7 +10569,7 @@
   {
    "key": "turns",
    "title": "새롭게 개선·악화된 지표",
-   "text": "새로 개선: 없음 / 새로 악화: 미 국채 10년·10년 실질금리(TIPS)(대표 지표 · 보조 지표는 지표별 분석 참고) · 반등 선행 신호 후보 없음",
+   "text": "새로 개선: 없음 / 새로 악화: 미 국채 10년·10년 실질금리(TIPS)·OFR 금융 스트레스 지수(대표 지표 · 보조 지표는 지표별 분석 참고) · 반등 선행 신호 후보 없음",
    "refs": [
     {
      "id": "ust10y",
@@ -10569,6 +10578,10 @@
     {
      "id": "real10y",
      "asOf": "2026-12-17"
+    },
+    {
+     "id": "fsi",
+     "asOf": "2026-12-16"
     }
    ]
   },
@@ -10634,12 +10647,12 @@
   },
   "note": "같은 규칙 버전의 저장 판단끼리만 비교"
  },
- "judgedAt": "2026-12-18T17:38:39Z",
+ "judgedAt": "2026-12-18T17:53:35Z",
  "inputs": {
   "credit": {
    "file": "us-credit/data.json",
-   "sha256": "e530af9a927c812f",
-   "collectedAt": "2026-12-18T02:16:00Z"
+   "sha256": "b4f445cb0abb8c15",
+   "collectedAt": "2026-12-18T17:53:09Z"
   },
   "macro": {
    "file": "us-macro/data.json",
